@@ -2383,6 +2383,10 @@
         font-size: 11px;
       }
 
+      #shopify-section-{{ section.id }} .info-gift-detail--mobile {
+        display: none;
+      }
+
       #shopify-section-{{ section.id }} .product-components .product-right-panel .price-block {
         margin: 23px 0 0;
       }
@@ -2433,6 +2437,10 @@
 
       #shopify-section-{{ section.id }} .info-gift-picture img {
         max-width: 72px;
+      }
+
+      #shopify-section-{{ section.id }} .info-gift-detail--desktop {
+        display: none;
       }
 
       #shopify-section-{{ section.id }} .copy-box {
@@ -2855,7 +2863,7 @@
             {% endfor %}
           </div>
         {%- else -%}
-          {%- if section.settings.image1 != blank or section.settings.gift_image_mobile != blank or section.settings.text8 != blank or section.settings.text9 != blank or section.settings.text10 != blank or section.settings.text11 != blank -%}
+          {%- if se_stts.image1 != blank or se_stts.gift_image_mobile != blank or se_stts.text8 != blank or se_stts.text9 != blank or se_stts.gift_detail_mobile != blank or se_stts.text10 != blank or se_stts.text11 != blank -%}
             <div class="info-gift info-gift-flex{% if section.settings.gift_image_overflow %} info-gift--image-overflow{% endif %}">
               {% if section.settings.gift_image_overflow %}<div class="info-gift-image-overflow">{% endif %}
               {% render 'responsive-picture',
@@ -2882,7 +2890,12 @@
               <div class="info-gift-txt">
                 <div class="info-gift-title">{{ section.settings.text8 }}</div>
                 <div class="info-gift-p">
-                  <div class="info-gift-detail">{{ section.settings.text9 }}</div>
+                  {% if se_stts.text9 != blank %}
+                    <div class="info-gift-detail{% if se_stts.gift_detail_mobile != blank %} info-gift-detail--desktop{% endif %}">{{ se_stts.text9 }}</div>
+                  {% endif %}
+                  {% if se_stts.gift_detail_mobile != blank %}
+                    <div class="info-gift-detail info-gift-detail--mobile">{{ se_stts.gift_detail_mobile | escape }}</div>
+                  {% endif %}
                   <div class="info-gift-r">
                     {{ section.settings.text10 }}
                     <span>{{ section.settings.text11 }}</span>
@@ -4244,7 +4257,13 @@
     {
       "type": "text",
       "id": "text9",
-      "label": "Text"
+      "label": "赠品清单"
+    },
+    {
+      "type": "text",
+      "id": "gift_detail_mobile",
+      "label": "赠品清单（移动端）",
+      "info": "留空时，移动端沿用上方赠品清单。"
     },
     {
       "type": "text",
