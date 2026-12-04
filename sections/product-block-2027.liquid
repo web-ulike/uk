@@ -1315,10 +1315,6 @@
       margin: 20px 0;
     }
 
-    #shopify-section-{{ section.id }} .info-gift .img {
-      width: 72px;
-    }
-
     #shopify-section-{{ section.id }} .info-gift .info-gift-txt {
       flex: 1;
     }
@@ -1358,7 +1354,8 @@
 
     @media (max-width: 991px) {
       #shopify-section-{{ section.id }} .info-gift {
-        padding: 12px 15px;
+        min-height: 126px;
+        padding: 13px 15px;
         border-radius: 5px;
         gap: 10px;
       }
@@ -1564,10 +1561,6 @@
       gap:15px;
       padding: 14px 20px;
     }
-    #shopify-section-{{ section.id }} .men-diy .info-gift .img{
-      width:45px;
-    }
-
      #shopify-section-{{ section.id }} .men-diy .info-gift-list .info-gift{
       display: none;
     }
@@ -1998,47 +1991,6 @@
     }
     {%- endif -%}
 
-    #shopify-section-{{ section.id }} .info-gift.info-gift--image-overflow {
-      margin-top: 48px;
-      padding-bottom: 10px;
-      min-height: 82px;
-    }
-    #shopify-section-{{ section.id }} .info-gift-image-overflow {
-      display: contents;
-    }
-    #shopify-section-{{ section.id }} .info-gift--image-overflow .info-gift-image-overflow {
-      display: block;
-      position: relative;
-      align-self: stretch;
-      flex: 0 0 30%;
-      overflow: visible;
-    }
-    #shopify-section-{{ section.id }} .info-gift--image-overflow .info-gift-image-overflow .img {
-      position: absolute;
-      bottom: -4px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 184px;
-      max-width: 100%;
-      height: auto;
-      max-height: none;
-    }
-    @media (max-width: 991px) {
-      #shopify-section-{{ section.id }} .info-gift.info-gift--image-overflow {
-        min-height: 126px;
-        padding-block: 13px;
-      }
-      #shopify-section-{{ section.id }} .info-gift--image-overflow .info-gift-image-overflow {
-        align-self: center;
-        flex: 0 0 min(38%, 120px);
-      }
-      #shopify-section-{{ section.id }} .info-gift--image-overflow .info-gift-image-overflow .img {
-        position: static;
-        transform: none;
-        width: 100%;
-      }
-    }
-
     #shopify-section-{{ section.id }} .product-block-intro {
       isolation: isolate;
       position: relative;
@@ -2122,20 +2074,6 @@
       z-index: -1;
       overflow: hidden;
       border-radius: inherit;
-    }
-
-    #shopify-section-{{ section.id }} .info-gift-picture {
-      display: block;
-      flex: 0 0 auto;
-    }
-
-    #shopify-section-{{ section.id }} .info-gift-picture .img {
-      display: block;
-      height: auto;
-    }
-
-    #shopify-section-{{ section.id }} .info-gift--image-overflow .info-gift-picture {
-      display: contents;
     }
 
     #shopify-section-{{ section.id }} .info-gift .info-gift-title {
@@ -2364,10 +2302,6 @@
         gap: clamp(16px, 2.1vw, 40px);
       }
 
-      #shopify-section-{{ section.id }} .info-gift .img {
-        width: clamp(72px, 9vw, 165px);
-      }
-
       #shopify-section-{{ section.id }} .info-gift .info-gift-title {
         font-size: 20px;
         line-height: 1.2;
@@ -2431,10 +2365,6 @@
 
       #shopify-section-{{ section.id }} .product-block-intro__subheading {
         margin-top: 10px;
-      }
-
-      #shopify-section-{{ section.id }} .info-gift-picture img {
-        max-width: 72px;
       }
 
       #shopify-section-{{ section.id }} .info-gift-detail--desktop {
@@ -2821,22 +2751,8 @@
           <div class="info-gift-list">
             {% for block in se_bks %}
               {% if block.type == 'info' %}
-                {%- assign gift_image = block.settings.image1 | default: block.settings.gift_image_mobile -%}
-                {%- if gift_image != blank or block.settings.text8 != blank or block.settings.text9 != blank or block.settings.text10 != blank or block.settings.text11 != blank -%}
-                  <div class="info-gift info-gift-flex{% if gift_image != blank and block.settings.gift_image_overflow %} info-gift--image-overflow{% endif %}" data-index="{{ block.settings.index_gif }}" {{ block.shopify_attributes }}>
-                    {% if gift_image != blank %}<div class="info-gift-image-overflow">
-                    {% render 'responsive-picture',
-                      desktop_image: block.settings.image1,
-                      mobile_image: block.settings.gift_image_mobile,
-                      picture_class: 'info-gift-picture',
-                      image_class: 'img',
-                      max_width: 360,
-                      widths: '80,120,180,240,360',
-                      mobile_widths: '120,240',
-                      breakpoint: 991,
-                      sizes: '(max-width: 991px) 120px, 184px'
-                    %}
-                    </div>{% endif %}
+                {%- if block.settings.text8 != blank or block.settings.text9 != blank or block.settings.text10 != blank or block.settings.text11 != blank -%}
+                  <div class="info-gift info-gift-flex" data-index="{{ block.settings.index_gif }}" {{ block.shopify_attributes }}>
                     {% render 'responsive-picture',
                       desktop_image: se_stts.info_gift_bg_image,
                       mobile_image: se_stts.info_gift_bg_image_mobile,
@@ -2862,22 +2778,8 @@
             {% endfor %}
           </div>
         {%- else -%}
-          {%- assign gift_image = se_stts.image1 | default: se_stts.gift_image_mobile -%}
-          {%- if gift_image != blank or se_stts.text8 != blank or se_stts.text9 != blank or se_stts.gift_detail_mobile != blank or se_stts.text10 != blank or se_stts.text11 != blank -%}
-            <div class="info-gift info-gift-flex{% if gift_image != blank and se_stts.gift_image_overflow %} info-gift--image-overflow{% endif %}">
-              {% if gift_image != blank %}<div class="info-gift-image-overflow">
-              {% render 'responsive-picture',
-                      desktop_image: section.settings.image1,
-                      mobile_image: section.settings.gift_image_mobile,
-                      picture_class: 'info-gift-picture',
-                      image_class: 'img',
-                      max_width: 360,
-                      widths: '80,120,180,240,360',
-                      mobile_widths: '120,240',
-                      breakpoint: 991,
-                      sizes: '(max-width: 991px) 120px, 184px'
-                    %}
-              </div>{% endif %}
+          {%- if se_stts.text8 != blank or se_stts.text9 != blank or se_stts.gift_detail_mobile != blank or se_stts.text10 != blank or se_stts.text11 != blank -%}
+            <div class="info-gift info-gift-flex">
               {% render 'responsive-picture',
                 desktop_image: se_stts.info_gift_bg_image,
                 mobile_image: se_stts.info_gift_bg_image_mobile,
@@ -4238,18 +4140,6 @@
       "default": false
     },
     {
-      "type": "image_picker",
-      "id": "image1",
-      "label": "赠品图片"
-    },
-    {
-      "type": "checkbox",
-      "id": "gift_image_overflow",
-      "label": "赠品图片超出显示",
-      "info": "开启后图片向上伸出赠品背景，建议使用透明背景图片。",
-      "default": false
-    },
-    {
       "type": "text",
       "id": "text8",
       "label": "赠品标题"
@@ -4298,11 +4188,6 @@
       "type": "image_picker",
       "id": "info_gift_bg_image_mobile",
       "label": "赠品背景图片（移动端）"
-    },
-    {
-      "type": "image_picker",
-      "id": "gift_image_mobile",
-      "label": "赠品图片（移动端）"
     },
     {
       "type": "color",
@@ -4361,18 +4246,6 @@
           "label": "图标文案"
         },
         {
-          "type": "image_picker",
-          "id": "image1",
-          "label": "赠品图片"
-        },
-        {
-          "type": "checkbox",
-          "id": "gift_image_overflow",
-          "label": "赠品图片超出显示",
-          "info": "开启后图片向上伸出赠品背景，建议使用透明背景图片。",
-          "default": false
-        },
-        {
           "type": "text",
           "id": "text8",
           "label": "赠品标题"
@@ -4411,11 +4284,6 @@
           "type": "text",
           "id": "text3",
           "label": "复制成功"
-        },
-        {
-          "type": "image_picker",
-          "id": "gift_image_mobile",
-          "label": "赠品图片（移动端）"
         }
       ]
     },
