@@ -312,7 +312,8 @@
       flex-direction: column;
       align-items: flex-start;
       position: relative;
-      flex: 0 0 auto;
+      min-width: 0;
+      max-width: 100%;
     }
     #shopify-section-{{ section.id }} .product-components .product-right-panel .variants-list .plug-block .name {
       /* color: #333; */
@@ -322,19 +323,21 @@
     }
     #shopify-section-{{ section.id }} .product-components .product-right-panel .variants-list .plug-block .plug-list {
       display: flex;
+      flex-wrap: wrap;
       gap: 10px;
     }
     #shopify-section-{{ section.id }} .product-components .product-right-panel .variants-list .plug-block .plug-list .item {
-      /* color: #333; */
       font-size: 14px;
       font-weight: 400;
       line-height: 150%;
+      color: {{ se_stts.product_options_color | default: se_stts.product_text_color | default: '#333333' }};
+      background: transparent;
       border-radius: 50px;
       border: 1px solid #d9d9d9;
-      /* padding: 6px 30px; */
+      padding: 4px 12px;
       cursor: pointer;
-      width: 120px;
-      height: 34px;
+      min-height: 34px;
+      max-width: 100%;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -343,7 +346,9 @@
       border: 1px solid #333;
     }
     #shopify-section-{{ section.id }} .product-components .product-right-panel .variants-list .plug-block .plug-list .item.active {
-      border: 1px solid #333;
+      border-color: #190a0a;
+      background: #190a0a;
+      color: #fff;
     }
     #shopify-section-{{ section.id }} .product-components .product-right-panel .variants-list .color-swatch__item {
       position: relative;
@@ -533,7 +538,7 @@
     }
 
     #shopify-section-{{ section.id }} .product-components .product-right-panel .group-sharing .winning-info .btn-group-purchase:hover .loader-button__text {
-      color: #190a0a;
+      color: {{ se_stts.group_button_hover_text | default: se_stts.group_button_text_color | default: '#FFFFFF' }};
       z-index: 3;
       transition: all 0.4s ease;
     }
@@ -542,7 +547,7 @@
       opacity: 1;
       display: block;
       transform: translate(0, -50%);
-      color: #190a0a;
+      color: {{ se_stts.group_button_text_color | default: '#FFFFFF' }};
       z-index: 4;
     }
     #shopify-section-{{ section.id }} .btn-group-purchase[aria-busy] .loader-button__text {
@@ -556,12 +561,12 @@
       left: 0;
       width: 100%;
       height: 100%;
-      background: #fff;
+      background: {{ se_stts.group_button_hover_bg | default: '#3F3636' }};
       transform: scaleX(0);
       transform-origin: right;
       transition: transform 0.4s;
     }
-    #shopify-section-{{ section.id }} .btn-group-purchase:hover::after,
+    #shopify-section-{{ section.id }} .btn-group-purchase:not(:disabled):hover::after,
     #shopify-section-{{ section.id }} .btn-purchase:hover::after {
       transform: scaleX(1);
       transform-origin: left;
@@ -1138,7 +1143,6 @@
         font-size: 14px;
       }
       #shopify-section-{{ section.id }} .product-components .product-right-panel .variants-list .plug-block .plug-list .item {
-        width: 90px;
         font-size: 12px;
         /* padding: 6px 20px; */
       }
@@ -1971,17 +1975,9 @@
       color: {{ section.settings.group_button_text_color }};
     }
     {%- endif -%}
-    {%- if section.settings.group_button_hover_bg != blank -%}
-    #shopify-section-{{ section.id }} .product-cont .product-components .product-right-panel .group-sharing .winning-info .btn-group-purchase::after {
-      background: {{ section.settings.group_button_hover_bg }};
-    }
-    {%- endif -%}
-    {%- if section.settings.group_button_hover_text != blank -%}
-    #shopify-section-{{ section.id }} .product-cont .product-components .product-right-panel .group-sharing .winning-info .btn-group-purchase:hover .loader-button__text,
     #shopify-section-{{ section.id }} .product-cont .product-components .product-right-panel .group-sharing .winning-info .btn-group-purchase:hover[aria-busy] .loader-button__loader {
-      color: {{ section.settings.group_button_hover_text }};
+      color: {{ se_stts.group_button_hover_text | default: se_stts.group_button_text_color | default: '#FFFFFF' }};
     }
-    {%- endif -%}
     {%- if section.settings.purchase_button_bg_color != blank -%}
     #shopify-section-{{ section.id }} .product-cont .product-components .product-right-panel .group-sharing .winning-info .btn-purchase {
       background: {{ section.settings.purchase_button_bg_color }};
@@ -2925,11 +2921,17 @@
         <div class="variants-list{% unless se_stts.show_variants_list %} is-hidden{% endunless %}{% if se_stts.variants_desktop_only %} is-desktop-only{% endif %}">
           {%- assign color_swatch_config = settings.color_swatch_config | newline_to_br | split: '<br />' -%}
           {%- for option in product.options_with_values -%}
-            {%- assign option_name = option.name -%}
-            {% if option_name == 'Color' or option_name == 'Colour' %}
-              <div class="color-block swatch_{{ option_name}}">
+            {%- liquid
+              assign option_name = option.name
+              assign normalized_option = option_name | strip | downcase
+              assign option_index = forloop.index0
+              assign option_key = 'option' | append: forloop.index
+              assign selected_value = product_selected_variant[option_key] | default: option.selected_value
+            -%}
+            {% if normalized_option == 'color' or normalized_option == 'colour' %}
+              <div class="color-block swatch_{{ option_name | escape }}" data-option-position="{{ option_index }}">
                 <div class="name">
-                  {{ option_name }}: <span data-color-name>{{ option.values | first }}</span>
+                  {{ option_name | escape }}: <span data-option-name>{{ selected_value | escape }}</span>
                 </div>
                 <div
                   class="color-swatch-list"
@@ -2944,6 +2946,7 @@
                     {% render 'p-color-swatch-item',
                       value: pin,
                       option: option,
+                      option_key: option_key,
                       se_id: se_id,
                       product: product,
                       color_swatch_config: color_swatch_config
@@ -2957,6 +2960,7 @@
                     {% render 'p-color-swatch-item',
                       value: value,
                       option: option,
+                        option_key: option_key,
                       se_id: se_id,
                       product: product,
                       color_swatch_config: color_swatch_config
@@ -2965,23 +2969,20 @@
                 </div>
               </div>
             {% else %}
-              <div class="plug-block swatch_{{ option_name}}">
+              <div class="plug-block swatch_{{ option_name | replace: ' ', '-' | escape }}" data-option-position="{{ option_index }}">
                 <div class="name">
-                  {{ option_name }}: <label>{{ option.values | first }}</label>
+                  {{ option_name | escape }}: <span data-option-name>{{ selected_value | escape }}</span>
                 </div>
                 <div class="plug-list">
                   {% for value in option.values %}
-                    {%- assign variant_for_value = product.variants
-                      | where: 'option1', product_selected_variant.option1
-                    -%}
-
-                    <div
-                      class="item {% if forloop.index0 == 0 %} active {% endif %}"
-                      id="{{  variant_for_value[forloop.index0].id }}"
-                      name="{{ value }}"
+                    <button
+                      type="button"
+                      class="item{% if value == selected_value %} active{% endif %}"
+                      data-option-value="{{ value | escape }}"
+                      aria-pressed="{% if value == selected_value %}true{% else %}false{% endif %}"
                     >
-                      <div class="text">{{ value }}</div>
-                    </div>
+                      {{ value | escape }}
+                    </button>
                   {% endfor %}
                 </div>
               </div>
@@ -3275,6 +3276,7 @@
         {% for variant in product.variants %}
           {
             "id": {{ variant.id | append: '' | json }},
+            "options": {{ variant.options | json }},
             "available": {{ variant.available | json }},
             "price": {{ variant.price | money | json }},
             "compareAtPrice": {% if variant.compare_at_price > variant.price %}{{ variant.compare_at_price | money | json }}{% else %}null{% endif %},

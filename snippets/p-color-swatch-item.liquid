@@ -8,7 +8,8 @@
     - color_swatch_config
 {%- endcomment -%}
 
-{%- assign variant_for_value = product.variants | where: 'option1', value | first -%}
+{%- assign swatch_option_key = option_key | default: 'option1' -%}
+{%- assign variant_for_value = product.variants | where: swatch_option_key, value | first -%}
 {%- if variant_for_value -%}
   <div
     class="color-swatch {% if value == option.selected_value %} active {% endif %} {% if variant_for_value.inventory_quantity <= 0 %} is-disabled{% endif%}"
