@@ -399,7 +399,8 @@
   .christmas-deluxe-contents--gift .christmas-deluxe-contents-sm-img::-webkit-scrollbar { display: none; }
   .christmas-deluxe-contents--gift[data-step-swipe] :is(
     .christmas-deluxe-contents-tab-list,
-    .christmas-deluxe-contents-sm-img
+    .christmas-deluxe-contents-sm-img,
+    .christmas-deluxe-contents-right
   ) { touch-action: pan-y pinch-zoom; }
   .christmas-deluxe-contents--gift .christmas-deluxe-contents-sm-list {
     width: max-content;
@@ -575,6 +576,7 @@
 
         const tabList = this.querySelector('.christmas-deluxe-contents-tab-list');
         const thumbnails = this.querySelector('.christmas-deluxe-contents-sm-img');
+        const imageArea = this.querySelector('.christmas-deluxe-contents-right');
         const thumbnailItems = [...thumbnails.querySelectorAll('.christmas-deluxe-contents-sm-item')];
         const panels = this.querySelectorAll('.christmas-deluxe-contents-img');
         const descriptions = this.querySelectorAll('.christmas-deluxe-contents-text-item');
@@ -668,29 +670,29 @@
               if (mobile.matches) selectItem(index);
             }, options);
           });
-          [tabList, thumbnails].forEach((list) => {
+          [tabList, thumbnails, imageArea].forEach((swipeArea) => {
             let swipeStart;
             let suppressClick = false;
-            list.addEventListener('pointerdown', (event) => {
+            swipeArea.addEventListener('pointerdown', (event) => {
               if (!event.isPrimary) return;
               suppressClick = false;
               if (!mobile.matches || event.pointerType === 'mouse') return;
               swipeStart = { id: event.pointerId, x: event.clientX, y: event.clientY };
             }, options);
-            list.addEventListener('pointercancel', (event) => {
+            swipeArea.addEventListener('pointercancel', (event) => {
               if (swipeStart?.id === event.pointerId) swipeStart = undefined;
             }, options);
-            list.addEventListener('pointerup', (event) => {
+            swipeArea.addEventListener('pointerup', (event) => {
               if (swipeStart?.id !== event.pointerId) return;
               const dx = event.clientX - swipeStart.x;
               const dy = event.clientY - swipeStart.y;
               swipeStart = undefined;
               if (!mobile.matches || Math.abs(dx) < 24 || Math.abs(dx) <= Math.abs(dy)) return;
               suppressClick = true;
-              const nextIndex = Math.min(tabs.length - 1, Math.max(0, selectedIndex - Math.sign(dx)));
+              const nextIndex = Math.max(0, selectedIndex - Math.sign(dx)) % tabs.length;
               if (nextIndex !== selectedIndex) selectItem(nextIndex);
             }, options);
-            list.addEventListener('click', (event) => {
+            swipeArea.addEventListener('click', (event) => {
               if (!suppressClick || event.detail === 0) return;
               suppressClick = false;
               event.preventDefault();
