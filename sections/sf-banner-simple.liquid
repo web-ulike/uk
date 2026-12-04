@@ -10,7 +10,7 @@
   assign fit_banner = page.metafields.custom.fit_banner.value
 -%}
 
-<section id="sf-banner-simple-{{ sid }}" class="sf-banner-simple"{% if fit_banner == true %} data-fit-banner{% endif %}{% if st.color_reverse %} data-header-reverse{% endif %}{% if st.mb_color_reverse %} data-mobile-header-reverse{% endif %}>
+<section id="sf-banner-simple-{{ sid }}" class="sf-banner-simple"{% if st.mobile_text_layout %} data-mobile-text-layout{% endif %}{% if fit_banner == true %} data-fit-banner{% endif %}{% if st.color_reverse %} data-header-reverse{% endif %}{% if st.mb_color_reverse %} data-mobile-header-reverse{% endif %}>
   <!-- Background -->
   <div class="sf-banner-simple__bg" aria-hidden="true">
     {% if st.bg_mobile != blank or st.bg_pc != blank %}
@@ -61,8 +61,15 @@
           <p class="sf-banner-simple__eyebrow">{{ st.eyebrow }}</p>
         {% endif %}
 
+        {% if st.mobile_text_layout and st.mobile_pretitle != blank %}
+          <p class="sf-banner-simple__pretitle">{{ st.mobile_pretitle | escape }}</p>
+        {% endif %}
+        {% if st.mobile_text_layout and st.mobile_title_text != blank %}
+          <div class="sf-banner-simple__title sf-banner-simple__title--mobile">{{ st.mobile_title_text | escape }}</div>
+        {% endif %}
+
         {%- comment -%} Title {%- endcomment -%}
-        <div class="sf-banner-simple__title">
+        <div class="sf-banner-simple__title{% if st.mobile_text_layout and st.mobile_title_text != blank %} sf-banner-simple__title--desktop{% endif %}">
           {% if st.title_image_pc != blank or st.title_image_mobile != blank %}
             {% assign title_fallback = st.title_image_pc | default: st.title_image_mobile %}
             <picture class="sf-banner-simple__title-picture">
@@ -282,6 +289,8 @@
   } {% endcomment %}
 
   #sf-banner-simple-{{ sid }} .sf-banner-simple__desc--mobile { display: none; }
+  #sf-banner-simple-{{ sid }} .sf-banner-simple__pretitle,
+  #sf-banner-simple-{{ sid }} .sf-banner-simple__title--mobile { display: none; }
 
   @media(max-width: 1520px){
     #sf-banner-simple-{{ sid }} .sf-banner-simple__content{
@@ -363,6 +372,63 @@
       padding: 0px 30px;
       border-radius: 2px;
     }
+
+    #sf-banner-simple-{{ sid }}[data-mobile-text-layout] .sf-banner-simple__inner {
+      padding: max(21.3333vw, calc(var(--fit-banner-header-overlap, 0px) + 8px)) 11px 0;
+    }
+
+    #sf-banner-simple-{{ sid }}[data-mobile-text-layout] .sf-banner-simple__content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      padding: 0;
+      font-family: var(--ulike-family, Saans, sans-serif);
+      font-weight: 380;
+    }
+
+    #sf-banner-simple-{{ sid }}[data-mobile-text-layout] .sf-banner-simple__eyebrow {
+      font-size: 10px;
+      line-height: 1.5;
+      text-transform: uppercase;
+    }
+
+    #sf-banner-simple-{{ sid }}[data-mobile-text-layout] .sf-banner-simple__pretitle {
+      display: block;
+      margin: 0;
+      color: var(--sf-banner-subtitle-color);
+      font-size: 14px;
+      line-height: 1.5;
+      text-transform: uppercase;
+    }
+
+    #sf-banner-simple-{{ sid }}[data-mobile-text-layout] .sf-banner-simple__title--desktop {
+      display: none;
+    }
+
+    #sf-banner-simple-{{ sid }}[data-mobile-text-layout] .sf-banner-simple__title--mobile {
+      display: block;
+      max-width: 215px;
+      margin: 0;
+      color: var(--sf-banner-subtitle-color);
+      font: 400 28px / 1.2 Bodoni-Book, Georgia, serif;
+    }
+
+    #sf-banner-simple-{{ sid }}[data-mobile-text-layout] .sf-banner-simple__subtitle {
+      width: min(100%, 235px);
+      line-height: 1.5;
+    }
+
+    #sf-banner-simple-{{ sid }}[data-mobile-text-layout] .sf-banner-simple__btn {
+      height: auto;
+      margin-top: 11px;
+      padding: 10px 30px;
+      border: 0;
+      border-radius: 4px;
+      font-size: 12px;
+      line-height: 1.5;
+      text-transform: uppercase;
+    }
   }
 </style>
 
@@ -382,6 +448,9 @@
     { "type": "image_picker", "id": "title_image_pc", "label": "标题艺术字图片（PC，可选，优先）" },
     { "type": "image_picker", "id": "title_image_mobile", "label": "标题艺术字图片（Mobile，可选，优先）" },
     { "type": "text", "id": "title", "label": "标题文本（无艺术字图时显示）", "default": "DARE to GLOW" },
+    { "type": "checkbox", "id": "mobile_text_layout", "label": "移动端使用紧凑文案布局", "default": false },
+    { "type": "text", "id": "mobile_pretitle", "label": "移动端标题上方文案" },
+    { "type": "text", "id": "mobile_title_text", "label": "移动端标题文字", "info": "开启紧凑文案布局后，填写此字段可替换移动端标题图。" },
 
     { "type": "header", "content": "文案内容" },
     { "type": "range", "id": "content_padding_top_wide", "label": "内容顶部内边距（宽屏）", "info": "仅在视口宽度大于 1520px 时生效。", "min": 0, "max": 50, "step": 1, "unit": "%", "default": 14 },
