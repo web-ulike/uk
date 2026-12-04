@@ -125,14 +125,17 @@
 </div>
 {% else %}
 <style>
- .IPL-no1 {
+  .IPL-no1 {
     background: #E6F9FA;
-    padding: 80px 0;
+    padding-block: 80px;
+    padding-inline: max(24px, calc((100% - 1520px) / 2));
   }
 
-  /* .IPL-no1 .container {
-    max-width: 1400px;
-  } */
+  @media (min-width: 741px) {
+    .IPL-no1 {
+      padding-inline: max(40px, calc((100% - 1520px) / 2));
+    }
+  }
 
   .IPL-no1 .IPL-no1-cont {
     display: flex;
@@ -294,7 +297,7 @@
 
   @media (max-width:991px) {
     .IPL-no1 {
-      padding: 50px 0;
+      padding-block: 50px;
     }
     .IPL-no1 .IPL-no1-cont {
       flex-direction: column;
@@ -384,40 +387,38 @@
 
 <section>
   <div class="IPL-no1 to-top" style="background:{{ section.settings.bg_color }}">
-    <div class="container">
-      <div class="IPL-no1-cont">
-        <div class="IPL-no1-left to-top" style="transition-delay: 0.05s">
-          {%- if section.settings.image != blank -%}
-            <img loading="lazy"  class="ipl-logo" width="" height="" {% render 'image-attributes', image: section.settings.image %}>
-          {%- endif -%}
-          <div class="IPL-no1-sub">{{ section.settings.text }}</div>
-          <div class="IPL-no1-color-title" style="--deg-num:-76deg;">{% if section.settings.rank_image != blank %}{{ section.settings.rank_image | image_url: width: 696 | image_tag: alt: section.settings.text1, loading: 'lazy', style: 'display:block;width:min(100%,232px);height:1em;object-fit:contain;object-position:left center' }}{% else %}{{ section.settings.text1 }}{% endif %}</div>
-        </div>
-        <div class="IPL-no1-right">
-          {%- for block in section.blocks -%}
-            <div class="IPL-no1-item to-top" style="transition-delay: 0.{{ forloop.index }}s">
-              {%- if block.settings.image != blank -%}
-                <img loading="lazy"  class="ipl-icon" width="" height="" {% render 'image-attributes', image: block.settings.image %}>
-              {%- endif -%}
-              <div>
-                <div class="IPL-no1-num">
-                  {%- if block.settings.text != blank -%}
-                    <span>{{ block.settings.text }}</span>
-                  {%- endif -%}
-                  {{ block.settings.text1 }}
-                </div>
-                <div class="IPL-no1-p">{{ block.settings.text2 }}</div>
+    <div class="IPL-no1-cont">
+      <div class="IPL-no1-left to-top" style="transition-delay: 0.05s">
+        {%- if section.settings.image != blank -%}
+          <img loading="lazy"  class="ipl-logo" width="" height="" {% render 'image-attributes', image: section.settings.image %}>
+        {%- endif -%}
+        <div class="IPL-no1-sub">{{ section.settings.text }}</div>
+        <div class="IPL-no1-color-title" style="--deg-num:-76deg;">{% if section.settings.rank_image != blank %}{{ section.settings.rank_image | image_url: width: 696 | image_tag: alt: section.settings.text1, loading: 'lazy', style: 'display:block;width:min(100%,232px);height:1em;object-fit:contain;object-position:left center' }}{% else %}{{ section.settings.text1 }}{% endif %}</div>
+      </div>
+      <div class="IPL-no1-right">
+        {%- for block in section.blocks -%}
+          <div class="IPL-no1-item to-top" style="transition-delay: 0.{{ forloop.index }}s">
+            {%- if block.settings.image != blank -%}
+              <img loading="lazy"  class="ipl-icon" width="" height="" {% render 'image-attributes', image: block.settings.image %}>
+            {%- endif -%}
+            <div>
+              <div class="IPL-no1-num">
+                {%- if block.settings.text != blank -%}
+                  <span>{{ block.settings.text }}</span>
+                {%- endif -%}
+                {{ block.settings.text1 }}
               </div>
+              <div class="IPL-no1-p">{{ block.settings.text2 }}</div>
             </div>
-          {%- endfor -%}
-        </div>
+          </div>
+        {%- endfor -%}
       </div>
-      {%- if section.settings.des != blank -%}
-      <div class="des_ipl-rt to-top" style="transition-delay: 0.1s">
-          {{ section.settings.des }}
-      </div>
-      {%- endif -%}
     </div>
+    {%- if section.settings.des != blank -%}
+      <div class="des_ipl-rt to-top" style="transition-delay: 0.1s">
+        {{ section.settings.des }}
+      </div>
+    {%- endif -%}
   </div>
 </section>
 <script>
