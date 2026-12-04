@@ -196,15 +196,19 @@
 </section>
 <script>
   document.addEventListener('DOMContentLoaded', function () {
-    const navLinks = document.querySelectorAll('.sport_nav-box a');
-    const sections = document.querySelectorAll('section');
-    const sportNav = document.querySelector('.sport-nav');
-    let isScrolling = false;
+    const sportNav = document.getElementById('shopify-section-{{ section.id }}');
+    if (!sportNav) return;
+
+    const navLinks = Array.from(sportNav.querySelectorAll('.sport_nav-box a'));
+    let scrollTimer;
+
+    function setActiveLink(activeLink) {
+      navLinks.forEach((link) => link.classList.toggle('active', link === activeLink));
+    }
 
     function getStickyOffset() {
       const headerHeight = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--header-height')) || 0;
-      const navHeight = sportNav ? sportNav.offsetHeight : 0;
-      return headerHeight + navHeight;
+      return headerHeight + sportNav.offsetHeight;
     }
 
     function smoothScrollToTarget(targetSection) {
@@ -217,51 +221,27 @@
         behavior: 'smooth',
       });
     }
-    // Intersection Observer callback
-    const observerCallback = (entries) => {
-      if (isScrolling) return;
+    const observer = new IntersectionObserver((entries) => {
+      if (scrollTimer !== undefined) return;
       entries.forEach((entry) => {
-        const targetLink = document.querySelector(`.sport_nav-box a[data-target="${entry.target.id}"]`);
-        if (entry.isIntersecting) {
-          // targetLink.classList.add('active');
-
-          // 先移除所有链接的 active 类
-          navLinks.forEach((link) => link.classList.remove('active'));
-
-          // 为当前可见的模块链接添加 active 类
-          targetLink.classList.add('active');
-        }
-        // else {
-        //   targetLink.classList.remove('active');
-        // }
+        if (!entry.isIntersecting) return;
+        const targetLink = navLinks.find((link) => link.dataset.target === entry.target.id);
+        if (targetLink) setActiveLink(targetLink);
       });
-    };
+    }, { threshold: 0.5 });
 
-    // Create Intersection Observer
-    const observer = new IntersectionObserver(observerCallback, {
-      threshold: 0.5,
-    });
-
-    // Observe each section
-    navLinks.forEach((section) => {
-      observer.observe(document.getElementById(section.getAttribute('href').substring(1)));
-    });
-
-    // Smooth scroll to section on nav link click
     navLinks.forEach((link) => {
-      link.addEventListener('click', function (event) {
-        event.preventDefault();
-        const targetId = this.getAttribute('data-target');
-        const targetSection = document.getElementById(targetId);
-        // Remove active class from all links and add to the clicked link
-        navLinks.forEach((link) => link.classList.remove('active'));
-        this.classList.add('active');
-        isScrolling = true;
-        smoothScrollToTarget(targetSection);
+      const targetSection = document.getElementById(link.dataset.target);
+      if (targetSection) observer.observe(targetSection);
 
-        setTimeout(() => {
-          isScrolling = false;
+      link.addEventListener('click', (event) => {
+        event.preventDefault();
+        setActiveLink(link);
+        clearTimeout(scrollTimer);
+        scrollTimer = setTimeout(() => {
+          scrollTimer = undefined;
         }, 1200);
+        smoothScrollToTarget(targetSection);
       });
     });
   });
