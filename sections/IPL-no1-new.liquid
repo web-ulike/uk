@@ -1,3 +1,129 @@
+{% if section.settings.campaign_layout %}
+<style>
+  #shopify-section-{{ section.id }} .ipl-ranking {
+    --ipl-ranking-background: {{ section.settings.bg_color | default: '#e6f9fa' }};
+    width: 100%;
+    padding-block: clamp(40px, 4.2vw, 81px) clamp(30px, 3vw, 56px);
+    background: var(--ipl-ranking-background);
+    box-shadow: 0 0 0 100vmax var(--ipl-ranking-background);
+    clip-path: inset(0 -100vmax);
+    color: #190a0a;
+    font-family: var(--ulike-family, Saans, sans-serif);
+  }
+  .ipl-ranking__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 305px) minmax(0, 1fr);
+    align-items: center;
+    column-gap: clamp(24px, 4vw, 80px);
+    row-gap: 20px;
+    width: min(calc(100% - 2 * clamp(24px, 5vw, 72px)), 1520px);
+    margin-inline: auto;
+  }
+  .ipl-ranking picture { display: contents; }
+  .ipl-ranking__logo { display: block; width: 72px; height: auto; }
+  .ipl-ranking__heading { margin: 10px 0 0; font-size: 16px; line-height: 1.3; font-weight: 400; }
+  .ipl-ranking__mark { margin: 8px 0 0; color: #e7004c; font-size: clamp(84px, 6.77vw, 130px); font-weight: 300; letter-spacing: -.055em; line-height: 1; }
+  .ipl-ranking__mark img { display: block; width: min(100%, 232px); height: auto; max-height: 1em; object-fit: contain; object-position: left center; }
+  .ipl-ranking__metrics {
+    --metric-divider: #d9d3d3;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+    gap: 16px;
+    margin: 0;
+  }
+  .ipl-ranking__metric {
+    --metric-logo-size: clamp(42px, 3.75vw, 72px);
+    --metric-logo-gap: 8px;
+    min-width: 0;
+    border-inline-start: 1px solid var(--metric-divider);
+    padding-inline-start: clamp(12px, 1.35vw, 26px);
+  }
+  .ipl-ranking__metric:first-child { border-inline-start-color: transparent; }
+  .ipl-ranking__metric-logo {
+    display: block;
+    flex: none;
+    width: var(--metric-logo-size);
+    height: var(--metric-logo-size);
+    object-fit: contain;
+  }
+  .ipl-ranking__value {
+    display: flex;
+    align-items: center;
+    gap: var(--metric-logo-gap);
+    font-size: clamp(24px, 2.45vw, 48px);
+    line-height: 1.06;
+  }
+  .ipl-ranking__number { min-width: 0; overflow-wrap: anywhere; }
+  .ipl-ranking__value sup { top: auto; vertical-align: super; font-size: .51em; line-height: 0; }
+  .ipl-ranking__label { margin: 8px 0 0; font-size: 14px; line-height: 1.3; overflow-wrap: anywhere; }
+  .ipl-ranking__metric:has(.ipl-ranking__metric-logo) .ipl-ranking__label {
+    margin-inline-start: calc(var(--metric-logo-size) + var(--metric-logo-gap));
+  }
+  .ipl-ranking__source { grid-column: 1 / -1; max-width: 640px; margin: 0; font-size: 11px; line-height: 1.5; color: #655c5c; }
+
+  @media (max-width: 991px) {
+    .ipl-ranking__inner {
+      grid-template-columns: minmax(0, 1fr);
+      width: min(calc(100% - 32px), 680px);
+      row-gap: 22px;
+      text-align: center;
+    }
+    .ipl-ranking__logo { width: 84px; margin-inline: auto; }
+    .ipl-ranking__heading { max-width: 29rem; margin: 14px auto 0; font-size: clamp(16px, 4.3vw, 19px); }
+    .ipl-ranking__mark { margin-top: 6px; font-size: clamp(76px, 24vw, 102px); }
+    .ipl-ranking__mark img { width: min(100%, 205px); margin-inline: auto; object-position: center; }
+    .ipl-ranking__metrics {
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, clamp(82px, 26vw, 170px)), 1fr));
+      column-gap: 0;
+      row-gap: 18px;
+    }
+    .ipl-ranking__metric { --metric-logo-size: clamp(24px, 7vw, 30px); --metric-logo-gap: 6px; padding-inline: 5px; }
+    .ipl-ranking__metric:first-child { border-inline-start: 0; }
+    .ipl-ranking__value { flex-direction: column; justify-content: center; font-size: clamp(15px, 4.3vw, 23px); }
+    .ipl-ranking__label { margin-top: 4px; font-size: 11px; }
+    .ipl-ranking__metric:has(.ipl-ranking__metric-logo) .ipl-ranking__label { margin-inline-start: 0; }
+    .ipl-ranking__metrics:has(.ipl-ranking__metric-logo) .ipl-ranking__metric:not(:has(.ipl-ranking__metric-logo)) .ipl-ranking__value {
+      padding-block-start: calc(var(--metric-logo-size) + var(--metric-logo-gap));
+    }
+    .ipl-ranking__source { max-width: 490px; margin-inline: auto; }
+  }
+</style>
+
+<div class="ipl-ranking">
+  <div class="ipl-ranking__inner">
+    <div>
+      {% render 'responsive-picture', desktop_image: section.settings.image, mobile_image: section.settings.mobile_logo, image_class: 'ipl-ranking__logo', breakpoint: 991, sizes: '(max-width: 991px) 84px, 72px', max_width: 256, widths: '72,84,168,256', mobile_widths: '84,168' %}
+      <h2 class="ipl-ranking__heading">{{ section.settings.text | escape }}</h2>
+      <div class="ipl-ranking__mark IPL-no1-color-title">
+        {%- if section.settings.rank_image != blank or section.settings.mobile_rank_image != blank -%}
+          {% render 'responsive-picture', desktop_image: section.settings.rank_image, mobile_image: section.settings.mobile_rank_image, breakpoint: 991, sizes: '(max-width: 991px) 205px, 232px', max_width: 696, widths: '205,232,464,696', mobile_widths: '205,410', alt: section.settings.text1 %}
+        {%- else -%}
+          {{ section.settings.text1 | escape }}
+        {%- endif -%}
+      </div>
+    </div>
+    {%- if section.blocks.size > 0 -%}
+      <dl class="ipl-ranking__metrics">
+        {%- for block in section.blocks -%}
+          <div class="ipl-ranking__metric" {{ block.shopify_attributes }}>
+            <dt class="ipl-ranking__value">
+              {% render 'responsive-picture', desktop_image: block.settings.image, mobile_image: block.settings.mobile_icon, image_class: 'ipl-ranking__metric-logo', breakpoint: 991, sizes: '(max-width: 991px) 30px, (max-width: 1120px) 42px, (max-width: 1920px) 3.75vw, 72px', max_width: 216, widths: '30,56,72,112,144,216', mobile_widths: '30,60,90', alt: '' %}
+              <span class="ipl-ranking__number">
+                {%- if block.settings.text != blank -%}{{ block.settings.text | escape }}<sup>+</sup>{%- endif -%}
+                {%- if block.settings.text1 != blank %} {{ block.settings.text1 | escape }}{% endif -%}
+              </span>
+            </dt>
+            <dd class="ipl-ranking__label">{{ block.settings.text2 | escape }}</dd>
+          </div>
+        {%- endfor -%}
+      </dl>
+    {%- endif -%}
+    {%- if section.settings.des != blank -%}
+      <p class="ipl-ranking__source">{{ section.settings.des | escape }}</p>
+    {%- endif -%}
+  </div>
+</div>
+{% else %}
 <style>
  .IPL-no1 {
     background: #E6F9FA;
@@ -265,7 +391,7 @@
             <img loading="lazy"  class="ipl-logo" width="" height="" {% render 'image-attributes', image: section.settings.image %}>
           {%- endif -%}
           <div class="IPL-no1-sub">{{ section.settings.text }}</div>
-          <div class="IPL-no1-color-title" style="--deg-num:-76deg;">{{ section.settings.text1 }}</div>
+          <div class="IPL-no1-color-title" style="--deg-num:-76deg;">{% if section.settings.rank_image != blank %}{{ section.settings.rank_image | image_url: width: 696 | image_tag: alt: section.settings.text1, loading: 'lazy', style: 'display:block;width:min(100%,232px);height:1em;object-fit:contain;object-position:left center' }}{% else %}{{ section.settings.text1 }}{% endif %}</div>
         </div>
         <div class="IPL-no1-right">
           {%- for block in section.blocks -%}
@@ -296,7 +422,8 @@
 </section>
 <script>
     function textAm() {
-      let $box = document.querySelector('.IPL-no1 .IPL-no1-color-title')
+      let $box = document.getElementById('shopify-section-{{ section.id }}')?.querySelector('.IPL-no1-color-title')
+      if (!$box || $box.querySelector('img')) return
       let num = -76
       function step() {
         num += 1.5
@@ -312,14 +439,29 @@
     })
   
 </script>
+{% endif %}
 {% schema %}
 {
   "name": "IPL-no1-new",
   "settings": [
+    { "type": "image_picker", "id": "mobile_rank_image", "label": "排名标题图片 M" },
+    { "type": "image_picker", "id": "mobile_logo", "label": "品牌 Logo M" },
+    {
+      "type": "checkbox",
+      "id": "campaign_layout",
+      "label": "使用圣诞活动版布局",
+      "default": false
+    },
+    {
+      "type": "image_picker",
+      "id": "rank_image",
+      "label": "排名标题图片 PC",
+      "info": "未上传时显示排名标题文字。"
+    },
     {
       "type": "image_picker",
       "id": "image",
-      "label": "Logo"
+      "label": "品牌 Logo PC"
     },
     {
       "type": "text",
@@ -349,10 +491,11 @@
     "name": "item",
     "type": "item",
     "settings": [
+      { "type": "image_picker", "id": "mobile_icon", "label": "指标 Logo M" },
       {
         "type": "image_picker",
         "id": "image",
-        "label": "Icon"
+        "label": "指标 Logo PC"
       },
       {
         "type": "text",
