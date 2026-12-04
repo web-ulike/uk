@@ -1317,6 +1317,17 @@
 
     #shopify-section-{{ section.id }} .info-gift .info-gift-txt {
       flex: 1;
+      min-width: 0;
+    }
+
+    #shopify-section-{{ section.id }} .info-gift-picture {
+      flex: 0 0 min(30%, 184px);
+    }
+
+    #shopify-section-{{ section.id }} .info-gift-picture img {
+      display: block;
+      width: 100%;
+      height: auto;
     }
 
     #shopify-section-{{ section.id }} .info-gift .info-gift-title {
@@ -1358,6 +1369,9 @@
         padding: 13px 15px;
         border-radius: 5px;
         gap: 10px;
+      }
+      #shopify-section-{{ section.id }} .info-gift-picture {
+        flex-basis: min(38%, 120px);
       }
       #shopify-section-{{ section.id }} .info-gift .info-gift-p {
         font-size: 12px;
@@ -2751,8 +2765,16 @@
           <div class="info-gift-list">
             {% for block in se_bks %}
               {% if block.type == 'info' %}
-                {%- if block.settings.text8 != blank or block.settings.text9 != blank or block.settings.text10 != blank or block.settings.text11 != blank -%}
+                {%- if block.settings.image1 != blank or block.settings.text8 != blank or block.settings.text9 != blank or block.settings.text10 != blank or block.settings.text11 != blank -%}
                   <div class="info-gift info-gift-flex" data-index="{{ block.settings.index_gif }}" {{ block.shopify_attributes }}>
+                    {% render 'responsive-picture',
+                      desktop_image: block.settings.image1,
+                      picture_class: 'info-gift-picture',
+                      sizes: '(max-width: 991px) 120px, 184px',
+                      max_width: 368,
+                      widths: '120,184,240,368',
+                      alt: ''
+                    %}
                     {% render 'responsive-picture',
                       desktop_image: se_stts.info_gift_bg_image,
                       mobile_image: se_stts.info_gift_bg_image_mobile,
@@ -2778,8 +2800,16 @@
             {% endfor %}
           </div>
         {%- else -%}
-          {%- if se_stts.text8 != blank or se_stts.text9 != blank or se_stts.gift_detail_mobile != blank or se_stts.text10 != blank or se_stts.text11 != blank -%}
+          {%- if se_stts.image1 != blank or se_stts.text8 != blank or se_stts.text9 != blank or se_stts.gift_detail_mobile != blank or se_stts.text10 != blank or se_stts.text11 != blank -%}
             <div class="info-gift info-gift-flex">
+              {% render 'responsive-picture',
+                desktop_image: se_stts.image1,
+                picture_class: 'info-gift-picture',
+                sizes: '(max-width: 991px) 120px, 184px',
+                max_width: 368,
+                widths: '120,184,240,368',
+                alt: ''
+              %}
               {% render 'responsive-picture',
                 desktop_image: se_stts.info_gift_bg_image,
                 mobile_image: se_stts.info_gift_bg_image_mobile,
@@ -4140,6 +4170,11 @@
       "default": false
     },
     {
+      "type": "image_picker",
+      "id": "image1",
+      "label": "赠品图片"
+    },
+    {
       "type": "text",
       "id": "text8",
       "label": "赠品标题"
@@ -4244,6 +4279,11 @@
           "type": "text",
           "id": "icon_txt",
           "label": "图标文案"
+        },
+        {
+          "type": "image_picker",
+          "id": "image1",
+          "label": "赠品图片"
         },
         {
           "type": "text",
