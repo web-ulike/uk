@@ -1,0 +1,307 @@
+<section class="christmas-deluxe-banner{% if section.settings.gift_set_layout %} christmas-deluxe-banner--gift-set{% endif %}">
+  {% render 'responsive-picture',
+    desktop_image: section.settings.image, mobile_image: section.settings.mobile_image,
+    picture_class: 'christmas-deluxe-banner__media', breakpoint: 700, sizes: '100vw',
+    max_width: 2880, widths: '480,780,1080,1440,1920,2400,2880', mobile_widths: '480,780,1200',
+    alt: section.settings.alt, loading: 'eager', fetchpriority: 'high'
+  %}
+  <div class="christmas-deluxe-banner__overlay">
+    <div class="christmas-deluxe-banner__copy">
+      {% if section.settings.kicker != blank %}
+        <p class="christmas-deluxe-banner__kicker">{{ section.settings.kicker | escape }}</p>
+      {% endif %}
+      {% if section.settings.heading != blank %}
+        {% if section.settings.gift_set_layout %}
+          <h2 class="christmas-deluxe-banner__title">{{ section.settings.heading | escape | newline_to_br }}</h2>
+        {% else %}
+          <h1 class="christmas-deluxe-banner__title">{{ section.settings.heading | escape | newline_to_br }}</h1>
+        {% endif %}
+      {% endif %}
+      {% assign mobile_description = section.settings.mobile_description %}
+      {% if section.settings.description != blank %}
+        <p class="christmas-deluxe-banner__description{% if mobile_description != blank %} christmas-deluxe-banner__description--desktop{% endif %}">
+          {{- section.settings.description | escape | newline_to_br -}}
+        </p>
+      {% endif %}
+      {% if mobile_description != blank %}
+        <div class="christmas-deluxe-banner__description christmas-deluxe-banner__description--mobile">{{ mobile_description }}</div>
+      {% endif %}
+      {% if section.settings.button_label != blank and section.settings.button_url != blank %}
+        <a class="christmas-deluxe-banner__button christmas-deluxe-banner__button--desktop" href="{{ section.settings.button_url | escape }}">
+          {{- section.settings.button_label | escape -}}
+        </a>
+      {% endif %}
+      {% assign mobile_url = section.settings.mobile_button_url | default: section.settings.button_url %}
+      {% assign mobile_label = section.settings.mobile_button_label | default: section.settings.button_label %}
+      {% if mobile_label != blank and mobile_url != blank %}
+        <a class="christmas-deluxe-banner__button christmas-deluxe-banner__button--mobile" href="{{ mobile_url | escape }}">
+          {{- mobile_label | escape -}}
+        </a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+{% stylesheet %}
+  .christmas-deluxe-banner {
+    display: grid;
+    background: #480819;
+    color: #f5c1a7;
+    font-family: Saans, sans-serif;
+  }
+  .christmas-deluxe-banner__media,
+  .christmas-deluxe-banner__overlay {
+    grid-area: 1 / 1;
+    min-width: 0;
+  }
+  .christmas-deluxe-banner__media {
+    pointer-events: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .christmas-deluxe-banner__media img {
+    display: block;
+    width: 100%;
+    height: auto;
+    -webkit-user-drag: none;
+  }
+  .christmas-deluxe-banner__overlay {
+    position: relative;
+    z-index: 1;
+    align-self: center;
+    padding: 24px 0 24px 10.4167%;
+    pointer-events: none;
+  }
+  .christmas-deluxe-banner__copy {
+    display: grid;
+    justify-items: start;
+    gap: clamp(8px, 0.73vw, 14px);
+    width: min(32vw, 408px);
+    overflow-wrap: anywhere;
+  }
+  .christmas-deluxe-banner__copy > * {
+    margin: 0;
+    pointer-events: auto;
+    -webkit-user-select: text;
+    user-select: text;
+  }
+  .christmas-deluxe-banner__kicker {
+    font-size: clamp(10px, 0.84vw, 16px);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    line-height: 1.2;
+  }
+  .christmas-deluxe-banner__title {
+    max-width: 6.19em;
+    color: #fbc693;
+    font: italic 400 clamp(30px, 3.125vw, 60px) / 1.1 'Bodoni 72', Bodoni-Book, serif;
+    letter-spacing: normal;
+  }
+  @supports (background-clip: text) {
+    .christmas-deluxe-banner__title {
+      background: linear-gradient(87deg, #fbc693 6%, #fdfade 106%);
+      background-clip: text;
+      color: transparent;
+    }
+  }
+  .christmas-deluxe-banner__description {
+    font-size: clamp(13px, 1.042vw, 20px);
+    line-height: 1.5;
+  }
+  .christmas-deluxe-banner__description--mobile {
+    display: none;
+  }
+  .christmas-deluxe-banner__description--mobile a {
+    pointer-events: auto;
+  }
+  .christmas-deluxe-banner__button {
+    display: inline-grid;
+    place-items: center;
+    pointer-events: auto;
+    margin-top: clamp(8px, 1.36vw, 26px);
+    min-height: 48px;
+    padding: 6px 37px;
+    border-radius: 4px;
+    color: white;
+    background: #e0004d;
+    font: 500 15px/1.5 Saans, sans-serif;
+    text-transform: uppercase;
+  }
+  .christmas-deluxe-banner__button--mobile {
+    display: none;
+  }
+  @media (hover: hover) {
+    .christmas-deluxe-banner__button:hover {
+      background-color: #a30a41;
+      color: #fff;
+    }
+  }
+  @media (max-width: 700px) {
+    .christmas-deluxe-banner__overlay {
+      align-self: stretch;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0 11px 16px;
+    }
+    .christmas-deluxe-banner__overlay::before {
+      content: '';
+      height: 13.14%;
+      min-height: 24px;
+      flex-shrink: 0;
+    }
+    .christmas-deluxe-banner__copy {
+      width: min(100%, 215px);
+      justify-items: center;
+      gap: 5px;
+      text-align: center;
+      color: #f9d1bd;
+    }
+    .christmas-deluxe-banner__kicker {
+      font-size: 10px;
+      line-height: 1.5;
+      letter-spacing: normal;
+    }
+    .christmas-deluxe-banner__title {
+      max-width: none;
+      background: none;
+      color: inherit;
+      font-size: 28px;
+      font-style: normal;
+      line-height: 1.2;
+    }
+    .christmas-deluxe-banner__description {
+      font-size: 12px;
+    }
+    .christmas-deluxe-banner__description--desktop,
+    .christmas-deluxe-banner__button--desktop {
+      display: none;
+    }
+    .christmas-deluxe-banner__description--mobile {
+      display: block;
+    }
+    .christmas-deluxe-banner__button--mobile {
+      display: inline-grid;
+      margin-top: 11px;
+      min-height: 38px;
+      padding: 10px 30px;
+      font-size: 12px;
+    }
+  }
+  .christmas-deluxe-banner--gift-set .christmas-deluxe-banner__copy { color: #fff; gap: 10px; width: min(42vw, 519px); }
+  .christmas-deluxe-banner--gift-set .christmas-deluxe-banner__title {
+    max-width: 410px;
+    background: none;
+    color: inherit;
+    font: 400 clamp(30px, 2.9167vw, 56px) / 1.2 Saans, sans-serif;
+  }
+  .christmas-deluxe-banner--gift-set .christmas-deluxe-banner__kicker {
+    padding: 8px 14px;
+    border-radius: 4px;
+    background: #e0004d;
+    font-weight: 500;
+    letter-spacing: .1em;
+  }
+  .christmas-deluxe-banner--gift-set .christmas-deluxe-banner__description {
+    margin-block-start: 14px;
+    color: #fff;
+    font: normal 380 16px / 1.2 Saans, sans-serif;
+    text-transform: capitalize;
+  }
+  @media (min-width: 701px) {
+    .christmas-deluxe-banner--gift-set::before {
+      content: "";
+      grid-area: 1 / 1;
+      z-index: 1;
+      width: 41%;
+      background: linear-gradient(105deg, rgb(0 0 0 / 40%), transparent 85%);
+      pointer-events: none;
+    }
+    .christmas-deluxe-banner--gift-set .christmas-deluxe-banner__overlay { z-index: 2; }
+  }
+  @media (max-width: 700px) {
+    .christmas-deluxe-banner--gift-set .christmas-deluxe-banner__media img { aspect-ratio: 375 / 560; object-fit: cover; }
+    .christmas-deluxe-banner--gift-set .christmas-deluxe-banner__overlay { align-self: start; padding-block-start: clamp(24px, 8vw, 48px); }
+    .christmas-deluxe-banner--gift-set .christmas-deluxe-banner__overlay::before { content: none; }
+    .christmas-deluxe-banner--gift-set .christmas-deluxe-banner__copy { width: min(92vw, 260px); gap: 7px; }
+    .christmas-deluxe-banner--gift-set .christmas-deluxe-banner__title { font-size: 30px; }
+    .christmas-deluxe-banner--gift-set .christmas-deluxe-banner__kicker { padding: 3px 12px; }
+    .christmas-deluxe-banner--gift-set .christmas-deluxe-banner__description { margin-block-start: 0; }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Christmas gift banner",
+  "settings": [
+    { "type": "checkbox", "id": "gift_set_layout", "label": "Christmas gift set layout", "default": true },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Desktop image"
+    },
+    {
+      "type": "image_picker",
+      "id": "mobile_image",
+      "label": "Mobile image"
+    },
+    {
+      "type": "text",
+      "id": "kicker",
+      "label": "Eyebrow",
+      "default": "Ulike Christmas Pop-Up · London"
+    },
+    {
+      "type": "textarea",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Glow Your Way This Christmas."
+    },
+    {
+      "type": "text",
+      "id": "alt",
+      "label": "Banner description",
+      "default": "Ulike Christmas Pop-Up in London. Find Christmas gift inspiration with Holly Hagan-Blyth on Oxford Street."
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "Description",
+      "default": "Find Christmas gift inspiration with Holly Hagan-Blyth on Oxford Street."
+    },
+    {
+      "type": "html",
+      "id": "mobile_description",
+      "label": "Mobile description (HTML)",
+      "info": "Leave blank to use Description on mobile."
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Desktop button label",
+      "default": "Learn More"
+    },
+    {
+      "type": "url",
+      "id": "button_url",
+      "label": "Desktop button link"
+    },
+    {
+      "type": "text",
+      "id": "mobile_button_label",
+      "label": "Mobile button label",
+      "default": "Shop Now"
+    },
+    {
+      "type": "url",
+      "id": "mobile_button_url",
+      "label": "Mobile button link"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Christmas gift banner"
+    }
+  ]
+}
+{% endschema %}
