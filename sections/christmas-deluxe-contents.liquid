@@ -554,13 +554,14 @@
 
       disconnectedCallback() {
         clearTimeout(this.retry);
+        clearTimeout(this.thumbnailScrollTimeout);
         this.events?.abort();
         this.swiper?.destroy(true, true);
         this.swiper = null;
       }
 
       initialize(attempt = 0) {
-        if (this.swiper || !this.isConnected) return;
+        if ((this.events && !this.events.signal.aborted) || !this.isConnected) return;
         const tabs = [...this.querySelectorAll('.christmas-deluxe-contents-tab-item')];
         if (tabs.length < 2) return;
         if (!window.Swiper) {
@@ -570,16 +571,26 @@
 
         const tabList = this.querySelector('.christmas-deluxe-contents-tab-list');
         const thumbnails = this.querySelector('.christmas-deluxe-contents-sm-img');
+        const thumbnailItems = [...thumbnails.querySelectorAll('.christmas-deluxe-contents-sm-item')];
         const panels = this.querySelectorAll('.christmas-deluxe-contents-img');
         const descriptions = this.querySelectorAll('.christmas-deluxe-contents-text-item');
         const giftLayout = this.classList.contains('christmas-deluxe-contents--gift');
+        const mobile = window.matchMedia('(max-width: 991px)');
         const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         this.events = new AbortController();
         const options = { signal: this.events.signal };
+        let selectedIndex = 0;
+
+        const scrollPosition = (list, items, index) => {
+          const end = list.scrollWidth - list.clientWidth;
+          if (index === items.length - 1) return end;
+          return Math.min(end, items[index].offsetLeft - items[0].offsetLeft);
+        };
 
         const showActiveItem = (index) => {
           const activeTab = tabs[index];
           if (!activeTab) return;
+          selectedIndex = index;
           tabs.forEach((tab, itemIndex) => {
             const active = itemIndex === index;
             tab.classList.toggle('active', active);
@@ -589,37 +600,89 @@
             descriptions[itemIndex].classList.toggle('active', active);
           });
           tabList.scrollTo({
-            left: activeTab.offsetLeft - tabList.firstElementChild.offsetLeft,
+            left: giftLayout && mobile.matches
+              ? scrollPosition(tabList, tabs, index)
+              : activeTab.offsetLeft - tabs[0].offsetLeft,
             behavior: reducedMotion ? 'auto' : 'smooth'
           });
         };
 
-        this.swiper = new window.Swiper(thumbnails, {
-          centeredSlides: !giftLayout,
-          loop: true,
-          slidesPerView: 'auto',
-          slideToClickedSlide: giftLayout,
-          speed: reducedMotion ? 0 : 400,
-          spaceBetween: giftLayout ? 15 : '16.129%',
-          navigation: {
-            nextEl: this.querySelector('.christmas-deluxe-contents-arraw-right'),
-            prevEl: this.querySelector('.christmas-deluxe-contents-arraw-left')
-          },
-          on: {
-            init: (swiper) => showActiveItem(swiper.realIndex),
-            realIndexChange: (swiper) => showActiveItem(swiper.realIndex)
-          },
-          breakpoints: {
-            992: { centeredSlides: giftLayout, spaceBetween: giftLayout ? '11.9%' : 15 }
+        const configureThumbnails = () => {
+          clearTimeout(this.thumbnailScrollTimeout);
+          this.swiper?.destroy(true, true);
+          this.swiper = null;
+          if (giftLayout && mobile.matches) {
+            showActiveItem(selectedIndex);
+            thumbnails.scrollLeft = scrollPosition(thumbnails, thumbnailItems, selectedIndex);
+            return;
           }
-        });
+
+          thumbnails.scrollLeft = 0;
+          this.swiper = new window.Swiper(thumbnails, {
+            initialSlide: selectedIndex,
+            centeredSlides: !giftLayout,
+            loop: true,
+            slidesPerView: 'auto',
+            slideToClickedSlide: giftLayout,
+            speed: reducedMotion ? 0 : 400,
+            spaceBetween: giftLayout ? 15 : '16.129%',
+            navigation: {
+              nextEl: this.querySelector('.christmas-deluxe-contents-arraw-right'),
+              prevEl: this.querySelector('.christmas-deluxe-contents-arraw-left')
+            },
+            on: {
+              init: (swiper) => showActiveItem(swiper.realIndex),
+              realIndexChange: (swiper) => showActiveItem(swiper.realIndex)
+            },
+            breakpoints: {
+              992: { centeredSlides: giftLayout, spaceBetween: giftLayout ? '11.9%' : 15 }
+            }
+          });
+        };
+
+        const selectItem = (index, speed) => {
+          if (this.swiper) {
+            this.swiper.slideToLoop(index, speed);
+            return;
+          }
+          showActiveItem(index);
+          thumbnails.scrollTo({
+            left: scrollPosition(thumbnails, thumbnailItems, index),
+            behavior: reducedMotion || speed === 0 ? 'auto' : 'smooth'
+          });
+        };
 
         tabs.forEach((tab, index) => {
-          tab.addEventListener('click', () => this.swiper.slideToLoop(index), options);
-          tab.addEventListener('shopify:block:select', () => this.swiper.slideToLoop(index, 0), options);
+          tab.addEventListener('click', () => selectItem(index), options);
+          tab.addEventListener('shopify:block:select', () => selectItem(index, 0), options);
         });
 
-        if (!giftLayout) {
+        if (giftLayout) {
+          mobile.addEventListener('change', configureThumbnails, options);
+          thumbnailItems.forEach((item, index) => {
+            item.addEventListener('click', () => {
+              if (mobile.matches) selectItem(index);
+            }, options);
+          });
+          thumbnails.addEventListener('scroll', () => {
+            if (!mobile.matches) return;
+            clearTimeout(this.thumbnailScrollTimeout);
+            this.thumbnailScrollTimeout = setTimeout(() => {
+              const position = thumbnails.scrollLeft;
+              if (Math.abs(position - scrollPosition(thumbnails, thumbnailItems, selectedIndex)) <= 1) return;
+              let closestIndex = selectedIndex;
+              let closestDistance = Infinity;
+              thumbnailItems.forEach((item, index) => {
+                const distance = Math.abs(position - scrollPosition(thumbnails, thumbnailItems, index));
+                if (distance <= closestDistance) {
+                  closestDistance = distance;
+                  closestIndex = index;
+                }
+              });
+              if (closestIndex !== selectedIndex) showActiveItem(closestIndex);
+            }, 120);
+          }, { ...options, passive: true });
+        } else {
           let dragStart;
           tabList.addEventListener('mousedown', (event) => {
             dragStart = event.pageX + tabList.scrollLeft;
@@ -633,6 +696,7 @@
           tabList.addEventListener('mouseup', stopDrag, options);
           tabList.addEventListener('mouseleave', stopDrag, options);
         }
+        configureThumbnails();
       }
     });
   }
