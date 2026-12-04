@@ -15,17 +15,13 @@
   <div class="sf-banner-simple__bg" aria-hidden="true">
     {% if st.bg_mobile != blank or st.bg_pc != blank %}
       <picture>
-        {% if st.bg_mobile != blank %}
-          <source
-            media="(max-width: 768px)"
-            srcset="
-              {{ st.bg_mobile | image_url: width: 640 }} 640w,
-              {{ st.bg_mobile | image_url: width: 960 }} 960w,
-              {{ st.bg_mobile | image_url: width: 1200 }} 1200w
-            "
-            sizes="100vw"
-          >
-        {% endif %}
+        {% assign mobile_bg = st.bg_mobile | default: st.bg_pc %}
+        <source
+          media="(max-width: 768px)"
+          srcset="{{ mobile_bg | image_url: width: mobile_bg.width }}"
+          width="{{ mobile_bg.width }}"
+          height="{{ mobile_bg.height }}"
+        >
 
         {% if st.bg_pc != blank %}
           <source
@@ -70,12 +66,13 @@
           {% if st.title_image_pc != blank or st.title_image_mobile != blank %}
             {% assign title_fallback = st.title_image_pc | default: st.title_image_mobile %}
             <picture class="sf-banner-simple__title-picture">
-              {% if st.title_image_mobile != blank %}
-                <source
-                  media="(max-width: 768px)"
-                  srcset="{{ st.title_image_mobile | image_url: width: 700 }}"
-                >
-              {% endif %}
+              {% assign mobile_title = st.title_image_mobile | default: st.title_image_pc %}
+              <source
+                media="(max-width: 768px)"
+                srcset="{{ mobile_title | image_url: width: mobile_title.width }}"
+                width="{{ mobile_title.width }}"
+                height="{{ mobile_title.height }}"
+              >
               {% if st.title_image_pc != blank %}
                 <source
                   media="(min-width: 769px)"
@@ -154,27 +151,30 @@
 
   #sf-banner-simple-{{ sid }}[data-fit-banner] {
     --fit-banner-header-overlap: calc(var(--enable-transparent-header, 0) * (var(--header-height, 0px) + var(--enable-sticky-announcement-bar, 0) * var(--announcement-bar-height, 0px)));
-    --fit-banner-top-offset: calc(var(--header-height, 0px) + var(--announcement-bar-height, 0px) - var(--fit-banner-header-overlap));
-    min-height: calc(100vh - var(--fit-banner-top-offset));
-    min-height: calc(100svh - var(--fit-banner-top-offset));
-  }
-
-  #sf-banner-simple-{{ sid }}[data-fit-banner] .sf-banner-simple__bg {
-    position: absolute;
-  }
-
-  #sf-banner-simple-{{ sid }}[data-fit-banner] .sf-banner-simple__bg picture,
-  #sf-banner-simple-{{ sid }}[data-fit-banner] .sf-banner-simple__bg-img {
-    height: 100%;
-    object-fit: cover;
-  }
-
-  #sf-banner-simple-{{ sid }}[data-fit-banner] .sf-banner-simple__inner {
-    position: relative;
-    padding-block: var(--fit-banner-header-overlap) 24px;
   }
 
   @media (width > 768px) {
+    #sf-banner-simple-{{ sid }}[data-fit-banner] {
+      --fit-banner-top-offset: calc(var(--header-height, 0px) + var(--announcement-bar-height, 0px) - var(--fit-banner-header-overlap));
+      min-height: calc(100vh - var(--fit-banner-top-offset));
+      min-height: calc(100svh - var(--fit-banner-top-offset));
+    }
+
+    #sf-banner-simple-{{ sid }}[data-fit-banner] .sf-banner-simple__bg {
+      position: absolute;
+    }
+
+    #sf-banner-simple-{{ sid }}[data-fit-banner] .sf-banner-simple__bg picture,
+    #sf-banner-simple-{{ sid }}[data-fit-banner] .sf-banner-simple__bg-img {
+      height: 100%;
+      object-fit: cover;
+    }
+
+    #sf-banner-simple-{{ sid }}[data-fit-banner] .sf-banner-simple__inner {
+      position: relative;
+      padding-block: var(--fit-banner-header-overlap) 24px;
+    }
+
     .js:has(#sf-banner-simple-{{ sid }}[data-header-reverse]) #shopify-section-header .header--transparent {
       --header-text-color: 0, 0, 0;
       --header-border-color: 0, 0, 0, 0.15;
@@ -297,6 +297,25 @@
   }
 
   @media (max-width: 768px){
+    #sf-banner-simple-{{ sid }}.sf-banner-simple {
+      display: grid;
+    }
+
+    #sf-banner-simple-{{ sid }} .sf-banner-simple__bg,
+    #sf-banner-simple-{{ sid }} .sf-banner-simple__inner {
+      grid-area: 1 / 1;
+      min-width: 0;
+    }
+
+    #sf-banner-simple-{{ sid }} .sf-banner-simple__bg-img {
+      height: auto;
+    }
+
+    #sf-banner-simple-{{ sid }} .sf-banner-simple__inner {
+      position: relative;
+      padding-block-start: var(--fit-banner-header-overlap, 0px);
+    }
+
     #sf-banner-simple-{{ sid }} .sf-banner-simple__desc--desktop { display: none; }
     #sf-banner-simple-{{ sid }} .sf-banner-simple__desc--mobile { display: block; }
     #sf-banner-simple-{{ sid }} .sf-banner-simple__content{
