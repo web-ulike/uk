@@ -1,0 +1,20 @@
+{%- liquid
+  assign price = variant.price
+  assign compare_price = variant.compare_at_price
+  assign label = variant.metafields.custom.discount_information.value | default: fallback_label
+  assign page_price = variant.metafields.custom.page_price.value
+  assign original = variant.metafields.custom.isOriginalPrice.value | append: ''
+  if original != 'true' and page_price != blank
+    assign compare_price = variant.price
+    assign price = page_price | times: 100 | round
+  endif
+-%}
+<span class="pdp-2027__price-current">
+  {%- if settings.currency_code_enabled -%}{{ price | money_with_currency }}{%- else -%}{{ price | money }}{%- endif -%}
+</span>
+{% if compare_price > price %}
+  <s class="pdp-2027__price-compare">{% if settings.currency_code_enabled %}{{ compare_price | money_with_currency }}{% else %}{{ compare_price | money }}{% endif %}</s>
+{% endif %}
+{%- if label != blank -%}
+  <div class="pdp-2027__price-label">{{ label }}</div>
+{%- endif -%}

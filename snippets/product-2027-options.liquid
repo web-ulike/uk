@@ -1,0 +1,37 @@
+{%- unless product.has_only_default_variant -%}
+  {%- assign color_names = 'general.label.color' | t | downcase | replace: ', ', ',' | split: ',' -%}
+  {%- assign mappings = settings.color_swatch_config | newline_to_br | split: '<br />' -%}
+  <product-variants handle="{{ product.handle }}" form-id="{{ form_id }}" {% if request.page_type == 'product' %}update-url{% endif %}>
+    {%- for option in product.options_with_values -%}
+      {%- liquid
+        assign name = option.name | downcase
+        assign swatches = option.values | map: 'swatch' | compact
+        assign style = 'block'
+        if color_names contains name or swatches.size > 0
+          assign style = 'color'
+        endif
+        assign option_id = form_id | append: '-option-' | append: option.position
+      -%}
+      <fieldset data-selector-type="{{ style }}">
+        <legend>{{ option.name | escape }} · <span id="{{ option_id }}-value">{{ option.selected_value | escape }}</span></legend>
+        <div class="{{ style }}-swatch-list">
+          {% for value in option.values %}
+            {%- if style == 'color' -%}
+              {%- capture swatch_style -%}{% render 'color-swatch-style', color_swatch_config: mappings, value: value %}{%- endcapture -%}
+              {%- assign fallback = value | downcase | prepend: 'background: ' -%}
+            {%- endif -%}
+            <div class="{{ style }}-swatch">
+              <input class="{{ style }}-swatch__radio visually-hidden" id="{{ option_id }}-{{ forloop.index }}" name="option{{ option.position }}" form="{{ form_id }}" type="radio" value="{{ value | escape }}" data-bind-value="{{ option_id }}-value"{% if value == option.selected_value %} checked{% endif %}>
+              <label class="{{ style }}-swatch__item" for="{{ option_id }}-{{ forloop.index }}"
+                {% if style == 'color' %}
+                  style="{% if swatch_style != fallback %}{{ swatch_style | escape }}{% elsif value.swatch.image %}background-image:url('{{ value.swatch.image | image_url: width: 72 }}'){% elsif value.swatch.color %}background-color:{{ value.swatch.color }}{% else %}{{ swatch_style | escape }}{% endif %}"
+                {% endif %}>
+                <span{% if style == 'color' %} class="visually-hidden"{% endif %}>{{ value | escape }}</span>
+              </label>
+            </div>
+          {% endfor %}
+        </div>
+      </fieldset>
+    {%- endfor -%}
+  </product-variants>
+{%- endunless -%}
