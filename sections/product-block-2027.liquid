@@ -2064,12 +2064,22 @@
     }
 
     #shopify-section-{{ section.id }} .product-block-intro__background img,
-    #shopify-section-{{ section.id }} .info-gift-background img,
-    #shopify-section-{{ section.id }} .coupon-background img {
+    #shopify-section-{{ section.id }} .info-gift-background img {
       display: block;
       width: 100%;
       height: 100%;
       object-fit: cover;
+    }
+
+    #shopify-section-{{ section.id }} .coupon-background {
+      z-index: -1;
+    }
+
+    #shopify-section-{{ section.id }} .coupon-background img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: {{ se_stts.coupon_image_fit | default: 'cover' }};
     }
 
     #shopify-section-{{ section.id }} .product-block-intro__heading {
@@ -2141,6 +2151,7 @@
 
     #shopify-section-{{ section.id }} .copy-box {
       background: {{ se_stts.coupon_bg | default: '#E0024D' }};
+      isolation: isolate;
       border-radius: 5px;
       min-height: 42px;
       max-width: 100%;
@@ -2426,6 +2437,14 @@
 
       #shopify-section-{{ section.id }} .copy-box {
         font-size: 14px;
+      }
+
+      #shopify-section-{{ section.id }} .product-components .product-right-panel .group-sharing .winning-info :is(.btn-group-purchase, .btn-purchase) {
+        width: 100%;
+      }
+
+      #shopify-section-{{ section.id }} .variants-list.is-desktop-only {
+        display: none;
       }
     }
 
@@ -2874,7 +2893,7 @@
           {%- endif -%}
         {% endif %}
         </div>
-        <div class="variants-list{% unless section.settings.show_variants_list %} is-hidden{% endunless %}">
+        <div class="variants-list{% unless se_stts.show_variants_list %} is-hidden{% endunless %}{% if se_stts.variants_desktop_only %} is-desktop-only{% endif %}">
           {%- assign color_swatch_config = settings.color_swatch_config | newline_to_br | split: '<br />' -%}
           {%- for option in product.options_with_values -%}
             {%- assign option_name = option.name -%}
@@ -3025,7 +3044,7 @@
                   desktop_image: se_stts.coupon_image,
                   mobile_image: se_stts.coupon_image_mobile,
                   picture_class: 'coupon-background',
-                  sizes: '(max-width: 540px) 100vw, 331px',
+                  sizes: '(max-width: 540px) calc(100vw - 40px), 331px',
                   breakpoint: 991,
                   max_width: 750,
                   widths: '320,480,660,750',
@@ -3897,8 +3916,15 @@
     {
       "type": "checkbox",
       "id": "show_variants_list",
-      "label": "显示变体选择区域",
+      "label": "显示变体和数量",
       "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "variants_desktop_only",
+      "label": "仅在电脑端显示变体和数量",
+      "info": "需开启「显示变体和数量」。",
+      "default": false
     },
     {
       "type": "text",
@@ -4084,12 +4110,29 @@
       "type": "image_picker",
       "id": "coupon_image",
       "label": "优惠券背景图（电脑端）",
-      "info": "上传不带文案的底图，金额和券码继续使用下方独立文字样式。"
+      "info": "建议上传约 660 × 84 px 的无字横图。移动端未上传时沿用这张图。"
     },
     {
       "type": "image_picker",
       "id": "coupon_image_mobile",
-      "label": "优惠券背景图（移动端）"
+      "label": "优惠券背景图（移动端）",
+      "info": "建议上传约 720 × 84 px 的无字横图。仅上传这张时，两端共用。两张都留空时使用优惠券底色。"
+    },
+    {
+      "type": "select",
+      "id": "coupon_image_fit",
+      "label": "优惠券背景图显示方式",
+      "options": [
+        {
+          "value": "cover",
+          "label": "铺满，允许裁切"
+        },
+        {
+          "value": "contain",
+          "label": "完整显示，空白处显示底色"
+        }
+      ],
+      "default": "cover"
     },
     {
       "type": "color",
