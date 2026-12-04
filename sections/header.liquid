@@ -11,28 +11,17 @@
 {%- endif -%}
 {%- liquid
   assign fit_page_banner = false
-  if request.page_type == 'page'
-    assign fit_banner = page.metafields.custom.fit_banner
-    if fit_banner.value == true
-      assign fit_page_banner = true
-    elsif fit_banner == blank and page.metafields.custom.fit_screen_height.value == true
-      assign fit_page_banner = true
+  if page.metafields.custom.fit_banner.value == true
+    assign fit_page_banner = true
+  endif
+
+  assign show_transparent_header = false
+  if section.settings.enable_transparent_header
+    if request.page_type == 'index' or fit_page_banner
+      assign show_transparent_header = true
     endif
   endif
-  assign fullscreen_banner_templates = 'back-to-school-2026,bfcm-2026,christmas-2026,halloween-deals-2026,pd-2026,vacation-sale-2026,xmas-2026' | split: ','
-  assign show_transparent_header = false
 -%}
-{%- if section.settings.enable_transparent_header -%}
-  {%- if request.page_type == 'index' -%}
-    {%- assign show_transparent_header = true -%}
-  {%- elsif request.page_type == 'page' -%}
-    {%- if template.suffix == 'xmas-2026' or template.suffix == 'bfcm-2026' -%}
-      {%- assign show_transparent_header = true -%}
-    {%- elsif fit_page_banner and fullscreen_banner_templates contains template.suffix -%}
-      {%- assign show_transparent_header = true -%}
-    {%- endif -%}
-  {%- endif -%}
-{%- endif -%}
 <style>
     :root {
       --enable-sticky-header: {% if section.settings.enable_sticky_header %}1{% else %}0{% endif %};
@@ -1186,7 +1175,7 @@
     {
       "type": "header",
       "content": "Transparent header",
-      "info": "Applies to the home page, Christmas 2026 and Black Friday 2026 page templates."
+      "info": "Applies to the home page and pages with the custom.fit_banner metafield set to true."
     },
     {
       "type": "checkbox",
