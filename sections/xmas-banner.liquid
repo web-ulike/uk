@@ -1,5 +1,11 @@
-{% assign hero = section.settings.image | default: section.settings.mobile_image %}
-<section class="xmas-banner">
+{%- liquid
+  assign hero = section.settings.image | default: section.settings.mobile_image
+  assign fit_banner = page.metafields.custom.fit_banner.value
+  if fit_banner == nil
+    assign fit_banner = page.metafields.custom.fit_screen_height.value
+  endif
+-%}
+<section class="xmas-banner"{% if fit_banner == true %} data-fit-banner{% endif %}>
   {% if hero != blank %}
     <picture class="xmas-banner__media">
       {% if section.settings.mobile_image != blank %}
@@ -79,20 +85,22 @@
     padding: 24px 0 24px 10.4167%;
     pointer-events: none;
   }
-  body:has(store-header[data-fit-page-banner]) .xmas-banner {
+  .xmas-banner[data-fit-banner] {
+    --fit-banner-header-overlap: calc(var(--enable-transparent-header, 0) * (var(--header-height, 0px) + var(--enable-sticky-announcement-bar, 0) * var(--announcement-bar-height, 0px)));
+    --fit-banner-top-offset: calc(var(--header-height, 0px) + var(--announcement-bar-height, 0px) - var(--fit-banner-header-overlap));
     position: relative;
     min-height: calc(100vh - var(--fit-banner-top-offset));
     min-height: calc(100svh - var(--fit-banner-top-offset));
   }
-  body:has(store-header[data-fit-page-banner]) .xmas-banner__media {
+  .xmas-banner[data-fit-banner] .xmas-banner__media {
     position: absolute;
     inset: 0;
   }
-  body:has(store-header[data-fit-page-banner]) .xmas-banner__media img {
+  .xmas-banner[data-fit-banner] .xmas-banner__media img {
     height: 100%;
     object-fit: cover;
   }
-  body:has(store-header[data-fit-page-banner]) .xmas-banner__overlay {
+  .xmas-banner[data-fit-banner] .xmas-banner__overlay {
     position: relative;
     padding-block-start: calc(var(--fit-banner-header-overlap) + 24px);
   }
@@ -171,7 +179,7 @@
       min-height: 24px;
       flex-shrink: 0;
     }
-    body:has(store-header[data-fit-page-banner]) .xmas-banner__overlay {
+    .xmas-banner[data-fit-banner] .xmas-banner__overlay {
       padding-block-start: var(--fit-banner-header-overlap);
     }
     .xmas-banner__copy {

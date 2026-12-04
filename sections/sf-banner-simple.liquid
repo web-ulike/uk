@@ -7,9 +7,13 @@
 {%- liquid
   assign sid = section.id
   assign st = section.settings
+  assign fit_banner = page.metafields.custom.fit_banner.value
+  if fit_banner == nil
+    assign fit_banner = page.metafields.custom.fit_screen_height.value
+  endif
 -%}
 
-<section id="sf-banner-simple-{{ sid }}" class="sf-banner-simple"{% if st.color_reverse %} data-header-reverse{% endif %}{% if st.mb_color_reverse %} data-mobile-header-reverse{% endif %}>
+<section id="sf-banner-simple-{{ sid }}" class="sf-banner-simple"{% if fit_banner == true %} data-fit-banner{% endif %}{% if st.color_reverse %} data-header-reverse{% endif %}{% if st.mb_color_reverse %} data-mobile-header-reverse{% endif %}>
   <!-- Background -->
   <div class="sf-banner-simple__bg" aria-hidden="true">
     {% if st.bg_mobile != blank or st.bg_pc != blank %}
@@ -151,22 +155,24 @@
     right: 0px;
   }
 
-  body:has(store-header[data-fit-page-banner]) #sf-banner-simple-{{ sid }} {
+  #sf-banner-simple-{{ sid }}[data-fit-banner] {
+    --fit-banner-header-overlap: calc(var(--enable-transparent-header, 0) * (var(--header-height, 0px) + var(--enable-sticky-announcement-bar, 0) * var(--announcement-bar-height, 0px)));
+    --fit-banner-top-offset: calc(var(--header-height, 0px) + var(--announcement-bar-height, 0px) - var(--fit-banner-header-overlap));
     min-height: calc(100vh - var(--fit-banner-top-offset));
     min-height: calc(100svh - var(--fit-banner-top-offset));
   }
 
-  body:has(store-header[data-fit-page-banner]) #sf-banner-simple-{{ sid }} .sf-banner-simple__bg {
+  #sf-banner-simple-{{ sid }}[data-fit-banner] .sf-banner-simple__bg {
     position: absolute;
   }
 
-  body:has(store-header[data-fit-page-banner]) #sf-banner-simple-{{ sid }} .sf-banner-simple__bg picture,
-  body:has(store-header[data-fit-page-banner]) #sf-banner-simple-{{ sid }} .sf-banner-simple__bg-img {
+  #sf-banner-simple-{{ sid }}[data-fit-banner] .sf-banner-simple__bg picture,
+  #sf-banner-simple-{{ sid }}[data-fit-banner] .sf-banner-simple__bg-img {
     height: 100%;
     object-fit: cover;
   }
 
-  body:has(store-header[data-fit-page-banner]) #sf-banner-simple-{{ sid }} .sf-banner-simple__inner {
+  #sf-banner-simple-{{ sid }}[data-fit-banner] .sf-banner-simple__inner {
     position: relative;
     padding-block: var(--fit-banner-header-overlap) 24px;
   }
