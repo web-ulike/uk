@@ -1,20 +1,17 @@
 {%- liquid
   assign hero = section.settings.image | default: section.settings.mobile_image
+  assign mobile = section.settings.mobile_image | default: hero
   assign fit_banner = page.metafields.custom.fit_banner.value
 -%}
 <section class="xmas-banner"{% if fit_banner == true %} data-fit-banner{% endif %}>
   {% if hero != blank %}
     <picture class="xmas-banner__media">
-      {% if section.settings.mobile_image != blank %}
-        {% assign mobile = section.settings.mobile_image %}
-        <source
-          media="(max-width: 700px)"
-          width="{{ mobile.width }}"
-          height="{{ mobile.height }}"
-          srcset="{{ mobile | image_url: width: 480 }} 480w, {{ mobile | image_url: width: 780 }} 780w, {{ mobile | image_url: width: 1200 }} 1200w"
-          sizes="100vw"
-        >
-      {% endif %}
+      <source
+        media="(max-width: 768px)"
+        width="{{ mobile.width }}"
+        height="{{ mobile.height }}"
+        srcset="{{ mobile | image_url: width: mobile.width }}"
+      >
       {{
         hero
         | image_url: width: 2880
@@ -84,22 +81,26 @@
   }
   .xmas-banner[data-fit-banner] {
     --fit-banner-header-overlap: calc(var(--enable-transparent-header, 0) * (var(--header-height, 0px) + var(--enable-sticky-announcement-bar, 0) * var(--announcement-bar-height, 0px)));
-    --fit-banner-top-offset: calc(var(--header-height, 0px) + var(--announcement-bar-height, 0px) - var(--fit-banner-header-overlap));
-    position: relative;
-    min-height: calc(100vh - var(--fit-banner-top-offset));
-    min-height: calc(100svh - var(--fit-banner-top-offset));
   }
-  .xmas-banner[data-fit-banner] .xmas-banner__media {
-    position: absolute;
-    inset: 0;
-  }
-  .xmas-banner[data-fit-banner] .xmas-banner__media img {
-    height: 100%;
-    object-fit: cover;
-  }
-  .xmas-banner[data-fit-banner] .xmas-banner__overlay {
-    position: relative;
-    padding-block-start: calc(var(--fit-banner-header-overlap) + 24px);
+  @media (width > 768px) {
+    .xmas-banner[data-fit-banner] {
+      --fit-banner-top-offset: calc(var(--header-height, 0px) + var(--announcement-bar-height, 0px) - var(--fit-banner-header-overlap));
+      position: relative;
+      min-height: calc(100vh - var(--fit-banner-top-offset));
+      min-height: calc(100svh - var(--fit-banner-top-offset));
+    }
+    .xmas-banner[data-fit-banner] .xmas-banner__media {
+      position: absolute;
+      inset: 0;
+    }
+    .xmas-banner[data-fit-banner] .xmas-banner__media img {
+      height: 100%;
+      object-fit: cover;
+    }
+    .xmas-banner[data-fit-banner] .xmas-banner__overlay {
+      position: relative;
+      padding-block-start: calc(var(--fit-banner-header-overlap) + 24px);
+    }
   }
   .xmas-banner__copy {
     display: grid;
@@ -162,7 +163,7 @@
       color: #fff;
     }
   }
-  @media (max-width: 700px) {
+  @media (max-width: 768px) {
     .xmas-banner__overlay {
       align-self: stretch;
       display: flex;
