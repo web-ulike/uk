@@ -2770,7 +2770,7 @@
             <div class="new-tag"{% if se_stts.new_tag_background != blank %} style="background: {{ se_stts.new_tag_background | escape }};"{% endif %}><span>{{ se_stts.new | escape }}</span></div>
           {% endif %}
         </div>
-        <h3 class="title">{{ se_stts.title | default: product.title }}</h3>
+        <h3 class="title">{{ se_stts.title | default: product.title | escape }}</h3>
         <div class="sub-title">{{ se_stts.desc }}</div>
         <div class="shipped-text">{{ se_stts['shipped-text'] }}</div>
         <div class="loox-rating">
@@ -3232,7 +3232,7 @@
       ]
     }
   {%- endcapture -%}
-  <script type="application/json" data-product-block-2027>{{ product_config | replace: '<', '\u003c' }}</script>
+  <template data-product-block-2027>{{ product_config | escape }}</template>
   {% for block in section.blocks %}
     {% if block.type == 'variant-theme' and block.settings.variant_id != blank %}
       {% if block.settings.image != blank or block.settings.image_mobile != blank %}
@@ -3265,7 +3265,7 @@
     const {
       customGallery, productTitle, soldOutLabel, cartLabel, cartUrl, addAloe, pinColor,
       showVariantGifts, countdownEnd, leadImageLoading, media, variants, selectedVariantId,
-    } = JSON.parse(data.textContent);
+    } = JSON.parse(data.content.textContent);
     const variantsById = new Map(variants.map((variant) => [variant.id, variant]));
     const variantPictures = new Map(
       Array.from(root.querySelectorAll('[data-variant-picture]'), (picture) => [picture.dataset.variantPicture, picture])
