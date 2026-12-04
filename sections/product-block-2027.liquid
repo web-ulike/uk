@@ -3338,10 +3338,13 @@
     const price = root.querySelector('[data-variant-price]');
     const comparePrice = root.querySelector('[data-variant-compare]');
     const swatches = Array.from(root.querySelectorAll('.color-swatch-list .color-swatch'));
-    const initialSwatch = pinColor === swatches[0]?.getAttribute('name') ? swatches[0] : swatches.find((item) => item.id === selectedVariantId);
+    const options = Array.from(root.querySelectorAll('[data-option-position]'));
+    const initialSwatch = swatches.find((swatch) => swatch.getAttribute('name') === pinColor)
+      || swatches.find((swatch) => swatch.classList.contains('active'));
     const giftProperties = addAloe ? { _aloevera: true } : {};
     const swatchPositions = [1, Number(root.querySelector('.color-swatch-list')?.dataset.num), Number(root.querySelector('.color-swatch-list')?.dataset.num1)];
     let variantId = selectedVariantId;
+    let selectedProductVariantId = selectedVariantId;
     let gallery;
     let thumbGallery;
     let countdown;
@@ -3478,27 +3481,50 @@
       const resetGallery = !customGallery || giftSelected;
       giftSelected = false;
       variantId = id;
+      selectedProductVariantId = id;
       title.textContent = variant.title || productTitle;
+      options.forEach((option) => {
+        const value = variant.options[Number(option.dataset.optionPosition)];
+        option.querySelector('[data-option-name]').textContent = value;
+        option.querySelectorAll('[data-option-value]').forEach((button) => {
+          const selected = button.dataset.optionValue === value;
+          button.classList.toggle('active', selected);
+          button.setAttribute('aria-pressed', String(selected));
+        });
+        option.querySelectorAll('.color-swatch').forEach((swatch) => {
+          const input = swatch.querySelector('input');
+          input.checked = input.value === value;
+          swatch.classList.toggle('active', input.checked);
+          swatch.classList.toggle('is-disabled', findOptionVariant(option, input.value)?.available === false);
+        });
+      });
+      if (showVariantGifts && swatches.length) {
+        const index = swatches.findIndex((swatch) => swatch.classList.contains('active'));
+        $root.find('.info-gift-list .info-gift').hide()
+          .filter((_, item) => Number(item.dataset.index) === index + 1).css('display', 'flex');
+      }
       if (resetGallery) renderVariantGallery(variant);
       updatePurchaseState();
     }
 
+    function findOptionVariant(option, value) {
+      const position = Number(option.dataset.optionPosition);
+      const current = variantsById.get(selectedProductVariantId)?.options;
+      const candidates = variants.filter((variant) => variant.options[position] === value);
+      return candidates.find((variant) => variant.options.every((option, i) => i === position || option === current?.[i]))
+        || candidates.find((variant) => variant.available)
+        || candidates[0];
+    }
+
+    function selectOption(control, value) {
+      const match = findOptionVariant(control.closest('[data-option-position]'), value);
+      if (match) selectVariant(match.id);
+    }
+
     function selectSwatch(swatch, moveGallery = true) {
-      if (!swatch || !variantsById.has(swatch.id)) return;
+      if (!swatch) return;
       const index = swatches.indexOf(swatch);
-      swatches.forEach((candidate) => {
-        const selected = candidate === swatch;
-        candidate.classList.toggle('active', selected);
-        const input = candidate.querySelector('input');
-        if (input) input.checked = selected;
-      });
-      const colorLabel = swatch.closest('.color-block').querySelector('.name [data-color-name]');
-      if (colorLabel) colorLabel.textContent = swatch.querySelector('input')?.value || '';
-      if (showVariantGifts) {
-        $root.find('.info-gift-list .info-gift').hide()
-          .filter((_, item) => Number(item.dataset.index) === index + 1).css('display', 'flex');
-      }
-      selectVariant(swatch.id);
+      selectOption(swatch, swatch.querySelector('input').value);
       if (customGallery && moveGallery) {
         const target = swatchPositions[index] - 1;
         if (target >= 0 && target < mainSlides.children.length && gallery?.realIndex !== target) {
@@ -3569,11 +3595,7 @@
       selectSwatch(this);
     });
     $root.on('click.productBlock2027', '.plug-list .item', function () {
-      const option = this.closest('.plug-block');
-      option.querySelector('.active')?.classList.remove('active');
-      this.classList.add('active');
-      option.querySelector('.name label').textContent = this.getAttribute('name');
-      selectVariant(this.id);
+      selectOption(this, this.dataset.optionValue);
     });
     $root.on('click.productBlock2027', '.loox-rating', () => {
       document.getElementById('judgeme_product_reviews')?.scrollIntoView({ behavior: 'smooth' });
@@ -3584,9 +3606,7 @@
       const colorBlock = root.querySelector('.color-block');
       if (colorBlock) colorBlock.inert = this.checked;
       if (!this.checked) {
-        const selectedSwatch = swatches.find((item) => item.classList.contains('active'));
-        if (selectedSwatch) selectSwatch(selectedSwatch);
-        else selectVariant(selectedVariantId);
+        selectVariant(selectedProductVariantId);
         return;
       }
       $root.find('.gift-box-title input').not(this).prop('checked', false);
