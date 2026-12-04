@@ -1,0 +1,98 @@
+{%- assign variant = product.selected_or_first_available_variant -%}
+{%- liquid
+  assign group_start = variant.featured_media.position | default: 1
+  assign group_end = product.media.size | plus: 1
+  for item in product.variants
+    assign start = item.featured_media.position | default: 1
+    if start > group_start and start < group_end
+      assign group_end = start
+    endif
+  endfor
+  assign native_model = product.media | where: 'media_type', 'model' | first
+  assign model_source = native_model.sources | where: 'format', 'glb' | first
+  assign default_model = section.settings.link_model | default: model_source.url
+-%}
+{%- capture variant_models -%}
+  {%- for item in product.variants -%}
+    {%- assign model = item.metafields.custom['3d_url'].value -%}
+    {%- if model != blank -%}
+      <template data-model-variant="{{ item.id }}" data-url="{{ model.url | default: model | escape }}"></template>
+    {%- endif -%}
+  {%- endfor -%}
+{%- endcapture -%}
+<product-gallery-2027 class="pdp-2027__gallery" data-thumbs="{{ section.settings.desktop_thumbnails_position }}"
+  style="--gallery-ratio: {{ product.featured_media.preview_image.aspect_ratio | default: 1 }}"
+  data-default-model="{{ default_model | escape }}"
+  data-form="{{ form_id }}" data-effect="{{ section.settings.transition_effect }}"
+  data-variant="{{ variant | json | escape }}"
+  {% if section.settings.enable_image_zoom %}data-zoom{% endif %}
+  {% if section.settings.enable_video_autoplay %}data-autoplay{% endif %}
+  {% unless section.settings.show_thumbnails_on_mobile %}data-hide-mobile-thumbs{% endunless %}>
+  {{ variant_models }}
+  {% for item in product.variants %}
+    <template data-group-variant="{{ item.id }}" data-start="{{ item.featured_media.position | default: 1 }}"></template>
+  {% endfor %}
+  {% if product.media.size > 0 or default_model != blank or variant_models != blank %}
+    <div class="swiper pdp-2027__main">
+      <div class="swiper-wrapper">
+        {% for media in product.media %}
+          {% liquid
+            assign loading = 'lazy'
+            if forloop.index == group_start
+              assign loading = 'eager'
+            endif
+          %}
+          <div class="swiper-slide" data-media-id="{{ media.id }}"
+            {% if forloop.index < group_start or forloop.index >= group_end %}hidden{% endif %}>
+            {% case media.media_type %}
+              {% when 'image' %}
+                <div{% if section.settings.enable_image_zoom %} class="swiper-zoom-container"{% endif %}>
+                  {{ media.preview_image | image_url: width: 2000 | image_tag: widths: '375,600,800,1000,1400,2000', sizes: '(min-width: 1000px) 55vw, 100vw', loading: loading, alt: media.alt }}
+                </div>
+              {% when 'video' %}
+                {{ media | video_tag: controls: true, muted: section.settings.enable_video_autoplay, loop: section.settings.enable_video_looping, preload: 'none', image_size: '1000x' }}
+              {% when 'external_video' %}
+                {{ media | external_video_tag: loading: 'lazy' }}
+              {% when 'model' %}
+                {{ media | model_viewer_tag: image_size: '1000x', reveal: 'interaction', toggleable: true }}
+            {% endcase %}
+          </div>
+        {% endfor %}
+      </div>
+      {% if product.media.size > 1 %}
+        {% capture gallery_arrow %}
+          <svg viewBox="0 0 71 71" fill="none" aria-hidden="true" focusable="false">
+            <path d="M30.9606 17.9981L30.2535 17.291L28.8393 18.7052L29.5464 19.4123L36.0021 25.8681L42.0873 31.9533C42.8684 32.7343 44.1347 32.7343 44.9157 31.9533L37.4163 24.4538L30.9606 17.9981ZM48.4606 36.9123C48.8511 36.5218 48.8511 35.8886 48.4606 35.4981C48.3291 35.3666 48.1701 35.2794 48.0021 35.2365V35.2052H47.7557H47.7513H47.0021H36.7515H26.501H24.0009C22.8963 35.2052 22.0009 36.1007 22.0009 37.2052H26.501H45.3393L29.5464 52.9981L28.8393 53.7052L30.2535 55.1194L30.9606 54.4123L48.4606 36.9123Z" fill="currentColor" />
+          </svg>
+        {% endcapture %}
+        <div class="swiper-pagination"></div>
+        <button type="button" class="swiper-button-prev" aria-label="{{ 'general.accessibility.previous' | t }}">{{ gallery_arrow }}</button>
+        <button type="button" class="swiper-button-next" aria-label="{{ 'general.accessibility.next' | t }}">{{ gallery_arrow }}</button>
+      {% endif %}
+      {% if default_model != blank or variant_models != blank or native_model != blank %}
+        <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
+        <button type="button" class="pdp-2027__model-toggle swiper-no-swiping" aria-controls="product-model-2027-{{ section.id }}" aria-expanded="false" aria-label="View 3D model" hidden>
+          <img src="https://cdn.shopify.com/s/files/1/0656/9079/6273/files/3D_c2d55f57-5f91-4ee9-b75e-f3459e41155d.svg?v=1723023155" alt="" width="92" height="35" loading="lazy">
+        </button>
+        <dialog id="product-model-2027-{{ section.id }}" class="pdp-2027__model swiper-no-swiping" aria-label="3D product model" data-product-title="{{ product.title | escape }}">
+          <div class="pdp-2027__model-viewer"></div>
+          <button type="button" class="pdp-2027__model-expand" aria-label="Full screen">
+            {%- render 'icon', icon: 'image-zoom', width: 16, height: 16 -%}
+          </button>
+          <button type="button" class="pdp-2027__model-close" aria-label="{{ 'general.accessibility.close' | t }}">
+            {%- render 'icon', icon: 'close' -%}
+          </button>
+        </dialog>
+      {% endif %}
+    </div>
+    {% if product.media.size > 1 %}
+      <div class="swiper pdp-2027__thumbs"><div class="swiper-wrapper">
+        {% for media in product.media %}
+          <button class="swiper-slide" {% if forloop.index < group_start or forloop.index >= group_end %}hidden{% endif %} type="button" aria-label="{{ 'general.accessibility.go_to_slide' | t: num: forloop.index }}">
+            {{ media.preview_image | image_url: width: 160 | image_tag: loading: 'lazy', alt: '' }}
+          </button>
+        {% endfor %}
+      </div></div>
+    {% endif %}
+  {% endif %}
+</product-gallery-2027>
