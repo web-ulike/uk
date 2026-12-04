@@ -2044,7 +2044,10 @@
     #shopify-section-{{ section.id }} .product-block-intro {
       isolation: isolate;
       position: relative;
-      background: radial-gradient(ellipse at 50% 10%, #fff 0%, transparent 72%);
+      {% assign module_background = se_stts.bg_color | default: '#FBF6ED' | downcase %}
+      {% if module_background == '#fbf6ed' and se_stts.intro_bg_image == blank and se_stts.intro_bg_image_mobile == blank %}
+        background: radial-gradient(ellipse at 50% 10%, #fff 0%, transparent 72%);
+      {% endif %}
     }
 
     #shopify-section-{{ section.id }} .product-block-intro__background,
@@ -2184,6 +2187,7 @@
       cursor: not-allowed;
     }
 
+    #shopify-section-{{ section.id }} .main-image-swiper :is(.swiper-button-prev, .swiper-button-next),
     #shopify-section-{{ section.id }} .product-box-num-tap {
       border: 0;
       background: transparent;
@@ -2196,7 +2200,7 @@
       }
 
       #shopify-section-{{ section.id }} .product-cont > .container {
-        width: min(94%, calc(100% - 2 * var(--container-gutter)));
+        width: min(94%, calc(100% - 2 * var(--container-gutter, 20px)));
         max-width: 1600px;
         padding-inline: 0;
       }
@@ -2273,6 +2277,10 @@
 
       #shopify-section-{{ section.id }} .product-components .product-left-panel .main-image-swiper :is(.swiper-button-prev, .swiper-button-next) {
         display: flex;
+      }
+
+      #shopify-section-{{ section.id }} .main-image-swiper :is(.swiper-button-prev, .swiper-button-next)::after {
+        display: none;
       }
 
       #shopify-section-{{ section.id }} .main-image-swiper :is(.swiper-button-prev, .swiper-button-next) img {
@@ -2683,10 +2691,10 @@
                     {% if section.settings.icon_img_top != blank %}
                       <div class="icon-img-top" data-index="{{ block.settings.index_gif }}">
                         <img
-                          src="{{ section.settings.icon_img_top | image_url }}"
-                          width=""
-                          height=""
-                          alt="{{ section.settings.icon_img_top | escape }}"
+                          src="{{ section.settings.icon_img_top | image_url: width: 250 }}"
+                          width="{{ section.settings.icon_img_top.width }}"
+                          height="{{ section.settings.icon_img_top.height }}"
+                          alt=""
                           class="icon-img-el"
                         >
                         <span>{{ section.settings.icon_txt }}</span>
@@ -2699,10 +2707,10 @@
               {% if section.settings.icon_img_top != blank %}
                 <div class="icon-img-top">
                   <img
-                    src="{{ section.settings.icon_img_top | image_url }}"
-                    width=""
-                    height=""
-                    alt="{{ section.settings.icon_img_top | escape }}"
+                    src="{{ section.settings.icon_img_top | image_url: width: 250 }}"
+                    width="{{ section.settings.icon_img_top.width }}"
+                    height="{{ section.settings.icon_img_top.height }}"
+                    alt=""
                     class="icon-img-el"
                   >
                   <span>{{ section.settings.icon_txt }}</span>
@@ -2746,12 +2754,12 @@
                 {% endif %}
               </div>
               <div class="swiper-pagination"></div>
-              <div class="swiper-button-prev">
-                <img src="https://cdn.shopify.com/s/files/1/0740/5882/6015/files/Artwork_1.png?v=1712483416">
-              </div>
-              <div class="swiper-button-next">
-                <img src="https://cdn.shopify.com/s/files/1/0740/5882/6015/files/Artwork.png?v=1712482544">
-              </div>
+              <button class="swiper-button-prev" type="button" aria-label="Previous image">
+                <img src="https://cdn.shopify.com/s/files/1/0740/5882/6015/files/Artwork_1.png?v=1712483416" width="31" height="23" alt="">
+              </button>
+              <button class="swiper-button-next" type="button" aria-label="Next image">
+                <img src="https://cdn.shopify.com/s/files/1/0740/5882/6015/files/Artwork.png?v=1712482544" width="31" height="23" alt="">
+              </button>
             </div>
           </div>
         </div>
@@ -2967,11 +2975,11 @@
               {{ block.shopify_attributes }}
               data-title="{{ gift_variant.metafields.custom.variant_title.value | default: block.settings.product_gift.title | escape }}"
               data-price="{% if gift_variant.metafields.custom["page_price"] != blank %}{{ gift_variant.metafields.custom["page_price"] | times: 100 | money }}{% else %}{{ gift_variant.price | money }}{% endif %}"
-              data-images="{% for image in block.settings.product_gift.media %}{{ image | img_url: 'master' }}{% if forloop.last == false %},{% endif %}{% endfor %}"
+              data-images="{% for image in block.settings.product_gift.images %}{{ image | image_url: width: 1600 }}{% unless forloop.last %},{% endunless %}{% endfor %}"
             >
               <div class="gift-box-content">
                 <div class="gift-box-image">
-                  <img src="{{ block.settings.image | img_url: 'master' }}" alt="Gift Box">
+                  {% render 'responsive-picture', desktop_image: block.settings.image, max_width: 360, widths: '120,240,360', sizes: '120px' %}
                 </div>
                 <div class="gift-box-details">
                   <label class="gift-box-title">
@@ -3275,28 +3283,29 @@
     const price = root.querySelector('[data-variant-price]');
     const comparePrice = root.querySelector('[data-variant-compare]');
     const swatches = Array.from(root.querySelectorAll('.color-swatch-list .color-swatch'));
-    const initialSwatch = pinColor ? swatches[0] : swatches.find((item) => item.id === selectedVariantId);
+    const initialSwatch = pinColor === swatches[0]?.getAttribute('name') ? swatches[0] : swatches.find((item) => item.id === selectedVariantId);
     const giftProperties = addAloe ? { _aloevera: true } : {};
     const swatchPositions = [1, Number(root.querySelector('.color-swatch-list')?.dataset.num), Number(root.querySelector('.color-swatch-list')?.dataset.num1)];
     let variantId = selectedVariantId;
     let gallery;
     let thumbGallery;
     let countdown;
-    let giftVariant = false;
+    let giftSelected = false;
+    let giftAvailable = false;
     let adding = false;
 
     function updatePurchaseState() {
       const variant = variantsById.get(variantId);
-      const available = variant?.available ?? giftVariant;
+      const available = giftSelected ? giftAvailable : Boolean(variant?.available);
       if (addButton) {
         addButton.disabled = !available || adding;
         addButton.querySelector('.loader-button__text').textContent = available ? cartLabel : soldOutLabel;
       }
       if (buyButton) buyButton.disabled = !available;
-      if (price && variant) price.textContent = variant.price;
+      if (price && variant && !giftSelected) price.textContent = variant.price;
       if (comparePrice) {
-        comparePrice.textContent = variant?.compareAtPrice || '';
-        comparePrice.hidden = !variant?.compareAtPrice;
+        comparePrice.textContent = (!giftSelected && variant?.compareAtPrice) || '';
+        comparePrice.hidden = giftSelected || !variant?.compareAtPrice;
       }
     }
 
@@ -3333,7 +3342,7 @@
             $root.find('.icon-img-top-list .icon-img-top').hide()
               .filter((_, item) => Number(item.dataset.index) === activeSwatch + 1).show();
             if (!showVariantGifts) $root.find('.main-image-swiper > .icon-img-top').toggle(index === 0);
-            if (customGallery && !giftVariant && activeSwatch >= 0 && swatches[activeSwatch]?.id !== variantId) {
+            if (customGallery && !giftSelected && activeSwatch >= 0 && swatches[activeSwatch]?.id !== variantId) {
               selectSwatch(swatches[activeSwatch], false);
             }
           },
@@ -3411,8 +3420,8 @@
     function selectVariant(id) {
       const variant = variantsById.get(id);
       if (!variant) return;
-      const resetGallery = !customGallery || giftVariant;
-      giftVariant = false;
+      const resetGallery = !customGallery || giftSelected;
+      giftSelected = false;
       variantId = id;
       title.textContent = variant.title || productTitle;
       if (resetGallery) renderVariantGallery(variant);
@@ -3527,7 +3536,8 @@
       }
       $root.find('.gift-box-title input').not(this).prop('checked', false);
       variantId = gift.dataset.id;
-      giftVariant = gift.dataset.available === 'true';
+      giftSelected = true;
+      giftAvailable = gift.dataset.available === 'true';
       title.textContent = gift.dataset.title || productTitle;
       if (price) price.textContent = gift.dataset.price;
       const images = gift.dataset.images.split(',').filter(Boolean);
