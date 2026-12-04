@@ -2398,6 +2398,63 @@
       }
     }
 
+    #shopify-section-{{ section.id }} .gift-promotion .info-gift--artwork {
+      display: grid;
+      align-items: start;
+      min-height: 0;
+      padding: 0;
+      gap: 0;
+      background: transparent;
+    }
+
+    #shopify-section-{{ section.id }} .info-gift--artwork > .info-gift-background,
+    #shopify-section-{{ section.id }} .info-gift--artwork > .info-gift-txt {
+      grid-area: 1 / 1;
+    }
+
+    #shopify-section-{{ section.id }} .info-gift--artwork > .info-gift-background {
+      position: static;
+      overflow: visible;
+      border-radius: 0;
+    }
+
+    #shopify-section-{{ section.id }} .info-gift--artwork > .info-gift-background img {
+      height: auto;
+    }
+
+    #shopify-section-{{ section.id }} .info-gift--artwork > .info-gift-txt {
+      padding: calc(3.582% + 10px) 4% 10px 37.612%;
+    }
+
+    #shopify-section-{{ section.id }} .info-gift--artwork .info-gift-r {
+      font-size: 10px;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 991px) {
+      #shopify-section-{{ section.id }} .info-gift--artwork > .info-gift-txt {
+        padding: 17px 15px 13px 44.308%;
+      }
+
+      #shopify-section-{{ section.id }} .info-gift--artwork .info-gift-title {
+        margin-bottom: 2px;
+      }
+
+      #shopify-section-{{ section.id }} .info-gift--artwork .info-gift-p {
+        display: grid;
+        gap: 2px;
+      }
+
+      #shopify-section-{{ section.id }} .info-gift--artwork .info-gift-detail {
+        max-width: 163px;
+      }
+
+      #shopify-section-{{ section.id }} .info-gift--artwork .info-gift-r {
+        max-width: 180px;
+        line-height: 1.2;
+      }
+    }
+
     #shopify-section-{{ section.id }} .product-block-intro__heading-text {
       {% if se_stts.intro_heading_color != blank %}color: {{ se_stts.intro_heading_color }};{% endif %}
       {% if se_stts.intro_heading_gradient != blank %}
@@ -2801,7 +2858,14 @@
           </div>
         {%- else -%}
           {%- if se_stts.image1 != blank or se_stts.text8 != blank or se_stts.text9 != blank or se_stts.gift_detail_mobile != blank or se_stts.text10 != blank or se_stts.text11 != blank -%}
-            <div class="info-gift info-gift-flex">
+            {% assign use_gift_artwork = false %}
+            {% if se_stts.gift_image_contains_artwork %}
+              {% if se_stts.info_gift_bg_image != blank or se_stts.info_gift_bg_image_mobile != blank %}
+                {% assign use_gift_artwork = true %}
+              {% endif %}
+            {% endif %}
+            <div class="info-gift info-gift-flex{% if use_gift_artwork %} info-gift--artwork{% endif %}">
+              {% unless use_gift_artwork %}
               {% render 'responsive-picture',
                 desktop_image: se_stts.image1,
                 picture_class: 'info-gift-picture',
@@ -2810,6 +2874,7 @@
                 widths: '120,184,240,368',
                 alt: ''
               %}
+              {% endunless %}
               {% render 'responsive-picture',
                 desktop_image: se_stts.info_gift_bg_image,
                 mobile_image: se_stts.info_gift_bg_image_mobile,
@@ -4223,6 +4288,13 @@
       "type": "image_picker",
       "id": "info_gift_bg_image_mobile",
       "label": "赠品背景图片（移动端）"
+    },
+    {
+      "type": "checkbox",
+      "id": "gift_image_contains_artwork",
+      "label": "使用含赠品的整张背景图",
+      "info": "适用于左侧已带赠品图案的背景。图片按原比例显示，文案叠放在右侧。",
+      "default": false
     },
     {
       "type": "color",
