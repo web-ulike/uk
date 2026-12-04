@@ -1,0 +1,582 @@
+<christmas-deluxe-stories class="christmas-deluxe-stories"{% if section.settings.compact_split %} data-compact-split{% endif %} {% if section.settings.enable_carousel %}data-carousel{% endif %} style="--feature-background: {{ section.settings.background }}; --feature-text: {{ section.settings.text_color }};">
+  <div class="container">
+    <div class="christmas-deluxe-stories__list"{% if section.settings.enable_carousel and section.blocks.size > 1 %} data-ulike-drag-switch{% endif %}>
+      {%- for block in section.blocks -%}
+        {%- if section.settings.compact_split -%}<div class="christmas-deluxe-stories__story"><div class="christmas-deluxe-stories__pin">{%- endif -%}
+        <article class="christmas-deluxe-stories__item" {{ block.shopify_attributes }}>
+          <div class="christmas-deluxe-stories__content">
+            {%- if block.settings.icon != blank or block.settings.mobile_icon != blank or block.settings.eyebrow != blank -%}
+              <div class="christmas-deluxe-stories__eyebrow">
+                {% render 'responsive-picture', desktop_image: block.settings.icon, mobile_image: block.settings.mobile_icon, image_class: 'christmas-deluxe-stories__icon', sizes: '40px', max_width: 80, widths: '40,60,80', mobile_widths: '40,80', alt: '' %}
+                {%- if block.settings.eyebrow != blank -%}
+                  <span>{{ block.settings.eyebrow | escape }}</span>
+                {%- endif -%}
+              </div>
+            {%- endif -%}
+
+            {%- if block.settings.heading_lines != blank -%}
+              <h2 class="christmas-deluxe-stories__heading christmas-deluxe-stories__heading--lines">{{ block.settings.heading_lines | escape }}</h2>
+            {%- elsif block.settings.heading != blank -%}
+              <h2 class="christmas-deluxe-stories__heading">{{ block.settings.heading | escape }}</h2>
+            {%- endif -%}
+
+            {%- if block.settings.text != blank -%}
+              <div class="christmas-deluxe-stories__text">{{ block.settings.text }}</div>
+            {%- endif -%}
+
+            {%- if block.settings.stat_value != blank -%}
+              <div class="christmas-deluxe-stories__stat-group">
+                {%- if block.settings.stat_label != blank -%}
+                  <p class="christmas-deluxe-stories__stat-label">{{ block.settings.stat_label | escape }}</p>
+                {%- endif -%}
+                <p class="christmas-deluxe-stories__stat-value">{{ block.settings.stat_value | escape }}</p>
+              </div>
+            {%- elsif block.settings.stat != blank -%}
+              <p class="christmas-deluxe-stories__stat">{{ block.settings.stat | escape }}</p>
+            {%- endif -%}
+
+            {%- if block.settings.info_label != blank -%}
+              <p class="christmas-deluxe-stories__info-label">{{ block.settings.info_label | escape }}</p>
+            {%- endif -%}
+
+            {% render 'responsive-picture', desktop_image: block.settings.info_image, mobile_image: block.settings.mobile_info_image, image_class: 'christmas-deluxe-stories__info-image', sizes: '(max-width: 767px) 100vw, 520px', max_width: 1100, widths: '400,700,900,1100' %}
+
+            {%- if block.settings.footnote != blank -%}
+              <div class="christmas-deluxe-stories__footnote">{{ block.settings.footnote }}</div>
+            {%- endif -%}
+          </div>
+
+          <div class="christmas-deluxe-stories__media">
+            {%- if block.settings.video != blank -%}
+              {{- block.settings.video | video_tag: autoplay: false, loop: true, muted: true, controls: false, playsinline: true, preload: 'none', class: 'christmas-deluxe-stories__asset', data_deferred_video: '' -}}
+            {%- elsif block.settings.video_url != blank -%}
+              <video
+                class="christmas-deluxe-stories__asset"
+                loop
+                muted
+                playsinline
+                preload="none"
+                data-deferred-video
+                {% if block.settings.poster_url != blank %}poster="{{ block.settings.poster_url | escape }}"{% endif %}
+              >
+                <source data-src="{{ block.settings.video_url | escape }}" type="video/mp4">
+              </video>
+            {%- else -%}
+              {% render 'responsive-picture',
+                desktop_image: block.settings.image, mobile_image: block.settings.mobile_image,
+                image_class: 'christmas-deluxe-stories__asset', breakpoint: 767,
+                sizes: '(max-width: 767px) 100vw, 50vw'
+              %}
+            {%- endif -%}
+          </div>
+        </article>
+        {%- if section.settings.compact_split -%}</div></div>{%- endif -%}
+      {%- endfor -%}
+    </div>
+    {%- if section.settings.enable_carousel and section.blocks.size > 1 -%}
+      <div class="christmas-deluxe-stories__navigation" hidden>
+        <button type="button" data-feature-prev aria-label="{{ 'general.accessibility.previous' | t | escape }}"><svg viewBox="0 0 32 20" fill="none" aria-hidden="true"><path d="M10 1L1 10M1 10L10 19M1 10H31" stroke="currentColor" stroke-width="1.3"/></svg></button>
+        <span class="visually-hidden" data-feature-status aria-live="polite" aria-atomic="true"></span>
+        <button type="button" data-feature-next aria-label="{{ 'general.accessibility.next' | t | escape }}"><svg viewBox="0 0 32 20" fill="none" aria-hidden="true"><path d="M22 1L31 10M31 10L22 19M31 10H1" stroke="currentColor" stroke-width="1.3"/></svg></button>
+      </div>
+    {%- endif -%}
+  </div>
+</christmas-deluxe-stories>
+
+{% stylesheet %}
+  .christmas-deluxe-stories {
+    display: block;
+    color: var(--feature-text);
+    background: var(--feature-background);
+  }
+
+  .christmas-deluxe-stories__list {
+    display: grid;
+    gap: clamp(4rem, 8vw, 8rem);
+    padding-block: clamp(4rem, 8vw, 8rem);
+    font-family: var(--ulike-family, Saans, sans-serif);
+    font-weight: 380;
+  }
+
+  .christmas-deluxe-stories__item {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: clamp(2rem, 6vw, 7rem);
+    align-items: center;
+  }
+
+  .christmas-deluxe-stories__item:nth-child(even) .christmas-deluxe-stories__content {
+    order: 2;
+  }
+
+  .christmas-deluxe-stories__eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    margin-bottom: 1.25rem;
+    font-weight: 500;
+  }
+
+  .christmas-deluxe-stories__icon {
+    width: auto;
+    height: 2rem;
+    object-fit: contain;
+  }
+
+  .christmas-deluxe-stories__heading {
+    margin: 0;
+    font-family: inherit;
+    font-size: clamp(2rem, 4vw, 4.5rem);
+    font-weight: 380;
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+  }
+
+  .christmas-deluxe-stories__text {
+    margin-top: 1.5rem;
+    font-size: clamp(1rem, 1.25vw, 1.2rem);
+    line-height: 1.65;
+    font-weight: 380;
+  }
+
+  .christmas-deluxe-stories__text p,
+  .christmas-deluxe-stories__footnote p {
+    margin: 0;
+  }
+
+  .christmas-deluxe-stories__stat {
+    margin: 2rem 0 0;
+    font-size: clamp(1.5rem, 3vw, 3rem);
+    font-weight: 380;
+    line-height: 1.1;
+  }
+
+  .christmas-deluxe-stories__footnote {
+    margin-top: 1rem;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    opacity: 0.72;
+  }
+
+  .christmas-deluxe-stories__info-image {
+    width: min(100%, 33rem);
+    height: auto;
+    margin-top: 1.5rem;
+  }
+
+  .christmas-deluxe-stories__media {
+    overflow: hidden;
+    border-radius: 1.25rem;
+    background: #ececec;
+    aspect-ratio: 1.7;
+  }
+
+  .christmas-deluxe-stories__asset {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .christmas-deluxe-stories[data-enhanced] :is(.christmas-deluxe-stories__story, .christmas-deluxe-stories__pin) {
+    display: contents;
+  }
+
+  .christmas-deluxe-stories[data-enhanced] .christmas-deluxe-stories__item {
+    grid-area: 1 / 1;
+    min-width: 0;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 200ms ease;
+  }
+
+  .christmas-deluxe-stories[data-enhanced] .christmas-deluxe-stories__item[aria-hidden="false"] {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .christmas-deluxe-stories[data-enhanced] .christmas-deluxe-stories__content {
+    order: initial;
+  }
+
+  .christmas-deluxe-stories[data-enhanced] .christmas-deluxe-stories__list {
+    padding-bottom: 2rem;
+    touch-action: pan-y pinch-zoom;
+  }
+
+  .christmas-deluxe-stories__navigation:not([hidden]) {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 1.5rem;
+    padding-bottom: 3rem;
+  }
+
+  .christmas-deluxe-stories__navigation button {
+    width: 48px;
+    height: 48px;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    font-size: 28px;
+  }
+
+  .christmas-deluxe-stories__navigation button:disabled { opacity: 0.35; cursor: default; }
+  .christmas-deluxe-stories__navigation button:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+
+  .christmas-deluxe-stories__heading--lines { white-space: pre-line; }
+  .christmas-deluxe-stories__stat-group { margin-top: 36px; color: #6c6ab4; }
+  .christmas-deluxe-stories__stat-label { margin: 0; font-size: 16px; line-height: 1.4; }
+  .christmas-deluxe-stories__stat-value { margin: 0; font-size: 48px; font-weight: 380; line-height: 1; background: linear-gradient(180deg, #bcbbff 0%, #5b5a92 100%); background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+  .christmas-deluxe-stories[data-carousel] .christmas-deluxe-stories__list { padding-block: 148px 0; }
+  .christmas-deluxe-stories[data-carousel] { padding-bottom: 136px; }
+  .christmas-deluxe-stories[data-carousel] .christmas-deluxe-stories__item {
+    grid-template-columns: minmax(0, 557px) minmax(0, 1fr);
+    gap: 78px;
+    align-items: start;
+  }
+  .christmas-deluxe-stories[data-carousel] .christmas-deluxe-stories__content { min-width: 0; order: initial; }
+  .christmas-deluxe-stories[data-carousel] .christmas-deluxe-stories__eyebrow {
+    gap: 16px;
+    margin-bottom: 24px;
+    color: #6c6ab4;
+    font-size: 24px;
+    font-weight: 500;
+    line-height: 1.2;
+  }
+  .christmas-deluxe-stories[data-carousel] .christmas-deluxe-stories__heading { font-size: 48px; font-weight: 380; line-height: 1.25; letter-spacing: normal; }
+  .christmas-deluxe-stories[data-carousel] .christmas-deluxe-stories__text { margin-top: 0; font-size: 20px; line-height: 1.6; }
+  .christmas-deluxe-stories[data-carousel] .christmas-deluxe-stories__text::before {
+    content: '';
+    display: block;
+    width: 124px;
+    height: 2px;
+    margin-block: 24px;
+    background: #7c7abc;
+  }
+  .christmas-deluxe-stories[data-carousel] .christmas-deluxe-stories__info-label { margin: 8px 0 16px; color: #6c6ab4; font-size: 16px; line-height: 1.5; }
+  .christmas-deluxe-stories[data-carousel] .christmas-deluxe-stories__text + .christmas-deluxe-stories__info-label { margin-top: 16px; }
+  .christmas-deluxe-stories[data-carousel] .christmas-deluxe-stories__info-image { display: block; margin-top: 0; }
+  .christmas-deluxe-stories[data-carousel] .christmas-deluxe-stories__footnote { max-width: 636px; margin-top: 18px; color: #8b8b8b; font-size: 12px;
+     font-weight: 380; line-height: 1.2; opacity: 1; }
+  .christmas-deluxe-stories[data-carousel] .christmas-deluxe-stories__media { border-radius: 8px; background: #f3f3f1; }
+  .christmas-deluxe-stories[data-carousel] .christmas-deluxe-stories__navigation:not([hidden]) { margin-top: 40px; padding-bottom: 0; gap: 28px; }
+
+  @media (max-width: 1450px) and (min-width: 1024px) {
+    .christmas-deluxe-stories[data-carousel] .christmas-deluxe-stories__item { grid-template-columns: minmax(0, 490px) minmax(0, 1fr); gap: 64px; }
+  }
+  @media (max-width: 1023px) {
+    .christmas-deluxe-stories[data-carousel] { padding-bottom: 24px; }
+    .christmas-deluxe-stories[data-carousel] .christmas-deluxe-stories__list { padding-top: 40px; }
+    .christmas-deluxe-stories[data-carousel] .christmas-deluxe-stories__item { grid-template-columns: minmax(0, 1fr); gap: 41px; }
+    .christmas-deluxe-stories[data-carousel] .christmas-deluxe-stories__media { aspect-ratio: 1.6; }
+    .christmas-deluxe-stories[data-carousel] .christmas-deluxe-stories__navigation:not([hidden]) { margin-top: 34px; }
+  }
+  @media (max-width: 767px) {
+    .christmas-deluxe-stories[data-carousel] .christmas-deluxe-stories__eyebrow { gap: 8px; margin-bottom: 14px; font-size: 12px; }
+    .christmas-deluxe-stories[data-carousel] .christmas-deluxe-stories__icon { width: 19px; height: auto; }
+    .christmas-deluxe-stories[data-carousel] .christmas-deluxe-stories__heading { font-size: 24px; line-height: 1.2; }
+    .christmas-deluxe-stories[data-carousel] .christmas-deluxe-stories__text { font-size: 14px; line-height: 1.5; }
+    .christmas-deluxe-stories[data-carousel] .christmas-deluxe-stories__text::before { margin-block: 14px; }
+    .christmas-deluxe-stories[data-carousel] .christmas-deluxe-stories__stat-group { margin-top: 28px; }
+    .christmas-deluxe-stories[data-carousel] .christmas-deluxe-stories__stat-value { font-size: 32px; }
+    .christmas-deluxe-stories[data-carousel] .christmas-deluxe-stories__info-label { margin-top: 4px; margin-bottom: 8px; font-size: 10px; }
+    .christmas-deluxe-stories[data-carousel] .christmas-deluxe-stories__footnote { margin-top: 22px; font-size: 8px; }
+    .christmas-deluxe-stories[data-carousel] .christmas-deluxe-stories__media { aspect-ratio: 1.68; border-radius: 4px; }
+    .christmas-deluxe-stories[data-carousel] .christmas-deluxe-stories__navigation:not([hidden]) { justify-content: center; margin-top: 32px; gap: 20px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .christmas-deluxe-stories[data-enhanced] .christmas-deluxe-stories__item { transition: none; }
+  }
+
+  @media screen and (max-width: 999px) {
+    .christmas-deluxe-stories__item {
+      grid-template-columns: 1fr;
+    }
+
+    .christmas-deluxe-stories__item:nth-child(even) .christmas-deluxe-stories__content {
+      order: initial;
+    }
+  }
+
+  /* Match the production homepage carousel arrows. */
+  .christmas-deluxe-stories__navigation { gap: 28px; }
+  .christmas-deluxe-stories__navigation button { display: flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 0; background: transparent; color: inherit; cursor: pointer; }
+  .christmas-deluxe-stories__navigation button svg { display: block; width: 32px; height: auto; pointer-events: none; }
+  .christmas-deluxe-stories__navigation button:disabled { opacity: .3; pointer-events: none; }
+  .christmas-deluxe-stories__navigation button:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+  @media screen and (max-width: 767px) {
+    .christmas-deluxe-stories__navigation { gap: 20px; }
+    .christmas-deluxe-stories__navigation button { width: 22px; height: 22px; }
+    .christmas-deluxe-stories__navigation button svg { width: 20px; }
+  }
+  .christmas-deluxe-stories[data-compact-split] > .container {
+    width: min(100%, 1920px);
+    max-width: none;
+    margin-inline: auto;
+    padding: 0;
+  }
+
+  .christmas-deluxe-stories[data-compact-split] .christmas-deluxe-stories__list {
+    gap: 0;
+    isolation: isolate;
+    padding-block: min(5.1vw, 98px) min(5vw, 96px);
+  }
+
+  .christmas-deluxe-stories__story { position: relative; }
+  .christmas-deluxe-stories__pin { background: var(--feature-background); }
+  .christmas-deluxe-stories[data-compact-split] .christmas-deluxe-stories__item {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0;
+  }
+
+  .christmas-deluxe-stories[data-compact-split] .christmas-deluxe-stories__content {
+    margin-inline: 20.83% 10%;
+  }
+
+  .christmas-deluxe-stories[data-compact-split] .christmas-deluxe-stories__heading {
+    font-size: clamp(24px, 2.5vw, 48px);
+    font-weight: 380;
+    line-height: 1.2;
+    letter-spacing: normal;
+  }
+
+  .christmas-deluxe-stories[data-compact-split] .christmas-deluxe-stories__text {
+    margin-top: clamp(12px, 1.25vw, 24px);
+    font-size: clamp(14px, 1vw, 16px);
+    line-height: 1.2;
+  }
+
+  .christmas-deluxe-stories[data-compact-split] .christmas-deluxe-stories__media {
+    aspect-ratio: 16 / 9;
+    border-radius: 0;
+  }
+
+  .christmas-deluxe-stories[data-compact-split] .christmas-deluxe-stories__media picture { display: contents; }
+  .christmas-deluxe-stories[data-compact-split] .christmas-deluxe-stories__asset { display: block; object-position: center 20%; }
+
+  @media (min-width: 768px) {
+    .christmas-deluxe-stories__story:nth-child(odd) .christmas-deluxe-stories__content {
+      order: 2;
+      margin-inline-start: 28%;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .christmas-deluxe-stories[data-compact-split] .christmas-deluxe-stories__list { padding: 0; }
+    .christmas-deluxe-stories[data-compact-split] .christmas-deluxe-stories__item { grid-template-columns: minmax(0, 1fr); }
+    .christmas-deluxe-stories[data-compact-split] .christmas-deluxe-stories__content {
+      margin: 0;
+      padding: 51px 20px 32px;
+      text-align: center;
+    }
+    .christmas-deluxe-stories[data-compact-split] .christmas-deluxe-stories__heading { font-size: 20px; white-space: normal; }
+    .christmas-deluxe-stories[data-compact-split] .christmas-deluxe-stories__text { margin-top: 8px; font-size: 12px; line-height: 1.5; }
+    .christmas-deluxe-stories[data-compact-split] .christmas-deluxe-stories__media { aspect-ratio: 375 / 320; }
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  if (!customElements.get('christmas-deluxe-stories')) {
+    customElements.define('christmas-deluxe-stories', class extends HTMLElement {
+      connectedCallback() {
+        this.controller?.abort();
+        this.controller = new AbortController();
+        const options = { signal: this.controller.signal };
+        this.slides = [...this.querySelectorAll('.christmas-deluxe-stories__item')];
+        this.videos = [...this.querySelectorAll('[data-deferred-video]')];
+        this.visibleVideos = new Set();
+        this.motion = matchMedia('(prefers-reduced-motion: reduce)');
+        this.carousel = this.hasAttribute('data-carousel') && this.slides.length > 1;
+        this.activeIndex = 0;
+        this.prev = this.querySelector('[data-feature-prev]');
+        this.next = this.querySelector('[data-feature-next]');
+        this.status = this.querySelector('[data-feature-status]');
+        if (this.carousel) {
+          this.prev.addEventListener('click', () => this.select(this.activeIndex - 1), options);
+          this.next.addEventListener('click', () => this.select(this.activeIndex + 1), options);
+          this.addEventListener('keydown', (event) => {
+            if (event.target !== this.prev && event.target !== this.next) return;
+            if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+            event.preventDefault();
+            const index = event.key === 'Home' ? 0 : event.key === 'End' ? this.slides.length - 1 : this.activeIndex + (event.key === 'ArrowRight' ? 1 : -1);
+            this.select(index);
+          }, options);
+          const stage = this.querySelector('.christmas-deluxe-stories__list');
+          stage.addEventListener('touchstart', (event) => {
+            this.touch = event.touches.length === 1 ? { x: event.touches[0].clientX, y: event.touches[0].clientY, time: Date.now() } : null;
+          }, { ...options, passive: true });
+          stage.addEventListener('touchcancel', () => { this.touch = null; }, options);
+          stage.addEventListener('touchend', (event) => {
+            const start = this.touch;
+            this.touch = null;
+            if (!start || !event.changedTouches.length || event.touches.length) return;
+            const dx = event.changedTouches[0].clientX - start.x;
+            const dy = event.changedTouches[0].clientY - start.y;
+            if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.2 || Date.now() - start.time > 800) return;
+            this.select(this.activeIndex + (dx < 0 ? 1 : -1));
+          }, { ...options, passive: true });
+          stage.addEventListener('ulike:drag-switch', (event) => {
+            this.select(this.activeIndex + event.detail.direction);
+          }, options);
+          this.addEventListener('shopify:block:select', (event) => {
+            const index = this.slides.indexOf(event.target.closest('.christmas-deluxe-stories__item'));
+            if (index >= 0) this.select(index);
+          }, options);
+          this.setAttribute('data-enhanced', '');
+          this.querySelector('.christmas-deluxe-stories__navigation').hidden = false;
+          this.select(0);
+        }
+        if (this.hasAttribute('data-compact-split') && !this.carousel) {
+          const pinStories = () => this.pinStories();
+          if (window.gsap?.matchMedia && window.ScrollTrigger) {
+            pinStories();
+          } else if (document.readyState !== 'complete') {
+            window.addEventListener('load', pinStories, { ...options, once: true });
+          }
+        }
+        document.addEventListener('visibilitychange', () => this.updateVideos(), options);
+        this.motion.addEventListener('change', () => this.updateVideos(), options);
+        navigator.connection?.addEventListener('change', () => this.updateVideos(), options);
+        if ('IntersectionObserver' in window) {
+          this.observer = new IntersectionObserver((entries) => {
+            entries.forEach(({ target, isIntersecting }) => {
+              if (isIntersecting) this.visibleVideos.add(target);
+              else this.visibleVideos.delete(target);
+            });
+            this.updateVideos();
+          });
+          this.videos.forEach((video) => this.observer.observe(video));
+        } else {
+          this.videos.forEach((video) => { video.controls = true; });
+        }
+      }
+
+      pinStories() {
+        const { gsap, ScrollTrigger } = window;
+        if (!gsap?.matchMedia || !ScrollTrigger || this.slides.length < 2) return;
+        gsap.registerPlugin(ScrollTrigger);
+        this.storyMedia = gsap.matchMedia();
+        const headerHeight = () => {
+          const styles = getComputedStyle(document.documentElement);
+          const value = name => parseFloat(styles.getPropertyValue(name)) || 0;
+          return value('--header-height') * value('--enable-sticky-header') +
+            value('--announcement-bar-height') * value('--enable-sticky-announcement-bar');
+        };
+        this.storyMedia.add('(prefers-reduced-motion: no-preference)', () => {
+          this.slides.forEach((story, index) => {
+            const pin = story.parentElement;
+            const wrapper = pin.parentElement;
+            gsap.set(wrapper, { zIndex: index + 1 });
+            if (index === this.slides.length - 1) return;
+            const timeline = gsap.timeline({
+              scrollTrigger: {
+                trigger: wrapper,
+                pin,
+                start: () => `top top+=${headerHeight()}`,
+                end: () => `+=${pin.clientHeight}`,
+                pinSpacing: false,
+                scrub: 0.6,
+                anticipatePin: 1,
+                invalidateOnRefresh: true
+              }
+            });
+            timeline.to(story, { opacity: 0.1, filter: 'blur(10px)', duration: 1, ease: 'power2.inOut' }, 0);
+            timeline.to(story, { autoAlpha: 0, duration: 0.2, ease: 'power1.in' }, 0.8);
+          });
+        });
+      }
+
+      select(index) {
+        this.activeIndex = Math.max(0, Math.min(index, this.slides.length - 1));
+        this.slides.forEach((slide, i) => {
+          slide.setAttribute('aria-hidden', String(i !== this.activeIndex));
+          slide.inert = i !== this.activeIndex;
+        });
+        this.prev.disabled = this.activeIndex === 0;
+        this.next.disabled = this.activeIndex === this.slides.length - 1;
+        this.status.textContent = `${this.activeIndex + 1} / ${this.slides.length}`;
+        if (document.activeElement === this.prev && this.prev.disabled) this.next.focus();
+        if (document.activeElement === this.next && this.next.disabled) this.prev.focus();
+        this.updateVideos();
+      }
+
+      updateVideos() {
+        this.videos.forEach((video) => {
+          const active = !this.carousel || this.slides[this.activeIndex].contains(video);
+          if (!active || !this.visibleVideos.has(video) || document.hidden || this.motion.matches || navigator.connection?.saveData) {
+            video.pause();
+            return;
+          }
+          const sources = [...video.querySelectorAll('source[data-src]')];
+          sources.forEach((source) => {
+            source.src = source.dataset.src;
+            source.removeAttribute('data-src');
+          });
+          if (sources.length) video.load();
+          video.play().catch(() => {});
+        });
+      }
+
+      disconnectedCallback() {
+        this.storyMedia?.revert();
+        this.controller?.abort();
+        this.observer?.disconnect();
+        this.videos?.forEach((video) => video.pause());
+      }
+    });
+  }
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "Christmas gift stories",
+  "tag": "section",
+  "class": "shopify-section--christmas-deluxe-stories",
+  "max_blocks": 6,
+  "settings": [
+    { "type": "checkbox", "id": "compact_split", "label": "Compact alternating image and text", "default": true },
+    { "type": "checkbox", "id": "enable_carousel", "label": "Enable feature navigation", "default": false },
+    { "type": "color", "id": "background", "label": "Background", "default": "#ffffff" },
+    { "type": "color", "id": "text_color", "label": "Text color", "default": "#171717" }
+  ],
+  "blocks": [
+    {
+      "type": "feature",
+      "name": "Feature",
+      "settings": [
+        { "type": "image_picker", "id": "icon", "label": "图标 PC" },
+        { "type": "image_picker", "id": "mobile_icon", "label": "图标 M" },
+        { "type": "text", "id": "eyebrow", "label": "Eyebrow" },
+        { "type": "text", "id": "heading", "label": "Heading" },
+        { "type": "textarea", "id": "heading_lines", "label": "Heading with line breaks", "info": "Optional. Replaces the heading above when filled." },
+        { "type": "richtext", "id": "text", "label": "Text" },
+        { "type": "text", "id": "stat", "label": "Statistic" },
+        { "type": "text", "id": "stat_label", "label": "Statistic prefix" },
+        { "type": "text", "id": "stat_value", "label": "Statistic value", "info": "Optional. Replaces the combined statistic when filled." },
+        { "type": "text", "id": "info_label", "label": "Information label" },
+        { "type": "richtext", "id": "footnote", "label": "Footnote" },
+        { "type": "video", "id": "video", "label": "Shopify-hosted video" },
+        { "type": "url", "id": "video_url", "label": "Fallback MP4 URL" },
+        { "type": "url", "id": "poster_url", "label": "Fallback poster URL" },
+        { "type": "image_picker", "id": "image", "label": "故事图片 PC" },
+        { "type": "image_picker", "id": "mobile_image", "label": "故事图片 M" },
+        { "type": "image_picker", "id": "info_image", "label": "说明图片 PC" },
+        { "type": "image_picker", "id": "mobile_info_image", "label": "说明图片 M" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Christmas gift stories",
+      "blocks": [
+        { "type": "feature" },
+        { "type": "feature" },
+        { "type": "feature" }
+      ]
+    }
+  ]
+}
+{% endschema %}

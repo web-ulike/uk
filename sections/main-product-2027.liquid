@@ -1,0 +1,1407 @@
+{%- if request.page_type == 'page' -%}
+  {%- assign product = section.settings.product -%}
+{%- endif -%}
+{%- if product != blank -%}
+  {%- liquid
+    assign variant = product.selected_or_first_available_variant
+    assign form_id = 'product-form-' | append: section.id | append: '-' | append: product.id
+    assign price_block = section.blocks | where: 'type', 'price' | first
+    assign buy_block = section.blocks | where: 'type', 'buy_buttons' | first
+  -%}
+  <section class="pdp-2027 product--thumbnails-{{ section.settings.desktop_thumbnails_position }}">
+    {%- capture product_info -%}
+    <product-details-2027 class="pdp-2027__info" data-form="{{ form_id }}">
+      {% for item in product.variants %}
+        <template data-details="{{ item.id }}" data-title="{{ item.metafields.custom.variant_title.value | escape }}">
+          {% render 'product-2027-price', variant: item, fallback_label: price_block.settings.discount_information %}
+        </template>
+      {% endfor %}
+      {%- for block in section.blocks -%}
+        {%- capture widget -%}
+        {%- case block.type -%}
+          {%- when '@app' -%}{% render block %}
+          {%- when 'html' -%}{{ block.settings.html }}
+          {%- when 'liquid' -%}{{ block.settings.liquid }}
+          {%- when 'text' -%}
+            {%- if block.settings.text != blank -%}<div class="rte">{{ block.settings.text }}</div>{%- endif -%}
+          {%- when 'badge' -%}<span class="pdp-2027__badge">{{ block.settings.text | escape }}</span>
+          {%- when 'title' -%}<h1 data-product-heading data-fallback="{{ block.settings.text | default: product.title | escape }}">{{ variant.metafields.custom.variant_title.value | default: block.settings.text | default: product.title | escape }}</h1>
+          {%- when 'subtitle' -%}<div>{{ block.settings.text | default: product.metafields.custom.subhead.value | escape }}</div>
+          {%- when 'clinical_badges', 'services' -%}
+            {%- if block.type == 'services' -%}
+              {%- assign icons = 'shipping,refund,warranty,support' | split: ',' -%}
+            {%- else -%}
+              {%- assign icons = 'clinical,ce,guarantee,skin' | split: ',' -%}
+            {%- endif -%}
+            <div class="pdp-2027__items"{% if block.type == 'clinical_badges' %} style="--clinical-badge-background: {{ block.settings.background_color | default: '#e1e0ff' }};"{% endif %}>
+              {%- for icon in icons -%}
+                {%- assign text_key = 'text_' | append: forloop.index -%}
+                {%- assign image_key = 'image_' | append: forloop.index -%}
+                {%- if block.settings[text_key] != blank -%}
+                  <span>
+                    {% if block.settings[image_key] %}
+                      {{ block.settings[image_key] | image_url: width: 64 | image_tag: loading: 'lazy', alt: '' }}
+                    {% else %}
+                      {% render 'product-2027-icon', icon: icon, scope: block.id %}
+                    {% endif %}
+                    {{ block.settings[text_key] | escape }}
+                  </span>
+                {%- endif -%}
+              {%- endfor -%}
+            </div>
+          {%- when 'description' -%}<div class="rte">{{ block.settings.content | default: product.description }}</div>
+          {%- when 'variant_picker' -%}
+            {% render 'product-2027-options', product: product, form_id: form_id %}
+          {%- when 'price' -%}
+            <div class="pdp-2027__price-row" data-variant-price aria-live="polite">{% render 'product-2027-price', variant: variant, fallback_label: block.settings.discount_information %}</div>
+          {%- when 'installment' -%}
+            {%- if block.settings.html_text != blank or block.settings.html_m_text != blank or block.settings.html_m_checkbox -%}
+              {%- assign installment_desktop = block.settings.html_text | default: block.settings.html_m_text -%}
+              {%- assign installment_mobile = block.settings.html_m_text | default: block.settings.html_text -%}
+              {% render 'p-accordion-item', p_product: product, p_block: block, desktop_copy: installment_desktop, mobile_copy: installment_mobile %}
+            {%- else -%}
+              {% assign terms_id = form_id | append: '-terms' %}
+              <product-payment-terms form-id="{{ form_id }}">
+                {% form 'product', product, id: terms_id %}
+                  <input type="hidden" name="id" value="{{ variant.id }}">
+                  {{ form | payment_terms }}
+                {% endform %}
+              </product-payment-terms>
+            {%- endif -%}
+          {%- when 'coupon' -%}
+            {%- if block.settings.show_coupon -%}
+              <product-coupon-2027 data-form="{{ form_id }}" data-copied="{{ block.settings.copied | escape }}">
+                {% for v in product.variants %}
+                  <template data-id="{{ v.id }}" data-code="{{ v.metafields.custom.discount_code.value | default: block.settings.code | escape }}" data-label="{{ v.metafields.custom.discount_text.value | default: block.settings.text | escape }}"></template>
+                {% endfor %}
+                {% assign code = variant.metafields.custom.discount_code.value | default: block.settings.code %}
+                <div class="pdp-2027__coupon"{% if code == blank %} hidden{% endif %}>
+                  <div class="pdp-2027__coupon-offer">
+                    <strong>{{ variant.metafields.custom.discount_text.value | default: block.settings.text | escape }}</strong>
+                    {% if block.settings.subtitle != blank %}
+                      <span>{{ block.settings.subtitle | escape }}</span>
+                    {% endif %}
+                  </div>
+                  <div class="pdp-2027__coupon-redemption">
+                    <span>{% if block.settings.code_label != blank %}{{ block.settings.code_label | escape }} {% endif %}<code>{{ code | escape }}</code></span>
+                    <button type="button">{{ block.settings.copy | escape }}</button>
+                  </div>
+                  <span class="visually-hidden" role="status"></span>
+                </div>
+                {% if request.design_mode %}<small data-coupon-hint{% if code != blank %} hidden{% endif %}>请填写折扣码以展示此优惠。</small>{% endif %}
+              </product-coupon-2027>
+            {%- endif -%}
+          {%- when 'buy_buttons' -%}
+            {% form 'product', product, id: form_id, is: 'product-form' %}
+              <input type="hidden" name="id" value="{{ variant.id }}">
+              <product-payment-container form-id="{{ form_id }}" id="MainPaymentContainer">
+                {%- capture buy_now -%}
+                  {% if block.settings.show_buy_direct %}
+                    <button type="button" class="button pdp-2027__action pdp-2027__buy-now" data-buy-now data-cart-url="{{ routes.cart_url }}" style="--action-bg: {{ block.settings.buy_bg }}; --action-text: {{ block.settings.buy_text_color }};{% if block.settings.buy_hover != blank %} --hover-bg: {{ block.settings.buy_hover }};{% endif %}{% if block.settings.buy_pressed != blank %} --pressed-bg: {{ block.settings.buy_pressed }};{% endif %}"{% unless variant.available %} disabled{% endunless %}>
+                      {{ block.settings.buy_now_text | default: 'Buy now' | escape }}
+                    </button>
+                  {% endif %}
+                {%- endcapture -%}
+                {%- capture add_to_cart -%}
+                  {% if block.settings.show_add_to_cart %}
+                    {% assign atc_label = 'product.form.add_to_cart' | t %}
+                    {% assign atc_label = block.settings.text | default: atc_label %}
+                    <button type="submit" class="button button--primary pdp-2027__action" style="--action-bg: {{ block.settings.atc_bg }}; --action-text: {{ block.settings.atc_text_color }};" data-product-add-to-cart-button data-use-primary data-button-content="{{ atc_label | escape }}"{% unless variant.available %} disabled{% endunless %}>
+                      {% if variant.available %}{{ atc_label | escape }}{% else %}{{ 'product.form.sold_out' | t }}{% endif %}
+                    </button>
+                  {% endif %}
+                {%- endcapture -%}
+                {% if block.settings.show_add_to_cart or block.settings.show_buy_direct or block.settings.show_payment_button %}
+                  <div class="pdp-2027__purchase" style="--purchase-border: {{ block.settings.atc_bg }};">
+                    <quantity-selector class="quantity-selector">
+                      <button class="quantity-selector__button" type="button" aria-label="{{ 'cart.general.decrease_quantity' | t }}">{% render 'icon' with 'minus-big' %}</button>
+                      <input class="quantity-selector__input" is="input-number" type="text" size="2" inputmode="numeric" name="quantity" min="1" value="1" aria-label="{{ 'product.form.quantity' | t }}">
+                      <button class="quantity-selector__button" type="button" aria-label="{{ 'cart.general.increase_quantity' | t }}">{% render 'icon' with 'plus-big' %}</button>
+                    </quantity-selector>
+                    {% if block.settings.show_add_to_cart %}
+                      {{ add_to_cart }}
+                    {% else %}
+                      {{ buy_now }}
+                    {% endif %}
+                  </div>
+                  {% if block.settings.show_add_to_cart %}{{ buy_now }}{% endif %}
+                {% endif %}
+                {% if block.settings.show_payment_button %}{{ form | payment_button }}{% endif %}
+              </product-payment-container>
+              {% if section.settings.show_sticky_add_to_cart %}
+                {% if block.settings.show_add_to_cart or block.settings.show_buy_direct %}
+                  <product-payment-container form-id="{{ form_id }}" class="pdp-2027__sticky-purchase" hidden>
+                    <div class="pdp-2027__sticky-summary">
+                      <div class="pdp-2027__sticky-title" data-sticky-title data-fallback="{{ product.title | escape }}">
+                        {{ variant.metafields.custom.variant_title.value | default: product.title | escape }}
+                      </div>
+                      <div class="pdp-2027__sticky-price" data-variant-price>
+                        {% render 'product-2027-price', variant: variant, fallback_label: price_block.settings.discount_information %}
+                      </div>
+                    </div>
+                    {% if block.settings.show_add_to_cart %}
+                      {{ add_to_cart }}
+                    {% else %}
+                      {{ buy_now }}
+                    {% endif %}
+                  </product-payment-container>
+                {% endif %}
+              {% endif %}
+            {% endform %}
+          {%- when 'sha_accreditation', 'early_bird_shipping' -%}
+            <div class="pdp-2027__card">
+              {% if block.settings.image %}
+                {{ block.settings.image | image_url: width: 240 | image_tag: loading: 'lazy', alt: '' }}
+              {% elsif block.type == 'sha_accreditation' %}
+                {% render 'product-2027-icon', icon: 'sha', scope: block.id %}
+              {% else %}
+                {% render 'product-2027-icon', icon: 'dispatch', scope: block.id %}
+              {% endif %}
+              <div class="pdp-2027__card-copy">
+                {% if block.settings.heading != blank %}
+                  <div class="pdp-2027__card-title">{{ block.settings.heading | escape }}</div>
+                {% endif %}
+                {% if block.settings.text != blank %}
+                  <div class="rte pdp-2027__card-text">{{ block.settings.text }}</div>
+                {% endif %}
+              </div>
+            </div>
+        {%- endcase -%}
+      {%- endcapture -%}
+        {% capture item %}<div class="pdp-2027__block pdp-2027__block--{{ block.type | remove: '@' }}" {{ block.shopify_attributes }}>{{ widget }}</div>{% endcapture %}
+        {% if block.type == 'services' and forloop.last %}
+          {% assign services = item %}
+        {% else %}
+          {{ item }}
+        {% endif %}
+      {%- endfor -%}
+      {% unless buy_block %}
+        {% form 'product', product, id: form_id %}<input type="hidden" name="id" value="{{ variant.id }}">{% endform %}
+      {% endunless %}
+    </product-details-2027>
+    {%- endcapture -%}
+    <div class="pdp-2027__media-column">
+      {% render 'product-2027-gallery', product: product, section: section, form_id: form_id %}
+      {{ services }}
+    </div>
+    {{ product_info }}
+  </section>
+{%- elsif request.design_mode -%}
+  <p class="container"></p>
+{%- endif -%}
+
+{% stylesheet %}
+html:has(.pdp-2027) { overflow-x: clip; }
+html:has(.pdp-2027):has(#mini-cart[open]) { overflow: hidden; }
+html:has(.pdp-2027) #mini-cart :is(.drawer__content, .mini-cart__recommendations-inner) {
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.pdp-2027 {
+  background: rgb(var(--background));
+  color: rgb(var(--text-color));
+  display: grid;
+  grid-template-columns: min(59.35%, 970px) minmax(0, 1fr);
+  gap: 18px clamp(20px, 2vw, 42px);
+  max-width: 1800px;
+  margin-inline: auto;
+  padding: clamp(28px, 4vw, 80px) var(--container-gutter);
+  align-items: start;
+}
+.pdp-2027__gallery, .pdp-2027__info { min-width: 0; }
+.pdp-2027__info { grid-column: 2; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.pdp-2027__block:empty { display: none; }
+.pdp-2027__info { font-family: var(--ulike-family, sans-serif); }
+.pdp-2027 [data-product-heading] { color: rgb(var(--heading-color)); font-size: 35px; font-weight: 400; line-height: 1.25; margin: 0; }
+.pdp-2027__block--subtitle { font-size: 18px; line-height: 1.5; }
+.pdp-2027__block--description { font-size: 14px; line-height: 1.5; }
+.pdp-2027__block--installment { font-size: 14px; line-height: 24px; }
+.pdp-2027__block--installment .p-accordion-box { margin: 0; }
+.pdp-2027__block--installment .p-box-installment img { display: inline-block; width: auto; height: 18px; margin-inline-start: 6px; vertical-align: middle; }
+@media (min-width: 1000px) {
+  .pdp-2027__block--installment .p-box-installment .hidden-desk { display: none; }
+}
+.pdp-2027__block--app .jdgm-prev-badge__text { font-size: 12px; line-height: 21px; }
+.pdp-2027__badge { display: inline-block; padding: 1px 12px; border: 1px solid; border-radius: 99px; color: rgb(var(--product-on-sale-accent)); font-size: 12px; line-height: 1.5; }
+.pdp-2027__items, .pdp-2027 product-variants { display: flex; gap: 8px; flex-wrap: wrap; }
+.pdp-2027__items span { display: inline-flex; gap: 8px; align-items: center; padding: 8px 10px; font: 500 12px / 1.3 var(--ulike-family, sans-serif); }
+.pdp-2027__items :is(img, svg) { width: 20px; height: 20px; object-fit: contain; }
+.pdp-2027__block--clinical_badges .pdp-2027__items > span { background: var(--clinical-badge-background, #e1e0ff); }
+.pdp-2027__block--services .pdp-2027__items { justify-content: space-around; background: rgb(var(--secondary-background)); border-radius: 8px; }
+.pdp-2027 fieldset { min-width: 0; margin: 0; padding: 0 16px 0 0; border: 0; }
+.pdp-2027__block--variant_picker legend { padding: 0; margin-bottom: 8px; font-size: 16px; line-height: 1.2; }
+.pdp-2027__block--variant_picker .block-swatch__item { font-size: 14px; line-height: 1.3; }
+.pdp-2027__block--variant_picker { border-block: 1px solid rgb(var(--border-color)); padding-block: 14px; }
+.pdp-2027__price-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; line-height: 1.3; }
+.pdp-2027__price-current { color: #e0004d; font-size: 26px; font-weight: 500; }
+.pdp-2027__price-compare { color: #bfc0ba; font-size: 22px; text-decoration: line-through; }
+.pdp-2027__price-label { padding: 2px 10px; background: #ffe0e9; color: #e0004d; font-size: 13px; font-weight: 500; line-height: 18px; overflow-wrap: anywhere; }
+.pdp-2027__coupon {
+  --coupon-divider: 40.75%;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, var(--coupon-divider)) minmax(0, 1fr);
+  align-items: stretch;
+  width: min(100%, 400px);
+  min-height: 80px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #fdf1f4, #ffdee8);
+  color: #e0004d;
+  font: 380 14px / 1.2 var(--ulike-family, Saans, sans-serif);
+  overflow-wrap: anywhere;
+  mask-image: radial-gradient(circle at var(--coupon-divider) 0, transparent 6px, #000 6.75px),
+    radial-gradient(circle at var(--coupon-divider) 100%, transparent 6px, #000 6.75px);
+  mask-composite: intersect;
+}
+.pdp-2027__coupon[hidden] { display: none; }
+.pdp-2027__coupon::before {
+  content: "";
+  position: absolute;
+  inset-block: 6px;
+  inset-inline-start: var(--coupon-divider);
+  border-inline-start: 1px dashed #fff;
+  pointer-events: none;
+}
+.pdp-2027__coupon-offer { display: grid; align-content: center; gap: 2px; padding: 10px 12px 10px 21px; }
+.pdp-2027__coupon-offer strong:empty { display: none; }
+.pdp-2027__coupon-redemption { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 26px; min-width: 0; }
+.pdp-2027__coupon strong { font-size: 20px; font-weight: 500; line-height: 1.2; }
+.pdp-2027__coupon code { font: inherit; }
+.pdp-2027__coupon button { flex: 0 1 auto; min-width: 0; max-width: 55%; min-height: 22px; padding-inline: 10px; border: 1px solid; border-radius: 90px; font: inherit; font-size: 13px; line-height: 18px; }
+.pdp-2027__coupon button:focus-visible { outline: 1px solid currentColor; outline-offset: 2px; }
+.pdp-2027__purchase { display: flex; border: 1px solid var(--purchase-border, #190d0d); }
+.pdp-2027__sticky-purchase { display: none; }
+.pdp-2027 button.pdp-2027__action {
+  position: relative;
+  min-height: 48px;
+  min-width: 0;
+  padding-inline: 16px;
+  border-radius: 0;
+  background: var(--action-bg);
+  color: var(--action-text);
+  --action-loader-color: var(--action-text);
+  font: 500 16px / 1.25 var(--ulike-family, sans-serif);
+  transition: background-color .4s ease, color .4s ease;
+}
+.pdp-2027__purchase .quantity-selector__input { font-size: 14px; }
+.pdp-2027__purchase .quantity-selector { border: 0; border-radius: 0; height: auto; }
+.pdp-2027__purchase .pdp-2027__action { flex: 1; border-inline-start: 1px solid var(--purchase-border, #190d0d); }
+.pdp-2027__purchase + .pdp-2027__buy-now { margin-top: 12px; width: 100%; border: 1px solid var(--action-text); }
+.pdp-2027__purchase:has(> .quantity-selector:only-child) { width: fit-content; }
+@media (hover: hover) {
+  .pdp-2027 .pdp-2027__buy-now:hover:enabled:not(:active, [aria-busy="true"]) {
+    background-color: var(--hover-bg, var(--action-text));
+    color: var(--action-bg);
+  }
+}
+.pdp-2027 .pdp-2027__buy-now:active:enabled,
+.pdp-2027 .pdp-2027__buy-now[aria-busy="true"] {
+  background-color: var(--pressed-bg, var(--action-text));
+  color: var(--action-bg);
+  --action-loader-color: var(--action-bg);
+  transition: none;
+}
+.pdp-2027 .pdp-2027__action[aria-busy="true"] {
+  color: transparent;
+  cursor: progress;
+  transition: none;
+}
+.pdp-2027__action[aria-busy="true"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--action-loader-color);
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  animation: pdp-2027-spin .7s linear infinite;
+}
+@keyframes pdp-2027-spin { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) {
+  .pdp-2027 .pdp-2027__action { transition: none; }
+  .pdp-2027__action[aria-busy="true"]::after { animation: none; }
+}
+.pdp-2027 .pdp-2027__action:focus-visible { outline: 2px solid currentColor; outline-offset: -5px; }
+.pdp-2027 .pdp-2027__action:disabled:not([aria-busy="true"]) { opacity: .5; }
+.pdp-2027 .shopify-payment-button { --button-border-radius: 0px; margin-top: 12px; }
+.pdp-2027__card { display: flex; gap: 18px; align-items: center; padding: clamp(14px, 1.5vw, 28px); background: rgb(var(--secondary-background)); border-radius: 8px; }
+.pdp-2027__card :is(img, svg) { width: clamp(48px, 5vw, 100px); height: auto; }
+.pdp-2027__card-title,
+.pdp-2027__card-text { color: #3f3636; }
+.pdp-2027__block--sha_accreditation .pdp-2027__card { background: #fbfaf4; }
+.pdp-2027__block--sha_accreditation .pdp-2027__card-title { font: 400 22px / 18px Bodoni-Book, Georgia, serif; }
+.pdp-2027__block--sha_accreditation .pdp-2027__card-text { font: 400 14px / 18px var(--ulike-family, sans-serif); }
+.pdp-2027__block--sha_accreditation .pdp-2027__card-title + .pdp-2027__card-text { margin-block-start: 12px; }
+.pdp-2027__block--early_bird_shipping .pdp-2027__card-title { font: 400 12px / 18px var(--ulike-family, sans-serif); }
+.pdp-2027__block--early_bird_shipping .pdp-2027__card-text { font: 500 12px / 18px var(--ulike-family, sans-serif); }
+.pdp-2027__block--early_bird_shipping :is(img, svg) { width: 40px; }
+@media (max-width: 999px) {
+  body:has(.pdp-2027__sticky-purchase) { padding-block-end: calc(50px + env(safe-area-inset-bottom, 0px)); }
+  .pdp-2027__sticky-purchase:not([hidden]) {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 9;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) min(46%, 150px);
+    align-items: center;
+    gap: 12px;
+    min-height: 50px;
+    padding: 5px 16px calc(5px + env(safe-area-inset-bottom, 0px));
+    border-block: 1px solid #e4dddd;
+    background: #fff;
+  }
+  .pdp-2027__sticky-title { overflow: hidden; color: #3f3636; font: 380 12px / 1.3 var(--ulike-family, Saans, sans-serif); text-overflow: ellipsis; white-space: nowrap; }
+  .pdp-2027__sticky-price { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 5px; line-height: 1.3; }
+  .pdp-2027__sticky-price:empty,
+  .pdp-2027__sticky-price .pdp-2027__price-compare { display: none; }
+  .pdp-2027__sticky-price .pdp-2027__price-current { font-size: 12px; }
+  .pdp-2027__sticky-price .pdp-2027__price-label { padding: 1px 5px; font-size: 10px; line-height: 14px; }
+  .pdp-2027 .pdp-2027__sticky-purchase button.pdp-2027__action {
+    --action-loader-color: #fbfaf4;
+    min-height: 36px;
+    padding: 4px 10px;
+    border: 0;
+    border-radius: 52px;
+    background: #e0004d;
+    font-size: 12px;
+    line-height: 1.5;
+    text-transform: none;
+    white-space: normal;
+  }
+  .pdp-2027 .pdp-2027__sticky-purchase button.pdp-2027__action:not([aria-busy="true"]) { color: #fbfaf4; }
+  .pdp-2027 { --pdp-mobile-gutter: 16px; }
+  .pdp-2027__info { gap: 12px; }
+  .pdp-2027__block--badge + .pdp-2027__block--title,
+  .pdp-2027__block--title + .pdp-2027__block--subtitle { margin-block-start: -8px; }
+  .pdp-2027 [data-product-heading] { font-size: 28px; }
+  .pdp-2027__block--subtitle { font-size: 16px; }
+  .pdp-2027__block--app:has(.jdgm-preview-badge) {
+    padding-block-end: 12px;
+    border-block-end: 1px solid rgb(var(--border-color, 230, 230, 230));
+  }
+  .pdp-2027__block--clinical_badges .pdp-2027__items {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .pdp-2027__block--clinical_badges .pdp-2027__items > span { padding: 8px 10px; }
+  .pdp-2027__block--clinical_badges .pdp-2027__items :is(img, svg) { width: 18px; height: 18px; flex: none; }
+  .pdp-2027__block--variant_picker product-variants { column-gap: 0; row-gap: 12px; }
+  .pdp-2027__block--variant_picker fieldset { flex: 1 1 min(100%, 130px); padding: 0; }
+  .pdp-2027__block--variant_picker fieldset + fieldset {
+    border-inline-start: 1px solid rgb(var(--border-color, 230, 230, 230));
+    padding-inline-start: 14px;
+    margin-inline-start: 10px;
+  }
+  .pdp-2027__block--variant_picker legend { font-size: 14px; }
+  .pdp-2027__block--variant_picker .block-swatch__item { font-size: 12px; padding-inline: 12px; overflow-wrap: anywhere; }
+  .pdp-2027__price-current,
+  .pdp-2027__price-compare { font-size: 22px; }
+  .pdp-2027__price-label { font-size: 12px; }
+  .pdp-2027__block--price + .pdp-2027__block--installment { margin-block-start: -8px; }
+  .pdp-2027__block--installment { font-size: 10px; line-height: 1.5; }
+  .pdp-2027__block--installment .p-box-installment .hidden-phone { display: none; }
+  .pdp-2027__block--installment .p-box-installment img { height: 16px; }
+  .pdp-2027__coupon { min-height: 69px; font-size: 12px; }
+  .pdp-2027__coupon-offer { padding-inline: clamp(12px, 4.8vw, 18px) 8px; }
+  .pdp-2027__coupon-redemption { padding-inline: clamp(10px, 5.9vw, 22px) clamp(10px, 5vw, 23px); gap: 6px; }
+  .pdp-2027__coupon strong { font-size: 16px; }
+  .pdp-2027__coupon button { min-height: 20px; padding-inline: 8px; font-size: 10px; line-height: 15.4px; }
+  .pdp-2027__purchase .quantity-selector { --quantity-selector-height: 44px; }
+  .pdp-2027__purchase .quantity-selector__button { width: 34px; }
+  .pdp-2027__purchase .quantity-selector__input { width: 30px; padding-inline: 0; }
+  .pdp-2027 button.pdp-2027__action { font-size: 15px; }
+  .pdp-2027__card {
+    display: grid;
+    grid-template-columns: var(--pdp-card-icon-width) minmax(0, 1fr);
+    gap: var(--pdp-card-gap);
+    padding: 12px var(--pdp-card-padding-end) 12px var(--pdp-card-padding-start);
+  }
+  .pdp-2027__card > :is(img, svg) { display: block; width: 100%; object-fit: contain; }
+  .pdp-2027__card-copy { overflow-wrap: anywhere; }
+  .pdp-2027__block--sha_accreditation .pdp-2027__card {
+    --pdp-card-icon-width: 52px;
+    --pdp-card-gap: 13px;
+    --pdp-card-padding-start: 16px;
+    --pdp-card-padding-end: 19px;
+    min-height: 90px;
+  }
+  .pdp-2027__block--sha_accreditation .pdp-2027__card-title + .pdp-2027__card-text { margin-block-start: 4px; }
+  .pdp-2027__block--sha_accreditation .pdp-2027__card-title { font-size: 14px; line-height: 16px; }
+  .pdp-2027__block--sha_accreditation .pdp-2027__card-text { font-size: 10px; font-weight: 380; line-height: 1.2; }
+  .pdp-2027__block--sha_accreditation + .pdp-2027__block--early_bird_shipping { margin-block-start: 8px; }
+  .pdp-2027__block--early_bird_shipping .pdp-2027__card {
+    --pdp-card-icon-width: 44px;
+    --pdp-card-gap: 20px;
+    --pdp-card-padding-start: 25px;
+    --pdp-card-padding-end: 21px;
+    min-height: 86px;
+    background: #f9f9f9;
+  }
+  .pdp-2027__block--early_bird_shipping .pdp-2027__card-title { font-weight: 380; }
+  .pdp-2027 { display: flex; flex-direction: column; align-items: stretch; gap: 0; padding: 0 0 32px; }
+  .pdp-2027__media-column { display: contents; }
+  .pdp-2027__media-column > .pdp-2027__block--services { order: 1; }
+  .pdp-2027__info, .pdp-2027__media-column > .pdp-2027__block--services { margin: 30px var(--pdp-mobile-gutter) 0; }
+  .pdp-2027__media-column > .pdp-2027__block--services { margin-block-start: 20px; }
+  .pdp-2027__block--services .pdp-2027__items { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 8px; padding: 8px; background: #f9f9f9; }
+  .pdp-2027__block--services .pdp-2027__items > span { padding: 0; gap: 6px; font-size: 11.25px; line-height: 1.2; }
+  .pdp-2027__block--services .pdp-2027__items :is(img, svg) { width: 16px; height: 16px; flex: none; }
+}
+.pdp-2027__gallery {
+  display: grid;
+  gap: 10px;
+  --swiper-theme-color: rgb(var(--text-color));
+  --swiper-navigation-size: 22px;
+}
+.pdp-2027__gallery .swiper { width: 100%; min-width: 0; }
+.pdp-2027__main { aspect-ratio: var(--gallery-ratio, 1); align-self: start; overflow: hidden; }
+.pdp-2027__main .swiper-wrapper { position: absolute; inset: 0; }
+.pdp-2027__main .swiper-slide, .pdp-2027__main .swiper-slide > div { height: 100%; }
+.pdp-2027__main :is(img, video, iframe, model-viewer) { display: block; width: 100%; height: 100%; object-fit: contain; }
+.pdp-2027__model-toggle {
+  position: absolute;
+  right: 20px;
+  bottom: 5%;
+  z-index: 11;
+  width: 128px;
+  padding: 15px 18px 8px;
+  border-radius: 90px;
+  background: #fff;
+}
+.pdp-2027__model-toggle img { height: auto; }
+.pdp-2027__model-toggle[hidden] { display: none; }
+.pdp-2027__model {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: #f9f9f9;
+}
+.pdp-2027__model:modal { position: fixed; height: 100dvh; }
+.pdp-2027__model:modal .pdp-2027__model-expand { display: none; }
+.pdp-2027__model-viewer { height: 100%; }
+.pdp-2027__model :is(.pdp-2027__model-close, .pdp-2027__model-expand) {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  background: #fff;
+  color: #000;
+}
+.pdp-2027__model-close { top: 10px; right: 10px; }
+.pdp-2027__model-expand { bottom: 16px; right: 16px; }
+.pdp-2027__main:has(.pdp-2027__model[open]) > :is(.swiper-wrapper, .swiper-pagination, .swiper-button-prev, .swiper-button-next, .pdp-2027__model-toggle) { visibility: hidden; }
+.pdp-2027__thumbs .swiper-slide { width: 60px; height: 60px; padding: 2px; }
+.pdp-2027__thumbs .swiper-slide-thumb-active { outline: 1px solid currentColor; outline-offset: -1px; }
+.pdp-2027__thumbs img { width: 100%; height: 100%; object-fit: contain; }
+@media (min-width: 1000px) {
+  .pdp-2027 product-variants[handle="sapphire-air-10-ipl-hair-removal"] > fieldset {
+    flex: 0 0 100%;
+    padding-inline: 0;
+  }
+  .pdp-2027 product-variants[handle="sapphire-air-10-ipl-hair-removal"] .block-swatch-list:has(> :nth-child(3):last-child) {
+    flex-wrap: nowrap;
+    overflow-wrap: anywhere;
+  }
+  .pdp-2027__media-column {
+    position: sticky;
+    top: calc(16px + var(--enable-sticky-header, 0) * var(--header-height, 0px) + var(--enable-sticky-announcement-bar, 0) * var(--announcement-bar-height, 0px));
+    min-width: 0;
+    display: grid;
+    --thumb-width: 80px;
+    --gallery-gap: 20px;
+    gap: 20px;
+  }
+  .pdp-2027__gallery { gap: var(--gallery-gap); }
+  .pdp-2027__main {
+    max-width: 870px;
+    aspect-ratio: 870 / 800;
+    --swiper-navigation-sides-offset: 15px;
+    --swiper-navigation-size: 70px;
+  }
+  .pdp-2027__main .swiper-slide img { object-fit: cover; }
+  .pdp-2027__main :is(.swiper-button-prev, .swiper-button-next) { width: 70px; color: #000; }
+  .pdp-2027__main :is(.swiper-button-prev, .swiper-button-next)::after { content: none; }
+  .pdp-2027__main :is(.swiper-button-prev, .swiper-button-next)::before {
+    content: "";
+    position: absolute;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: rgb(251 250 244 / 50%);
+    box-shadow: 0 1px 9px rgb(196 196 196 / 25%);
+  }
+  .pdp-2027__main :is(.swiper-button-prev, .swiper-button-next):hover::before { background: rgb(222 222 222 / 50%); }
+  .pdp-2027__main :is(.swiper-button-prev, .swiper-button-next) svg { position: relative; width: 100%; height: 100%; }
+  .pdp-2027__main .swiper-button-prev { transform: rotate(180deg); }
+  .pdp-2027__main .swiper-button-lock { display: none; }
+  .pdp-2027__thumbs .swiper-slide { width: var(--thumb-width); height: 77px; padding: 0; border-radius: 4px; overflow: hidden; }
+  .pdp-2027__gallery[data-thumbs="left"]:has(.pdp-2027__thumbs) { grid-template-columns: var(--thumb-width) minmax(0, 1fr); }
+  .pdp-2027__gallery[data-thumbs="left"] .pdp-2027__thumbs { grid-area: 1 / 1; height: 100%; min-height: 0; contain: size; }
+  .pdp-2027__media-column > .pdp-2027__block--services {
+    width: min(100%, 870px);
+    justify-self: center;
+  }
+  .pdp-2027__media-column:has(.pdp-2027__gallery[data-thumbs="left"] .pdp-2027__thumbs) > .pdp-2027__block--services {
+    width: calc(100% - var(--thumb-width) - var(--gallery-gap));
+    justify-self: end;
+  }
+  .pdp-2027__block--services .pdp-2027__items {
+    min-height: 56px;
+    padding: 10px 5% 10px 4%;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .pdp-2027__block--services .pdp-2027__items span {
+    position: relative;
+    flex: 0 1 130px;
+    padding: 0;
+    gap: 5.35px;
+    font-size: 11.25px;
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: .02em;
+  }
+  .pdp-2027__block--services .pdp-2027__items span + span::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: -6px;
+    width: 1px;
+    height: 12px;
+    background: rgb(var(--border-color));
+  }
+  .pdp-2027__block--services .pdp-2027__items :is(img, svg) { flex: none; width: 18.75px; height: 18.75px; }
+  .pdp-2027__gallery .swiper-pagination { display: none; }
+}
+@media (max-width: 1520px) {
+  .pdp-2027__model-toggle { width: 80px; bottom: 3%; padding: 10px 10px 6px; }
+}
+@media (max-width: 768px) {
+  .pdp-2027__model-toggle { width: 62px; bottom: 5%; padding: 7px 8px 4px; }
+}
+@media (max-width: 999px) {
+  .pdp-2027__gallery[data-hide-mobile-thumbs] .pdp-2027__thumbs,
+  .pdp-2027__gallery :is(.swiper-button-prev, .swiper-button-next) { display: none; }
+  .pdp-2027__main {
+    aspect-ratio: 375 / 345;
+    max-height: 600px;
+    background: #f9f9f9;
+    --swiper-pagination-bottom: 12px;
+    --swiper-pagination-color: #190a0a;
+    --swiper-pagination-bullet-inactive-color: #fff;
+    --swiper-pagination-bullet-inactive-opacity: 1;
+    --swiper-pagination-bullet-size: 8px;
+    --swiper-pagination-bullet-horizontal-gap: 4px;
+  }
+  .pdp-2027__main .swiper-slide img { object-fit: cover; }
+  .pdp-2027__main .swiper-pagination { line-height: 1; }
+  .pdp-2027__main .swiper-pagination-bullet { box-shadow: 0 0 0 1px rgb(25 10 10 / 25%); }
+  .pdp-2027__model-toggle { bottom: 32px; right: 16px; }
+  .pdp-2027__thumbs .swiper-slide { width: 58px; height: 58px; padding: 0; border-radius: 4px; overflow: hidden; opacity: .55; }
+  .pdp-2027__thumbs .swiper-slide-thumb-active { opacity: 1; }
+}
+{% endstylesheet %}
+
+{% javascript %}
+if (!customElements.get('product-coupon-2027')) {
+  customElements.define('product-coupon-2027', class extends HTMLElement {
+    connectedCallback() {
+      this.events = new AbortController();
+      const options = { signal: this.events.signal };
+      const form = document.getElementById(this.dataset.form);
+      const coupon = this.querySelector('.pdp-2027__coupon');
+      const code = coupon.querySelector('code');
+      const status = coupon.querySelector('[role="status"]');
+      const button = coupon.querySelector('button');
+      const label = button.textContent;
+      let copyRequest = 0;
+      const resetCopyFeedback = () => {
+        clearTimeout(this.copyFeedbackTimer);
+        button.textContent = label;
+        status.textContent = '';
+      };
+      form?.addEventListener('variant:changed', event => {
+        copyRequest += 1;
+        const offer = this.querySelector('template[data-id="' + event.detail.variant?.id + '"]');
+        code.textContent = offer?.dataset.code || '';
+        coupon.querySelector('strong').textContent = offer?.dataset.label || '';
+        coupon.hidden = !code.textContent;
+        this.querySelector('[data-coupon-hint]')?.toggleAttribute('hidden', !coupon.hidden);
+        resetCopyFeedback();
+      }, options);
+      button.addEventListener('click', async () => {
+        const value = code.textContent;
+        const request = ++copyRequest;
+        try {
+          await navigator.clipboard.writeText(value);
+          if (!options.signal.aborted && request === copyRequest) {
+            clearTimeout(this.copyFeedbackTimer);
+            button.textContent = this.dataset.copied;
+            status.textContent = this.dataset.copied;
+            this.copyFeedbackTimer = setTimeout(resetCopyFeedback, 2000);
+          }
+        } catch {
+          if (options.signal.aborted || request !== copyRequest) return;
+          const range = document.createRange();
+          range.selectNodeContents(code);
+          const selection = window.getSelection();
+          selection.removeAllRanges();
+          selection.addRange(range);
+        }
+      }, options);
+    }
+    disconnectedCallback() {
+      clearTimeout(this.copyFeedbackTimer);
+      this.events.abort();
+    }
+  });
+}
+
+if (!customElements.get('product-gallery-2027')) {
+  customElements.define('product-gallery-2027', class extends HTMLElement {
+    connectedCallback() {
+      this.events = new AbortController();
+      const options = { signal: this.events.signal };
+      const initialize = () => {
+        const wrapper = this.querySelector('.pdp-2027__main .swiper-wrapper');
+        if (!window.Swiper || !wrapper) return;
+        this.mainWrapper = wrapper;
+        this.thumbWrapper = this.querySelector('.pdp-2027__thumbs .swiper-wrapper');
+        this.slides = Array.from(wrapper.children);
+        this.starts = new Map(Array.from(this.querySelectorAll('[data-group-variant]'), item =>
+          [item.dataset.groupVariant, Number(item.dataset.start)]));
+        this.boundaries = [...new Set(this.starts.values())].sort((a, b) => a - b);
+        this.buttons = Array.from(this.thumbWrapper?.children || []);
+        this.modelToggle = this.querySelector('.pdp-2027__model-toggle');
+        this.modelPanel = this.querySelector('.pdp-2027__model');
+        if (this.modelPanel) {
+          this.modelViewer = this.modelPanel.querySelector('.pdp-2027__model-viewer');
+          this.modelClose = this.modelPanel.querySelector('.pdp-2027__model-close');
+          this.modelToggle.addEventListener('click', () => this.setModelOpen(true), options);
+          this.modelClose.addEventListener('click', () => this.setModelOpen(false), options);
+          this.modelPanel.querySelector('.pdp-2027__model-expand').addEventListener('click', () => {
+            this.modelPanel.close();
+            this.modelPanel.showModal();
+            this.modelClose.focus({ preventScroll: true });
+          }, options);
+          this.modelPanel.addEventListener('keydown', event => {
+            if (event.key !== 'Escape' || this.modelPanel.matches(':modal')) return;
+            event.preventDefault();
+            this.setModelOpen(false);
+          }, options);
+          this.modelPanel.addEventListener('cancel', event => {
+            event.preventDefault();
+            this.setModelOpen(false);
+          }, options);
+        }
+        this.showVariant(JSON.parse(this.dataset.variant));
+        document.getElementById(this.dataset.form)?.addEventListener('variant:changed', event => {
+          this.showVariant(event.detail.variant);
+        }, options);
+        this.thumbWrapper?.addEventListener('click', event => {
+          const button = event.target.closest('button');
+          if (!button) return;
+          if (this.modelPanel?.open) this.setModelOpen(false);
+          this.main.slideTo(Array.from(this.thumbWrapper.children).indexOf(button));
+        }, options);
+      };
+      if (window.Swiper) initialize();
+      else window.addEventListener('load', initialize, { once: true, ...options });
+    }
+
+    showVariant(variant) {
+      if (this.modelToggle) {
+        this.setModelOpen(false);
+        const configured = variant && this.querySelector('template[data-model-variant="' + variant.id + '"]');
+        this.modelUrl = configured?.dataset.url || this.dataset.defaultModel;
+        this.modelToggle.hidden = !this.modelUrl;
+      }
+      if (!variant || !this.slides.length) return;
+      const start = this.starts.get(String(variant.id)) || 1;
+      const next = this.boundaries.find(position => position > start) || this.slides.length + 1;
+      const slides = this.slides.slice(start - 1, next - 1);
+      if (this.main && slides.length === this.mainWrapper.children.length &&
+          slides.every((slide, i) => slide === this.mainWrapper.children[i])) {
+        this.main.slideTo(0);
+        return;
+      }
+      this.destroySliders();
+      slides.forEach(slide => { slide.hidden = false; });
+      this.mainWrapper.replaceChildren(...slides);
+      if (this.thumbWrapper) {
+        this.thumbWrapper.replaceChildren(...slides.map(slide => this.buttons[this.slides.indexOf(slide)]));
+        for (const button of this.thumbWrapper.children) button.hidden = false;
+        this.thumbs = new Swiper(this.thumbWrapper.parentElement, {
+          slidesPerView: 'auto', spaceBetween: 5, slidesOffsetBefore: 12, slidesOffsetAfter: 12, watchSlidesProgress: true,
+          breakpoints: {
+            1000: {
+              direction: this.dataset.thumbs === 'left' ? 'vertical' : 'horizontal',
+              spaceBetween: 8, slidesOffsetBefore: 0, slidesOffsetAfter: 0
+            }
+          }
+        });
+      }
+      this.main = new Swiper(this.mainWrapper.parentElement, {
+        effect: this.dataset.effect, fadeEffect: { crossFade: true },
+        zoom: this.hasAttribute('data-zoom'), watchOverflow: true, rewind: true,
+        pagination: { el: this.querySelector('.swiper-pagination'), clickable: true },
+        navigation: { prevEl: this.querySelector('.swiper-button-prev'), nextEl: this.querySelector('.swiper-button-next') },
+        thumbs: { swiper: this.thumbs || null },
+        on: { slideChange: swiper => this.updatePlayback(swiper) }
+      });
+      this.updatePlayback(this.main);
+    }
+
+    setModelOpen(open) {
+      if (open === this.modelPanel.open) return;
+      this.modelToggle.setAttribute('aria-expanded', String(open));
+      if (!open) {
+        const restoreFocus = this.modelPanel.contains(document.activeElement);
+        this.modelPanel.close();
+        this.modelViewer.replaceChildren();
+        if (restoreFocus) this.modelToggle.focus({ preventScroll: true });
+        return;
+      }
+      const viewer = document.createElement('model-viewer');
+      viewer.setAttribute('src', this.modelUrl);
+      viewer.setAttribute('alt', this.modelPanel.dataset.productTitle);
+      viewer.setAttribute('camera-controls', '');
+      viewer.setAttribute('loading', 'eager');
+      viewer.setAttribute('camera-orbit', '180deg 90deg 0');
+      viewer.setAttribute('exposure', '1.45');
+      this.modelViewer.replaceChildren(viewer);
+      this.modelPanel.show();
+      this.modelClose.focus({ preventScroll: true });
+      this.querySelectorAll('video').forEach(video => video.pause());
+    }
+
+    updatePlayback(swiper) {
+      for (const slide of this.mainWrapper.children) {
+        const active = slide === swiper.slides[swiper.activeIndex];
+        const video = slide.querySelector('video');
+        if (video && !active) video.pause();
+        if (video && active && this.hasAttribute('data-autoplay')) video.play().catch(() => {});
+        const iframe = slide.querySelector('iframe');
+        if (!active && iframe && slide.hasAttribute('data-was-active')) iframe.src = iframe.src;
+        slide.toggleAttribute('data-was-active', active);
+      }
+    }
+
+    destroySliders() {
+      this.main?.destroy(true, true);
+      this.thumbs?.destroy(true, true);
+      this.main = this.thumbs = null;
+    }
+
+    disconnectedCallback() {
+      this.events.abort();
+      if (this.modelPanel?.open) this.setModelOpen(false);
+      this.destroySliders();
+      if (this.slides) this.mainWrapper.replaceChildren(...this.slides);
+      if (this.thumbWrapper) this.thumbWrapper.replaceChildren(...this.buttons);
+    }
+  });
+}
+
+
+if (!customElements.get('product-details-2027')) {
+  customElements.define('product-details-2027', class extends HTMLElement {
+    connectedCallback() {
+      this.events = new AbortController();
+      const form = document.getElementById(this.dataset.form);
+      const buyButtons = this.querySelectorAll('[data-buy-now]');
+      const buyNow = buyButtons[0];
+      const addButtons = form?.querySelectorAll('[data-product-add-to-cart-button]') || [];
+      const stickyPurchase = this.querySelector('.pdp-2027__sticky-purchase');
+      const stickyTitle = stickyPurchase?.querySelector('[data-sticky-title]');
+      const priceRows = this.querySelectorAll('[data-variant-price]');
+      const options = { signal: this.events.signal };
+      if (stickyPurchase) {
+        this.purchaseObserver = new IntersectionObserver(([entry]) => {
+          stickyPurchase.hidden = entry.isIntersecting;
+        }, { rootMargin: '0px 0px -50px 0px' });
+        this.purchaseObserver.observe(this.querySelector('.pdp-2027__block--buy_buttons'));
+      }
+      const checkout = () => {
+        if (buyNow.disabled || buyNow.hasAttribute('aria-busy') || !form.reportValidity()) return;
+        const quantity = Math.max(1, parseInt(form.elements.quantity.value, 10) || 1);
+        const variantId = form.elements.namedItem('id').value;
+        const checkoutUrl = new URL(buyNow.dataset.cartUrl + '/' + variantId + ':' + quantity, location.origin);
+        const code = this.querySelector('.pdp-2027__coupon:not([hidden]) code')?.textContent.trim();
+        if (code) checkoutUrl.searchParams.set('discount', code);
+        buyButtons.forEach(button => button.setAttribute('aria-busy', 'true'));
+        location.assign(checkoutUrl.href);
+      };
+      buyButtons.forEach(button => button.addEventListener('click', checkout, options));
+      this.addEventListener('submit', event => {
+        if (event.target === form && !event.defaultPrevented) {
+          addButtons.forEach(button => button.setAttribute('aria-busy', 'true'));
+        }
+      }, options);
+      window.addEventListener('pageshow', event => {
+        if (!event.persisted) return;
+        [...buyButtons, ...addButtons].forEach(button => button.removeAttribute('aria-busy'));
+      }, options);
+      if (form && !addButtons.length) {
+        form.elements.quantity?.addEventListener('keydown', event => {
+          if (event.key !== 'Enter') return;
+          event.preventDefault();
+          if (buyNow) checkout();
+        }, options);
+      }
+      form?.addEventListener('variant:changed', event => {
+        const variant = event.detail.variant;
+        buyButtons.forEach(button => { button.disabled = !variant?.available; });
+        const details = variant && this.querySelector('template[data-details="' + variant.id + '"]');
+        if (stickyTitle) stickyTitle.textContent = details?.dataset.title || stickyTitle.dataset.fallback;
+        if (!details) {
+          stickyPurchase?.querySelector('[data-variant-price]').replaceChildren();
+          return;
+        }
+        const title = this.querySelector('[data-product-heading]');
+        if (title) title.textContent = details.dataset.title || title.dataset.fallback;
+        priceRows.forEach(row => row.replaceChildren(details.content.cloneNode(true)));
+      }, options);
+    }
+
+    disconnectedCallback() {
+      this.purchaseObserver?.disconnect();
+      this.events.abort();
+    }
+  });
+}
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "2027 产品详情",
+  "limit": 1,
+  "enabled_on": {
+    "templates": ["product", "page"]
+  },
+  "settings": [
+    {
+      "type": "product",
+      "id": "product",
+      "label": "页面展示商品"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_sticky_add_to_cart",
+      "label": "显示手机底部购买栏",
+      "info": "开启后，主购买区离开视口时显示底部购买栏。",
+      "default": false
+    },
+    {
+      "type": "url",
+      "id": "link_model",
+      "label": "默认 3D 模型链接",
+      "info": "优先使用当前商品变体的 custom.3d_url，未配置时使用此链接。"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_video_autoplay",
+      "label": "自动播放视频",
+      "info": "自动播放时，视频会静音。",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_video_looping",
+      "label": "循环播放视频",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_image_zoom",
+      "label": "允许放大图片",
+      "info": "放大功能仅适用于图片。",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_thumbnails_on_mobile",
+      "label": "在手机端显示缩略图",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "desktop_thumbnails_position",
+      "label": "桌面端缩略图位置",
+      "options": [
+        {
+          "value": "left",
+          "label": "左侧"
+        },
+        {
+          "value": "bottom",
+          "label": "底部"
+        }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "select",
+      "id": "transition_effect",
+      "label": "图片切换效果",
+      "options": [
+        {
+          "value": "slide",
+          "label": "滑动"
+        },
+        {
+          "value": "fade",
+          "label": "淡入淡出"
+        }
+      ],
+      "default": "slide"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "badge",
+      "name": "新品标签",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "标签文案",
+          "default": "New"
+        }
+      ]
+    },
+    {
+      "type": "title",
+      "name": "商品标题",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "备用标题（优先显示变体标题）"
+        }
+      ]
+    },
+    {
+      "type": "subtitle",
+      "name": "副标题",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "副标题",
+          "default": "Salon precision for your home"
+        }
+      ]
+    },
+    {
+      "type": "clinical_badges",
+      "name": "认证标签",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "color",
+          "id": "background_color",
+          "label": "标签背景色",
+          "default": "#e1e0ff"
+        },
+        {
+          "type": "text",
+          "id": "text_1",
+          "label": "文案 1",
+          "default": "Clinically proven"
+        },
+        {
+          "type": "image_picker",
+          "id": "image_1",
+          "label": "图标 1"
+        },
+        {
+          "type": "text",
+          "id": "text_2",
+          "label": "文案 2",
+          "default": "CE certified"
+        },
+        {
+          "type": "image_picker",
+          "id": "image_2",
+          "label": "图标 2"
+        },
+        {
+          "type": "text",
+          "id": "text_3",
+          "label": "文案 3",
+          "default": "Money-back guarantee"
+        },
+        {
+          "type": "image_picker",
+          "id": "image_3",
+          "label": "图标 3"
+        },
+        {
+          "type": "text",
+          "id": "text_4",
+          "label": "文案 4",
+          "default": "Skin compatibility tested"
+        },
+        {
+          "type": "image_picker",
+          "id": "image_4",
+          "label": "图标 4"
+        }
+      ]
+    },
+    {
+      "type": "description",
+      "name": "商品卖点",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "richtext",
+          "id": "content",
+          "label": "卖点文案（留空使用商品描述）"
+        }
+      ]
+    },
+    {
+      "type": "variant_picker",
+      "name": "商品规格选择",
+      "limit": 1,
+      "settings": []
+    },
+    {
+      "type": "price",
+      "name": "商品价格",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "html",
+          "id": "discount_information",
+          "label": "价格后默认文案",
+          "info": "优先显示变体的 custom.discount_information，支持 HTML。两处均留空时隐藏标签。"
+        }
+      ]
+    },
+    {
+      "type": "installment",
+      "name": "分期付款说明",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "html",
+          "id": "html_text",
+          "label": "桌面端分期付款文案",
+          "info": "支持 HTML。两端均留空且未开启折叠时，使用 Shopify 原生分期提示。"
+        },
+        {
+          "type": "html",
+          "id": "html_m_text",
+          "label": "移动端分期付款文案",
+          "info": "留空时使用桌面端文案。"
+        },
+        {
+          "type": "checkbox",
+          "id": "html_m_checkbox",
+          "label": "开启折叠分期选项",
+          "default": false
+        }
+      ]
+    },
+    {
+      "type": "coupon",
+      "name": "优惠券与折扣码",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_coupon",
+          "label": "显示优惠券与折扣码",
+          "default": false
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "优惠文案",
+          "default": "Limited-time offer"
+        },
+        {
+          "type": "text",
+          "id": "subtitle",
+          "label": "优惠副标题"
+        },
+        {
+          "type": "text",
+          "id": "code_label",
+          "label": "折扣码前缀",
+          "info": "可按站点语言填写，留空时仅显示折扣码。",
+          "default": "Code:"
+        },
+        {
+          "type": "text",
+          "id": "code",
+          "label": "折扣码"
+        },
+        {
+          "type": "text",
+          "id": "copy",
+          "label": "复制按钮文案",
+          "default": "Copy"
+        },
+        {
+          "type": "text",
+          "id": "copied",
+          "label": "复制成功提示",
+          "default": "Copied"
+        }
+      ]
+    },
+    {
+      "type": "buy_buttons",
+      "name": "数量与购买按钮",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_add_to_cart",
+          "label": "显示加购按钮",
+          "default": true
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "加购按钮文案"
+        },
+        {
+          "type": "color",
+          "id": "atc_bg",
+          "label": "加购背景色",
+          "default": "#190d0d"
+        },
+        {
+          "type": "color",
+          "id": "atc_text_color",
+          "label": "加购文字颜色",
+          "default": "#ffffff"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_buy_direct",
+          "label": "显示直接购买按钮",
+          "default": true
+        },
+        {
+          "type": "text",
+          "id": "buy_now_text",
+          "label": "直接购买按钮文案",
+          "default": "Buy now"
+        },
+        {
+          "type": "color",
+          "id": "buy_bg",
+          "label": "直接购买背景色",
+          "default": "#ffffff"
+        },
+        {
+          "type": "color",
+          "id": "buy_text_color",
+          "label": "直接购买文字颜色",
+          "default": "#190d0d"
+        },
+        {
+          "type": "color",
+          "id": "buy_hover",
+          "label": "直接购买悬停背景色",
+          "info": "留空时沿用首页按钮的颜色反转效果。"
+        },
+        {
+          "type": "color",
+          "id": "buy_pressed",
+          "label": "直接购买按下背景色",
+          "info": "留空时沿用首页按钮的颜色反转效果。"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_payment_button",
+          "label": "显示 Shopify 快捷结账按钮",
+          "default": true
+        }
+      ]
+    },
+    {
+      "type": "sha_accreditation",
+      "name": "SHA 认证",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "图片"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "标题",
+          "default": "Accredited by Skin Health Alliance (SHA)"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "说明文案",
+          "default": "<p>Independently reviewed by dermatologists for skin compatibility.</p>"
+        }
+      ]
+    },
+    {
+      "type": "early_bird_shipping",
+      "name": "发货提示",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "图片"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "标题",
+          "default": "Early-bird availability"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "发货说明"
+        }
+      ]
+    },
+    {
+      "type": "services",
+      "name": "服务保障",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "text_1",
+          "label": "文案 1",
+          "default": "Fast & free shipping"
+        },
+        {
+          "type": "image_picker",
+          "id": "image_1",
+          "label": "图标 1"
+        },
+        {
+          "type": "text",
+          "id": "text_2",
+          "label": "文案 2",
+          "default": "90-day money back"
+        },
+        {
+          "type": "image_picker",
+          "id": "image_2",
+          "label": "图标 2"
+        },
+        {
+          "type": "text",
+          "id": "text_3",
+          "label": "文案 3",
+          "default": "2-year warranty"
+        },
+        {
+          "type": "image_picker",
+          "id": "image_3",
+          "label": "图标 3"
+        },
+        {
+          "type": "text",
+          "id": "text_4",
+          "label": "文案 4",
+          "default": "24/7 support"
+        },
+        {
+          "type": "image_picker",
+          "id": "image_4",
+          "label": "图标 4"
+        }
+      ]
+    },
+    {
+      "type": "html",
+      "name": "自定义 HTML",
+      "settings": [{ "type": "html", "id": "html", "label": "HTML" }]
+    },
+    {
+      "type": "liquid",
+      "name": "自定义 Liquid",
+      "settings": [{ "type": "liquid", "id": "liquid", "label": "Liquid" }]
+    },
+    {
+      "type": "text",
+      "name": "文本",
+      "settings": [{ "type": "richtext", "id": "text", "label": "文本" }]
+    },
+    {
+      "type": "@app"
+    }
+  ],
+  "presets": [
+    {
+      "name": "2027 产品详情",
+      "blocks": [
+        {
+          "type": "badge"
+        },
+        {
+          "type": "title"
+        },
+        {
+          "type": "subtitle"
+        },
+        {
+          "type": "clinical_badges"
+        },
+        {
+          "type": "description"
+        },
+        {
+          "type": "variant_picker"
+        },
+        {
+          "type": "price"
+        },
+        {
+          "type": "installment"
+        },
+        {
+          "type": "coupon"
+        },
+        {
+          "type": "buy_buttons"
+        },
+        {
+          "type": "sha_accreditation"
+        },
+        {
+          "type": "early_bird_shipping"
+        },
+        {
+          "type": "services"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
