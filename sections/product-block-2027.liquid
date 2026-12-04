@@ -10,7 +10,7 @@
   endif
   assign coupon_code = se_stts.text1 | strip
   assign coupon_copy_label = se_stts.text2 | default: 'Copy'
-  assign coupon_copied_label = se_stts.text3 | default: 'Copied' 
+  assign coupon_copied_label = se_stts.text3 | default: 'Copied'
   assign product_selected_variant = product.selected_or_first_available_variant
 -%}
 
@@ -2093,7 +2093,7 @@
       display: none;
     }
 
-    #shopify-section-{{ section.id }} .product-components .product-right-panel .description:empty,
+    #shopify-section-{{ section.id }} .product-components .product-right-panel .description:not(:has(li)),
     #shopify-section-{{ section.id }} .product-components .price-p:has([hidden]:only-child) {
       display: none;
     }
@@ -2547,7 +2547,7 @@
       {% endif %}
     }
     #shopify-section-{{ section.id }} .btn-group-purchase:not(:hover) .loader-button__text {
-      
+
       {% if se_stts.group_button_text_gradient != blank %}
         background: {{ se_stts.group_button_text_gradient }};
         background-clip: text;
@@ -2555,7 +2555,7 @@
       {% endif %}
     }
     #shopify-section-{{ section.id }} .btn-purchase:not(:hover) .loader-button__text {
-      
+
       {% if se_stts.purchase_button_text_gradient != blank %}
         background: {{ se_stts.purchase_button_text_gradient }};
         background-clip: text;
@@ -2868,7 +2868,7 @@
             {% if option_name == 'Color' or option_name == 'Colour' %}
               <div class="color-block swatch_{{ option_name}}">
                 <div class="name">
-                  {{ option_name }}: <lable>{{ option.values | first }}</lable>
+                  {{ option_name }}: <span data-color-name>{{ option.values | first }}</span>
                 </div>
                 <div
                   class="color-swatch-list"
@@ -2963,7 +2963,9 @@
             <div
               class="gift-product-box"
               data-id="{{ gift_variant.id }}"
-              data-title="{{ gift_variant.metafields.custom["variant_title"] | default: block.settings.product_gift.title }}"
+              data-available="{{ gift_variant.available }}"
+              {{ block.shopify_attributes }}
+              data-title="{{ gift_variant.metafields.custom.variant_title.value | default: block.settings.product_gift.title | escape }}"
               data-price="{% if gift_variant.metafields.custom["page_price"] != blank %}{{ gift_variant.metafields.custom["page_price"] | times: 100 | money }}{% else %}{{ gift_variant.price | money }}{% endif %}"
               data-images="{% for image in block.settings.product_gift.media %}{{ image | img_url: 'master' }}{% if forloop.last == false %},{% endif %}{% endfor %}"
             >
@@ -2972,10 +2974,10 @@
                   <img src="{{ block.settings.image | img_url: 'master' }}" alt="Gift Box">
                 </div>
                 <div class="gift-box-details">
-                  <div class="gift-box-title">
+                  <label class="gift-box-title">
                     <input type="checkbox">
                     <span>{{ block.settings.text }}</span>
-                  </div>
+                  </label>
                   <div class="gift-box-items">
                     {{ block.settings.content }}
                   </div>
@@ -3175,14 +3177,6 @@
             </div>
           {% endif %}
         {% endfor %}
-        {% comment %}  增加折叠栏 {% endcomment %}
-        {% assign collapsible_bar = false %}
-        {% for block in se_bks %}
-          {% if block.type == 'collapsible-item' %}
-            {% assign collapsible_bar = true %}
-            {% break %}
-          {% endif %}
-        {% endfor %}
 
         {% for block in se_bks %}
           {% if block.type == 'custom-liquid-widget' and block.settings.custom_liquid != blank %}
@@ -3198,151 +3192,289 @@
 </div>
 </div>
 {% if product != blank %}
-<script>
-  (() => {
-  const sectionId = {{ section.id | json }};
-  const root = document.getElementById('shopify-section-' + sectionId);
-  if (!root) return;
-  const customGallery = {{ image_found | json }};
-  const variantAvailable = new Map();
-  const productTitle = {{ se_stts.title | default: product.title | json }};
-  const soldOutLabel = {{ 'product.form.sold_out' | t | json }};
-  const cartLabel = {{ se_stts['group-purchase'] | json }};
-  const cartUrl = {{ routes.cart_url | json }};
-  const addAloe = {{ se_stts.is_cart_aloebera | json }};
-  let countdownTimer;
-  let pid_{{ se_id  }} = '{{ product.selected_or_first_available_variant.id }}';
-
-    var variantArr_{{ se_id  }} = [];
-    var productMediaArr_{{ se_id  }} = [];
-    {% for media in product.media %}
-      productMediaArr_{{ se_id  }}.push({{ media | json }});
-    {% endfor %}
-    
-    {% for variant in product.variants %}
-        variantAvailable.set('{{ variant.id }}', {
-          available: {{ variant.available | json }},
-          price: {{ variant.price | money | json }},
-          compareAtPrice: {% if variant.compare_at_price > variant.price %}{{ variant.compare_at_price | money | json }}{% else %}null{% endif %}
-        });
-        variantArr_{{ se_id }}.push({
-          vid: {{ variant.id }},
-          position: {{ variant.featured_media.position | default: 1 }},
-          variantTitle: {{ variant.metafields.custom.variant_title.value | default: se_stts.title | default: product.title | json }}
-        });
-    {% endfor %}
-
-    var variantThemeMap_{{ se_id }} = {
-      {% assign __first = true %}
-      {% for block in section.blocks %}
-        {% if block.type == 'variant-theme' and block.settings.variant_id != blank %}
-          {% if block.settings.image != blank or block.settings.image_mobile != blank %}
-          {% unless __first %},{% endunless %}
-           {% assign __first = false %}
-          {% capture theme_picture %}{% render 'responsive-picture',
-             desktop_image: block.settings.image,
-             mobile_image: block.settings.image_mobile,
-             breakpoint: 991,
-             max_width: 1600,
-             widths: '360,540,750,960,1200,1600',
-             sizes: product_image_sizes,
-             image_class: 'product__media-image',
-             loading: lead_image_loading
-           %}{% endcapture %}
-           {{ block.settings.variant_id | strip | json }}: {{ theme_picture | strip | json }}
-          {% endif %}
-        {% endif %}
-      {% endfor %}
-    };
-    
-    function addMaxProperty(arr) {
-      for (let i = 0; i < arr.length; i++) {
-          if (i < arr.length - 1) {
-            arr[i].max = arr[i + 1].position - 1;
-          } else {
-            arr[i].max = Number('{{ product.media  | size }}'); // 最后一个对象的 max 被设置为 最大值
-          }
-      }
-      return arr;
+  {%- capture product_config -%}
+    {
+      "customGallery": {{ image_found | json }},
+      "productTitle": {{ se_stts.title | default: product.title | json }},
+      "soldOutLabel": {{ 'product.form.sold_out' | t | json }},
+      "cartLabel": {{ se_stts['group-purchase'] | json }},
+      "cartUrl": {{ routes.cart_url | json }},
+      "addAloe": {{ se_stts.is_cart_aloebera | json }},
+      "pinColor": {{ se_stts.pinned_color_value | json }},
+      "showVariantGifts": {{ se_stts.show_diy | json }},
+      "countdownEnd": {{ se_stts.text5 | json }},
+      "leadImageLoading": {{ lead_image_loading | json }},
+      "selectedVariantId": {{ product_selected_variant.id | append: '' | json }},
+      "media": [
+        {% for media in product.media %}
+          {{ media | json }}{% unless forloop.last %},{% endunless %}
+        {% endfor %}
+      ],
+      "variants": [
+        {% for variant in product.variants %}
+          {
+            "id": {{ variant.id | append: '' | json }},
+            "available": {{ variant.available | json }},
+            "price": {{ variant.price | money | json }},
+            "compareAtPrice": {% if variant.compare_at_price > variant.price %}{{ variant.compare_at_price | money | json }}{% else %}null{% endif %},
+            "position": {{ variant.featured_media.position | default: 1 }},
+            "title": {{ variant.metafields.custom.variant_title.value | default: se_stts.title | default: product.title | json }}
+          }{% unless forloop.last %},{% endunless %}
+        {% endfor %}
+      ]
     }
-    
-    variantArr_{{ se_id }} = addMaxProperty(variantArr_{{ se_id  }});
- 
-  let galleryThumbs_{{ se_id }} = null;
-  let galleryTop_{{ se_id }} = null;
+  {%- endcapture -%}
+  <script type="application/json" data-product-block-2027>{{ product_config | replace: '<', '\u003c' }}</script>
+  {% for block in section.blocks %}
+    {% if block.type == 'variant-theme' and block.settings.variant_id != blank %}
+      {% if block.settings.image != blank or block.settings.image_mobile != blank %}
+        <template data-variant-picture="{{ block.settings.variant_id | strip | escape }}">
+          {% render 'responsive-picture',
+            desktop_image: block.settings.image,
+            mobile_image: block.settings.image_mobile,
+            breakpoint: 991,
+            max_width: 1600,
+            widths: '360,540,750,960,1200,1600',
+            sizes: product_image_sizes,
+            image_class: 'product__media-image',
+            loading: lead_image_loading
+          %}
+        </template>
+      {% endif %}
+    {% endif %}
+  {% endfor %}
+{% endif %}
 
-  function updatePurchaseState(variantId) {
-    const variant = variantAvailable.get(String(variantId));
-    if (!variant) return;
+{% javascript %}
+(() => {
+  const instances = new WeakMap();
+
+  function initialize(root) {
+    if (!root || instances.has(root)) return;
+    const data = root.querySelector('[data-product-block-2027]');
+    if (!data) return;
+
+    const {
+      customGallery, productTitle, soldOutLabel, cartLabel, cartUrl, addAloe, pinColor,
+      showVariantGifts, countdownEnd, leadImageLoading, media, variants, selectedVariantId,
+    } = JSON.parse(data.textContent);
+    const variantsById = new Map(variants.map((variant) => [variant.id, variant]));
+    const variantPictures = new Map(
+      Array.from(root.querySelectorAll('[data-variant-picture]'), (picture) => [picture.dataset.variantPicture, picture])
+    );
+    const $root = $(root);
+    const title = root.querySelector('.product-right-panel .title');
+    const main = root.querySelector('.myGallery');
+    const thumbnails = root.querySelector('.myThumbs');
+    const mainSlides = main.querySelector('.swiper-wrapper');
+    const thumbnailSlides = thumbnails.querySelector('.swiper-wrapper');
+    const originalMainSlides = mainSlides.innerHTML;
+    const originalThumbnailSlides = thumbnailSlides.innerHTML;
     const addButton = root.querySelector('.btn-group-purchase');
     const buyButton = root.querySelector('.btn-purchase');
-    if (addButton) {
-      addButton.disabled = !variant.available;
-      addButton.querySelector('.loader-button__text').textContent = variant.available ? cartLabel : soldOutLabel;
-    }
-    if (buyButton) buyButton.disabled = !variant.available;
     const price = root.querySelector('[data-variant-price]');
-    if (price) price.textContent = variant.price;
-    const compareAtPrice = root.querySelector('[data-variant-compare]');
-    if (compareAtPrice) {
-      compareAtPrice.textContent = variant.compareAtPrice || '';
-      compareAtPrice.hidden = !variant.compareAtPrice;
-    }
-  }
-
-  function initialize() {
-    if (!root.isConnected || root.dataset.productBlock2027Ready) return;
-    root.dataset.productBlock2027Ready = 'true';
-    const $root = $(root);
-    var $firstSwatch = $root.find('.color-swatch-list .color-swatch').first();
-
-    if (customGallery) initProductImages_{{ se_id }}();
-    if ($firstSwatch.length) {
-      const $selected = $firstSwatch.siblings().addBack().filter(function () {
-        return this.id === pid_{{ se_id }};
-      }).first();
-      const $initial = {% if se_stts.pinned_color_value != blank %}$firstSwatch{% else %}$selected.length ? $selected : $firstSwatch{% endif %};
-      pid_{{ se_id }} = $initial.attr('id');
-      window.setTimeout(() => {
-        if (root.isConnected) $initial.trigger('click');
-      }, 0);
-    } else {
-      generateHtmlForVariant_{{ se_id }}(pid_{{ se_id }});
-    }
-    updatePurchaseState(pid_{{ se_id }});
-
-    //查看更多
-    $('#shopify-section-{{ section.id }}').on('click', '.read-more', function () {
-      $root.find('.description').toggleClass('expanded');
-      // commonGtmEvent('A10_P_read', 'click', '');
-      if ($root.find('.description').is('.expanded')) {
-        $(this).text(({{ se_stts['read-more'] | json }} || 'Read More') + ' -');
-      } else {
-        $(this).text(({{ se_stts['read-more'] | json }} || 'Read More') + ' +');
-      }
-    });
-
-    $root.find('.loox-rating').click(function(){
-      scrollToElement('judgeme_product_reviews');
-    })
-
-    const quantityFor = (button) => {
-      const input = button.closest('.product-right-panel')?.querySelector('.inp');
-      return Math.max(1, parseInt(input?.value, 10) || 1);
-    };
-    const coupon = () => root.querySelector('.copy-right')?.dataset.code || '';
+    const comparePrice = root.querySelector('[data-variant-compare]');
+    const swatches = Array.from(root.querySelectorAll('.color-swatch-list .color-swatch'));
+    const initialSwatch = pinColor ? swatches[0] : swatches.find((item) => item.id === selectedVariantId);
     const giftProperties = addAloe ? { _aloevera: true } : {};
+    const swatchPositions = [1, Number(root.querySelector('.color-swatch-list')?.dataset.num), Number(root.querySelector('.color-swatch-list')?.dataset.num1)];
+    let variantId = selectedVariantId;
+    let gallery;
+    let thumbGallery;
+    let countdown;
+    let giftVariant = false;
+    let adding = false;
 
-    $root.on('click', '.btn-group-purchase', function () {
-      if (this.disabled || !pid_{{ se_id }}) return;
-      addToCartPromise(pid_{{ se_id }}, this, giftProperties, coupon(), quantityFor(this))
+    function updatePurchaseState() {
+      const variant = variantsById.get(variantId);
+      const available = variant?.available ?? giftVariant;
+      if (addButton) {
+        addButton.disabled = !available || adding;
+        addButton.querySelector('.loader-button__text').textContent = available ? cartLabel : soldOutLabel;
+      }
+      if (buyButton) buyButton.disabled = !available;
+      if (price && variant) price.textContent = variant.price;
+      if (comparePrice) {
+        comparePrice.textContent = variant?.compareAtPrice || '';
+        comparePrice.hidden = !variant?.compareAtPrice;
+      }
+    }
+
+    function destroyGallery() {
+      gallery?.destroy(true, true);
+      thumbGallery?.destroy(true, true);
+      gallery = undefined;
+      thumbGallery = undefined;
+    }
+
+    function initializeGallery() {
+      if (typeof Swiper !== 'function' || !mainSlides.children.length) return;
+      destroyGallery();
+      thumbGallery = new Swiper(thumbnails, {
+        slidesPerView: 'auto',
+        watchSlidesProgress: true,
+        freeMode: true,
+        spaceBetween: 8,
+        breakpoints: { 992: { direction: 'vertical', spaceBetween: 15 } },
+      });
+      gallery = new Swiper(main, {
+        spaceBetween: 10,
+        loop: mainSlides.children.length > 1,
+        watchOverflow: true,
+        navigation: {
+          nextEl: main.querySelector('.swiper-button-next'),
+          prevEl: main.querySelector('.swiper-button-prev'),
+        },
+        thumbs: { swiper: thumbGallery },
+        on: {
+          slideChange(swiper) {
+            const index = swiper.realIndex;
+            const activeSwatch = swatchPositions.indexOf(index + 1);
+            $root.find('.icon-img-top-list .icon-img-top').hide()
+              .filter((_, item) => Number(item.dataset.index) === activeSwatch + 1).show();
+            if (!showVariantGifts) $root.find('.main-image-swiper > .icon-img-top').toggle(index === 0);
+            if (customGallery && !giftVariant && activeSwatch >= 0 && swatches[activeSwatch]?.id !== variantId) {
+              selectSwatch(swatches[activeSwatch], false);
+            }
+          },
+        },
+      });
+    }
+
+    function sourceWithWidth(source, width) {
+      const url = new URL(source, location.origin);
+      url.searchParams.set('width', width);
+      return url.href;
+    }
+
+    function appendMedia(wrapper, item, width, lazy, useVideo) {
+      const source = item.src || item.preview_image?.src;
+      if (!source) return;
+      const slide = document.createElement('div');
+      slide.className = 'swiper-slide';
+      const image = document.createElement('img');
+      image.src = sourceWithWidth(source, width);
+      image.alt = item.alt || '';
+      image.loading = lazy ? 'lazy' : 'eager';
+      if (item.width && item.height) {
+        image.width = item.width;
+        image.height = item.height;
+      }
+      if (useVideo && item.media_type === 'video' && typeof generateVideoHtml === 'function') {
+        slide.innerHTML = generateVideoHtml(item.sources);
+      } else {
+        if (useVideo) {
+          image.srcset = [480, 750, 960, 1200, 1600].map((size) => sourceWithWidth(source, size) + ' ' + size + 'w').join(', ');
+          image.sizes = '(max-width: 991px) 100vw, (min-width: 1920px) 762px, 42vw';
+        }
+        slide.append(image);
+      }
+      wrapper.append(slide);
+    }
+
+    function renderVariantGallery(variant) {
+      destroyGallery();
+      mainSlides.replaceChildren();
+      thumbnailSlides.replaceChildren();
+      if (customGallery) {
+        mainSlides.innerHTML = originalMainSlides;
+        thumbnailSlides.innerHTML = originalThumbnailSlides;
+      } else {
+        const cover = variantPictures.get(variant.id);
+        if (cover) {
+          [mainSlides, thumbnailSlides].forEach((wrapper) => {
+            const slide = document.createElement('div');
+            slide.className = 'swiper-slide';
+            slide.append(cover.content.cloneNode(true));
+            if (wrapper === thumbnailSlides) {
+              const thumb = slide.querySelector('img');
+              if (thumb) {
+                thumb.sizes = '80px';
+                thumb.loading = 'lazy';
+              }
+              const mobileSource = slide.querySelector('source');
+              if (mobileSource) mobileSource.sizes = '80px';
+            }
+            wrapper.append(slide);
+          });
+        }
+        const start = variant.position - 1;
+        const next = Math.min(...variants.filter((item) => item.position > variant.position).map((item) => item.position - 1), media.length);
+        media.slice(start, next).forEach((item, index) => {
+          appendMedia(mainSlides, item, 1600, Boolean(cover) || index > 0 || leadImageLoading === 'lazy', true);
+          appendMedia(thumbnailSlides, item, 160, true, false);
+        });
+      }
+      initializeGallery();
+    }
+
+    function selectVariant(id) {
+      const variant = variantsById.get(id);
+      if (!variant) return;
+      const resetGallery = !customGallery || giftVariant;
+      giftVariant = false;
+      variantId = id;
+      title.textContent = variant.title || productTitle;
+      if (resetGallery) renderVariantGallery(variant);
+      updatePurchaseState();
+    }
+
+    function selectSwatch(swatch, moveGallery = true) {
+      if (!swatch || !variantsById.has(swatch.id)) return;
+      const index = swatches.indexOf(swatch);
+      swatches.forEach((candidate) => {
+        const selected = candidate === swatch;
+        candidate.classList.toggle('active', selected);
+        const input = candidate.querySelector('input');
+        if (input) input.checked = selected;
+      });
+      const colorLabel = swatch.closest('.color-block').querySelector('.name [data-color-name]');
+      if (colorLabel) colorLabel.textContent = swatch.querySelector('input')?.value || '';
+      if (showVariantGifts) {
+        $root.find('.info-gift-list .info-gift').hide()
+          .filter((_, item) => Number(item.dataset.index) === index + 1).css('display', 'flex');
+      }
+      selectVariant(swatch.id);
+      if (customGallery && moveGallery) {
+        const target = swatchPositions[index] - 1;
+        if (target >= 0 && target < mainSlides.children.length && gallery?.realIndex !== target) {
+          if (gallery?.params.loop) gallery.slideToLoop(target);
+          else gallery?.slideTo(target);
+        }
+      }
+    }
+
+    function quantityFor(button) {
+      const input = button.closest('.product-right-panel').querySelector('.inp');
+      return Math.max(1, parseInt(input?.value, 10) || 1);
+    }
+
+    function coupon() {
+      return root.querySelector('.copy-right')?.dataset.code || '';
+    }
+
+    $root.on('click.productBlock2027', '.btn-group-purchase', function () {
+      if (this.disabled || adding || !variantId || typeof addToCartPromise !== 'function') return;
+      adding = true;
+      addToCartPromise(variantId, this, giftProperties, coupon(), quantityFor(this))
         .catch((error) => console.error(error))
-        .finally(() => updatePurchaseState(pid_{{ se_id }}));
+        .finally(() => {
+          adding = false;
+          updatePurchaseState();
+        });
     });
 
-    $root.on('click', '.copy-right', async function () {
-      const label = this.querySelector('span');
+    $root.on('click.productBlock2027', '.btn-purchase', function () {
+      if (this.disabled || !variantId) return;
+      const checkout = new URL(cartUrl + '/' + variantId + ':' + quantityFor(this), location.origin);
+      if (coupon()) checkout.searchParams.set('discount', coupon());
+      if (addAloe) checkout.searchParams.set('properties[_aloevera]', 'true');
+      location.assign(checkout.href);
+    });
+
+    $root.on('click.productBlock2027', '.copy-right', async function () {
       if (this.dataset.copying === 'true') return;
+      const label = this.querySelector('span');
       const originalLabel = label.textContent;
       this.dataset.copying = 'true';
       try {
@@ -3362,372 +3494,90 @@
       }
     });
 
-    $root.on('click', '.btn-purchase', function () {
-      if (this.disabled || !pid_{{ se_id }}) return;
-      const checkoutUrl = new URL(cartUrl + '/' + pid_{{ se_id }} + ':' + quantityFor(this), location.origin);
-      const code = coupon();
-      if (code) checkoutUrl.searchParams.set('discount', code);
-      if (addAloe) checkoutUrl.searchParams.set('properties[_aloevera]', 'true');
-      location.assign(checkoutUrl.href);
+    $root.on('click.productBlock2027', '.product-box-num-tap', function () {
+      const input = this.parentElement.querySelector('.inp');
+      input.value = Math.max(1, quantityFor(this) + Number(this.dataset.n));
+    });
+    $root.on('change.productBlock2027', '.inp', function () {
+      this.value = quantityFor(this);
+    });
+    $root.on('click.productBlock2027', '.color-swatch', function () {
+      selectSwatch(this);
+    });
+    $root.on('click.productBlock2027', '.plug-list .item', function () {
+      const option = this.closest('.plug-block');
+      option.querySelector('.active')?.classList.remove('active');
+      this.classList.add('active');
+      option.querySelector('.name label').textContent = this.getAttribute('name');
+      selectVariant(this.id);
+    });
+    $root.on('click.productBlock2027', '.loox-rating', () => {
+      document.getElementById('judgeme_product_reviews')?.scrollIntoView({ behavior: 'smooth' });
     });
 
-    // 加减数量
-      $('#shopify-section-{{ section.id }}').on('click','.product-box-num-tap',function () {
-        let inp = $(this).siblings('.inp')
-        let val = parseInt(inp.val(), 10) || 1
-        let n = parseInt($(this).data('n'))
-        val += n
-        if (val < 1) val = 1
-        inp.val(val)
-      })
-
-      // 控制输入框只能输入大于0的整数
-      $root.find('.inp').blur(function () {
-        let val = parseInt($(this).val())
-        if (isNaN(val) || val < 1) {
-          $(this).val(1)
-        }
-      })
-
-    // 底部置顶栏 添加购物车
-    $('#shopify-section-{{ section.id }}').on('click', '.btn-add-cart', function () {
-      if ($(this).attr('disabled') != 'disabled') {
-        let  giftParam = {};
-        {% comment %} 是否有赠品 {% endcomment %}
-        {%- if section.settings.is_cart_aloebera -%}
-          giftParam = { _aloevera: true };
-        {% endif %}
-        addToCart(pid_{{ section.id | replace: "template--", ""  }}, $(this)[0], giftParam);
-      }
-    });
-
-    // 颜色切换
-   $('#shopify-section-{{ section.id }}').on('click', '.product-components .color-swatch', function () {
-      let bIndex = $(this).index()
-      var inventory_quantity = $(this).attr('inventory_quantity');
-      let _position =  $(this).attr('position') - 1;
-      var thatVariant = $(this).closest('.variants-list');
-      var colorBlock =  $(this).closest('.color-block');
-      let pIindex = $(this).index()
-      let diy = $(this).parents('.color-swatch-list').data('diy')
-      let num = $(this).parents('.color-swatch-list').data('num')
-      let num1 = $(this).parents('.color-swatch-list').data('num1')
-      // 变体 id
-      var vid = $(this).attr('id');
-
-      $(this).addClass('active').siblings('.color-swatch').removeClass('active')
-
-      {% if section.settings.show_diy %}
-        $(this).closest('.product-cont').find('.info-gift-list .info-gift').hide()
-        $(this).closest('.product-cont').find('.info-gift-list .info-gift[data-index="'+(bIndex + 1)+'"]').css({'display':'flex'});
-      {% endif %}
-      $('.color-swatch-list .color-swatch__radio[name="option_{{ section.id | replace: "template--", ""  }}"]').removeAttr('checked');
-      $(this).find('.color-swatch__radio[name="option_{{ section.id | replace: "template--", ""  }}"]').attr('checked', 'checked');
-      // 修改标题
-      colorBlock.find('.name lable').text($(this).find('.color-swatch__radio').val());
-      pid_{{ se_id }} = vid;
-      if (customGallery) {
-        const configuredSlide = [1, Number(num), Number(num1)][bIndex];
-        if (configuredSlide > 0 && galleryTop_{{ se_id }}?.realIndex !== configuredSlide - 1) {
-          if (galleryTop_{{ se_id }}?.params.loop) {
-            galleryTop_{{ se_id }}.slideToLoop(configuredSlide - 1);
-          } else {
-            galleryTop_{{ se_id }}?.slideTo(configuredSlide - 1);
-          }
-        }
-      }
-      generateHtmlForVariant_{{ se_id }}(vid);
-      updatePurchaseState(vid);
-
-    });
-
-    //规格切换
-    $('#shopify-section-{{ section.id }}').on('click', '.product-components .plug-list .item', function () {
-      var list = $(this).closest('.plug-block');
-      list.find('.item').removeClass('active');
-      $(this).addClass('active');
-      // 修改标题
-      $(this).closest('.plug-block').find('.name label').text($(this).attr('name'));
-      pid_{{ se_id }} = $(this).attr('id');
-      generateHtmlForVariant_{{ se_id }}(pid_{{ se_id }});
-      updatePurchaseState(pid_{{ se_id }});
-    });
-
-    // more payment
-    $('#shopify-section-{{ section.id }}').on('click', '.product-components .more-payment', function () {
-      // commonGtmEvent('A10_P_PayOpt', 'click', '');
-      $(this).find('.payment-methods-list').toggleClass('active');
-    });
-
-    $('#shopify-section-{{ section.id }}').on('click', '.box-collapsible-bar .item .box-head', function () {
-      var item = $(this).closest('.item');
-      if($(item).find('.box-detail').is(":hidden")){
-        $(this).find('.add').fadeTo( "slow", 0);
-        $(this).find('.minus').fadeTo( "slow", 1);
-      } else {
-        $(this).find('.add').fadeTo( "slow", 1);
-        $(this).find('.minus').fadeTo( "slow", 0);
-      }
-      $(item).find('.box-detail').slideToggle('slow');
-    });
-
-    {% if section.settings.show_time %}
-      (function () {
-        const countdownEl = document.querySelector('#shopify-section-{{ section.id }} .price-block-countdown');
-        if (!countdownEl) return;
-
-        const endTimeSetting = {{ section.settings.text5 | json }};
-        const storageKey = 'priceBlockCountdown_{{ section.id }}';
-        const dayMs = 1000 * 60 * 60 * 24;
-        const hourMs = 1000 * 60 * 60;
-        const minuteMs = 1000 * 60;
-        let endTime = endTimeSetting ? new Date(endTimeSetting).getTime() : Number(localStorage.getItem(storageKey));
-
-        if (!endTime || Number.isNaN(endTime) || endTime <= Date.now()) {
-          endTime = Date.now() + 2 * dayMs;
-          localStorage.setItem(storageKey, endTime);
-        }
-
-        function formatTime(time) {
-          return time < 10 ? `0${time}` : time;
-        }
-
-        function updateCountdown() {
-          let distance = endTime - Date.now();
-
-          if (distance < 0) {
-            endTime = Date.now() + 2 * dayMs;
-            localStorage.setItem(storageKey, endTime);
-            distance = endTime - Date.now();
-          }
-
-          const days = Math.floor(distance / dayMs);
-          const hours = Math.floor((distance % dayMs) / hourMs);
-          const minutes = Math.floor((distance % hourMs) / minuteMs);
-          const seconds = Math.floor((distance % minuteMs) / 1000);
-
-          countdownEl.querySelector('.d').innerHTML = formatTime(days);
-          countdownEl.querySelector('.h').innerHTML = formatTime(hours);
-          countdownEl.querySelector('.m').innerHTML = formatTime(minutes);
-          countdownEl.querySelector('.s').innerHTML = formatTime(seconds);
-        }
-
-        updateCountdown();
-        countdownTimer = window.setInterval(updateCountdown, 1000);
-      })();
-    {% endif %}
-
-     $('#shopify-section-{{ section.id }}').on('change', '.gift-product-box .gift-box-title input[type="checkbox"]', function () {
-      const isChecked = $(this).prop('checked'); // 获取选中状态
-      $('.product-components_{{ se_id }} .color-swatch-list .color-swatch').eq(0).click();
-      // 勾选设置值
-      if(isChecked){
-        const $gift = $(this).closest('.gift-product-box');
-        const title = $gift.data('title');
-        const images = String($gift.data('images') || '').split(',').filter(Boolean);
-        setTimeout(function(){
-          $('.product-components_{{ se_id }} .title').html(title);
-          let id = $gift.data('id');
-          // 设置图片
-          pid_{{ se_id }} = id;
-          $root.find('.buy-buttons-pid').val(id);
-          generateGiftHtml_{{ se_id }}(images);
-        }, 200)
-        $('.product-components_{{ se_id }} .color-block').attr('data-disabled', 'true') // 标记禁用状态
-        .css({
-          'pointer-events': 'none', // 禁用交互
-          'opacity': '0.5',         // 设置透明度
-          'cursor': 'not-allowed'  // 鼠标不可用样式
-        });
-      } else {
-        $('.product-components_{{ se_id }} .color-block').attr('data-disabled', 'false') // 移除禁用状态
-        .css({
-          'pointer-events': '', // 恢复默认值
-          'opacity': '',        // 恢复默认值
-          'cursor': ''         // 恢复默认值
-        });
-      }
-    })
-
-   // edit 0124 礼品购买切换
-   $('#shopify-section-{{ section.id }}').on('click', '.gift-product-box .gift-box-title', function (event) {
-      // 防止点击复选框时重复触发
-      if ($(event.target).is('input[type="checkbox"]')) {
+    $root.on('change.productBlock2027', '.gift-box-title input', function () {
+      const gift = this.closest('.gift-product-box');
+      const colorBlock = root.querySelector('.color-block');
+      if (colorBlock) colorBlock.inert = this.checked;
+      if (!this.checked) {
+        const selectedSwatch = swatches.find((item) => item.classList.contains('active'));
+        if (selectedSwatch) selectSwatch(selectedSwatch);
+        else selectVariant(selectedVariantId);
         return;
       }
-      // 找到当前标题下的复选框
-      const $checkbox = $(this).find('input[type="checkbox"]');
-      // 切换选中状态
-      const isChecked = $checkbox.prop('checked');
-      $checkbox.prop('checked', !isChecked).trigger('change'); // 手动触发 change 事件
-    });
-  }
-
-  document.addEventListener('shopify:section:unload', function (event) {
-    if (event.target !== root) return;
-    clearInterval(countdownTimer);
-    clearTimeout(galleryUpdate);
-    galleryTop_{{ se_id }}?.destroy(true, true);
-    galleryThumbs_{{ se_id }}?.destroy(true, true);
-  }, { signal: (() => {
-    const controller = new AbortController();
-    root.addEventListener('shopify:section:unload', () => queueMicrotask(() => controller.abort()), { once: true });
-    return controller.signal;
-  })() });
-
-  function generateGiftHtml_{{ section.id | replace: "template--", ""  }}(images){
-    let _productHtml = '';
-    for (let i = 0; i < images.length; i++) {
-      let imageUrl = images[i];
-      let itemMainHtml = '';
-      let alt = 'Ulike Product Image';
-      // 第一个直接加载 eager
-      let loadingAttr = 'loading="lazy"';
-      itemMainHtml = `<img class="product__image" ${loadingAttr} src="${imageUrl}"  alt="${alt}" >`;
-      _productHtml += `<div class="swiper-slide">${itemMainHtml}</div>`;
-    }
-    setTimeout(function(){
-      $('#myThumbs2027_{{ section.id }} .swiper-wrapper').html(_productHtml);
-      $('#myGallery2027_{{ section.id }} .swiper-wrapper').html(_productHtml);
-      initProductImages_{{ section.id | replace: "template--", ""  }}();
-    }, 100)
-  }
-
-  function initProductImages_{{ se_id }}() {
-    if (!root.isConnected || typeof Swiper !== 'function') return;
-
-    // thumbs
-    if (galleryThumbs_{{ se_id }} && galleryThumbs_{{ se_id }}.destroy) {
-      galleryThumbs_{{ se_id }}.destroy(true, true);
-      galleryThumbs_{{ se_id }} = null;
-    }
-
-    galleryThumbs_{{ se_id }} = new Swiper('#myThumbs2027_{{ section.id }}', {
-      slidesPerView: 'auto',
-      freeMode: true,
-      watchSlidesProgress: true,
-      lazy: { loadPrevNext: true },
-
-      direction: 'horizontal',
-      spaceBetween: 8,
-
-      breakpoints: {
-        992: {
-          direction: 'vertical',
-          spaceBetween: 15
-        }
-      }
-    });
-
-    // top
-    if (galleryTop_{{ se_id }} && galleryTop_{{ se_id }}.destroy) {
-      galleryTop_{{ se_id }}.destroy(true, true);
-      galleryTop_{{ se_id }} = null;
-    }
-
-    galleryTop_{{ se_id }} = new Swiper('#myGallery2027_{{ section.id }}', {
-      lazy: { loadPrevNext: true },
-      spaceBetween: 10,
-      loop: root.querySelectorAll('.myGallery .swiper-wrapper > .swiper-slide').length > 1,
-      watchOverflow: true,
-
-      // ✅ 作用域到当前 section，避免多 section 冲突
-      navigation: {
-        nextEl: '#shopify-section-{{ section.id }} .swiper-button-next',
-        prevEl: '#shopify-section-{{ section.id }} .swiper-button-prev'
-      },
-
-      thumbs: {
-        swiper: galleryThumbs_{{ se_id }}
-      }
-    });
-  }
-
-  let galleryUpdate;
-
-  function generateHtmlForVariant_{{ se_id }}(vid) {
-
-    const currentVariant = variantArr_{{ se_id }}.find((variant) => String(variant.vid) === String(vid))
-      || variantArr_{{ se_id }}[0];
-    if (!currentVariant) {
-      initProductImages_{{ se_id }}();
-      return;
-    }
-    const title = root.querySelector('.product-right-panel .title');
-    if (title) title.textContent = currentVariant.variantTitle || productTitle;
-    if (customGallery) {
-      if (!galleryTop_{{ se_id }}) initProductImages_{{ se_id }}();
-      return;
-    }
-
-    const themePicture = variantThemeMap_{{ se_id }}[currentVariant.vid];
-    const { position, max } = currentVariant;
-    let _productHtml = themePicture ? '<div class="swiper-slide">' + themePicture + '</div>' : '';
-
-    // ✅ 3) 再输出原本该变体区间的 media
-    for (let i = position - 1; i < max; i++) {
-      const ths = productMediaArr_{{ se_id }}[i];
-      if (!ths) continue;
-      const imageUrl = ths.src || ths.preview_image?.src;
-      if (!imageUrl && ths.media_type !== 'video') continue;
-      let itemMainHtml = '';
-      const alt = String(ths.alt || '').replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
-
-      // 第一个产品图是否还要高优先级：如果已经有主题图，则这里不再 fetchpriority
-      let isFirstProduct = i == position - 1;
-      let loadingAttr = (isFirstProduct && !themePicture) ? 'loading="{{ lead_image_loading }}"' : 'loading="lazy"';
-
-      const pictureElement = `
-        <picture>
-          <source media="(max-width: 768px)" srcset="${convertShopifyImageUrl(imageUrl, '800x')}">
-          <img class="product__media-image" ${loadingAttr} src="${convertShopifyImageUrl(imageUrl, '1740x')}" alt="${alt}" media_type="${ths.media_type}">
-        </picture>
-      `;
-
-      if (ths.media_type == 'video') {
-        itemMainHtml = generateVideoHtml(ths.sources);
-      } else {
-        itemMainHtml = pictureElement;
-      }
-
-      _productHtml += `<div class="swiper-slide">${itemMainHtml}</div>`;
-    }
-
-    clearTimeout(galleryUpdate);
-    galleryUpdate = window.setTimeout(() => {
-      if (!root.isConnected) return;
-      if (_productHtml) {
-        const thumbTemplate = document.createElement('template');
-        thumbTemplate.innerHTML = _productHtml;
-        thumbTemplate.content.querySelectorAll('video').forEach((video) => {
-          const slide = video.closest('.swiper-slide');
-          const image = document.createElement('img');
-          image.alt = '';
-          image.loading = 'lazy';
-          if (video.poster) image.src = video.poster;
-          slide.replaceChildren(image);
+      $root.find('.gift-box-title input').not(this).prop('checked', false);
+      variantId = gift.dataset.id;
+      giftVariant = gift.dataset.available === 'true';
+      title.textContent = gift.dataset.title || productTitle;
+      if (price) price.textContent = gift.dataset.price;
+      const images = gift.dataset.images.split(',').filter(Boolean);
+      if (images.length) {
+        destroyGallery();
+        mainSlides.replaceChildren();
+        thumbnailSlides.replaceChildren();
+        images.forEach((src, index) => {
+          appendMedia(mainSlides, { src }, 1600, index > 0, true);
+          appendMedia(thumbnailSlides, { src }, 160, true, false);
         });
-        $(root).find('.myThumbs > .swiper-wrapper').html(thumbTemplate.innerHTML);
-        $(root).find('.myGallery > .swiper-wrapper').html(_productHtml);
+        initializeGallery();
       }
-      initProductImages_{{ se_id }}();
-    }, 0);
+      updatePurchaseState();
+    });
+
+    const countdownElement = root.querySelector('.price-block-countdown');
+    if (countdownElement && countdownEnd) {
+      const deadline = new Date(countdownEnd.replace(' ', 'T')).getTime();
+      if (Number.isFinite(deadline)) {
+        const renderCountdown = () => {
+          let seconds = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+          [['d', 86400], ['h', 3600], ['m', 60], ['s', 1]].forEach(([unit, size]) => {
+            countdownElement.querySelector('.' + unit).textContent = String(Math.floor(seconds / size)).padStart(2, '0');
+            seconds %= size;
+          });
+        };
+        renderCountdown();
+        countdown = window.setInterval(renderCountdown, 1000);
+      }
+    }
+
+    instances.set(root, () => {
+      clearInterval(countdown);
+      $root.off('.productBlock2027');
+      destroyGallery();
+      instances.delete(root);
+    });
+    if (customGallery) initializeGallery();
+    if (initialSwatch) selectSwatch(initialSwatch);
+    else selectVariant(selectedVariantId);
   }
 
-  function convertShopifyImageUrl(url, size) {
-    const imageUrl = new URL(url, location.origin);
-    imageUrl.searchParams.set('width', parseInt(size, 10));
-    return imageUrl.href.replaceAll('&', '&amp;').replaceAll('"', '&quot;');
-  }
-
-  if (document.readyState === 'complete') {
-    initialize();
-  } else {
-    window.addEventListener('load', initialize, { once: true });
-  }
-  })();
-</script>
-{% endif %}
+  const start = () => document.querySelectorAll('.product-block-2027').forEach((wrapper) => initialize(wrapper.closest('.shopify-section')));
+  if (document.readyState === 'complete') start();
+  else window.addEventListener('load', start, { once: true });
+  document.addEventListener('shopify:section:load', (event) => initialize(event.target));
+  document.addEventListener('shopify:section:unload', (event) => instances.get(event.target)?.());
+})();
+{% endjavascript %}
 
 {% schema %}
 {
