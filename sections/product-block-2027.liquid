@@ -8,6 +8,21 @@
   if section.index == nil or section.index <= 2
     assign lead_image_loading = 'eager'
   endif
+  assign plug_text_color = se_stts.product_options_gradient
+  if plug_text_color contains 'gradient('
+    assign plug_text_color = ''
+  endif
+
+  assign group_button_text_color = se_stts.group_button_text_gradient
+  if group_button_text_color contains 'gradient('
+    assign group_button_text_color = '#FFFFFF'
+  endif
+
+  assign purchase_button_text_color = se_stts.purchase_button_text_gradient
+  if purchase_button_text_color contains 'gradient('
+    assign purchase_button_text_color = '#FFFFFF'
+  endif
+
   assign coupon_code = se_stts.text1 | strip
   assign coupon_copy_label = se_stts.text2 | default: 'Copy'
   assign coupon_copied_label = se_stts.text3 | default: 'Copied'
@@ -340,7 +355,7 @@
       font-size: 14px;
       font-weight: 400;
       line-height: 150%;
-      color: {{ se_stts.product_options_color | default: se_stts.product_text_color | default: '#333333' }};
+      color: {{ plug_text_color | default: se_stts.product_text_color | default: '#333333' }};
       background: transparent;
       border-radius: 50px;
       border: 1px solid #d9d9d9;
@@ -548,7 +563,7 @@
     }
 
     #shopify-section-{{ section.id }} .product-components .product-right-panel .group-sharing .winning-info .btn-group-purchase:hover .loader-button__text {
-      color: {{ se_stts.group_button_hover_text | default: se_stts.group_button_text_color | default: '#FFFFFF' }};
+      color: {{ se_stts.group_button_hover_text | default: group_button_text_color | default: '#FFFFFF' }};
       z-index: 3;
       transition: all 0.4s ease;
     }
@@ -557,7 +572,7 @@
       opacity: 1;
       display: block;
       transform: translate(0, -50%);
-      color: {{ se_stts.group_button_text_color | default: '#FFFFFF' }};
+      color: {{ group_button_text_color | default: '#FFFFFF' }};
       z-index: 4;
     }
     #shopify-section-{{ section.id }} .btn-group-purchase[aria-busy] .loader-button__text {
@@ -1918,7 +1933,7 @@
       font-size: 56px;
       font-family: "Bodoni-Book";
       line-height: 1;
-      color: {{ section.settings.intro_heading_color | default: '#190A0A' }};
+      color: #190A0A;
       font-weight: inherit;
     }
 
@@ -1941,7 +1956,7 @@
       margin: 0;
       font-size: 18px;
       line-height: 1.4;
-      color: {{ section.settings.intro_subheading_color | default: '#190A0A' }};
+      color: #190A0A;
     }
 
     @media screen and (max-width: 999px) {
@@ -1986,24 +2001,24 @@
       background: {{ section.settings.group_button_bg_color }};
     }
     {%- endif -%}
-    {%- if section.settings.group_button_text_color != blank -%}
+    {%- if group_button_text_color != blank -%}
     #shopify-section-{{ section.id }} .product-cont .product-components .product-right-panel .group-sharing .winning-info .btn-group-purchase,
     #shopify-section-{{ section.id }} .product-cont .product-components .product-right-panel .group-sharing .winning-info .btn-group-purchase[aria-busy] .loader-button__loader {
-      color: {{ section.settings.group_button_text_color }};
+      color: {{ group_button_text_color }};
     }
     {%- endif -%}
     #shopify-section-{{ section.id }} .product-cont .product-components .product-right-panel .group-sharing .winning-info .btn-group-purchase:hover[aria-busy] .loader-button__loader {
-      color: {{ se_stts.group_button_hover_text | default: se_stts.group_button_text_color | default: '#FFFFFF' }};
+      color: {{ se_stts.group_button_hover_text | default: group_button_text_color | default: '#FFFFFF' }};
     }
     {%- if section.settings.purchase_button_bg_color != blank -%}
     #shopify-section-{{ section.id }} .product-cont .product-components .product-right-panel .group-sharing .winning-info .btn-purchase {
       background: {{ section.settings.purchase_button_bg_color }};
     }
     {%- endif -%}
-    {%- if section.settings.purchase_button_text_color != blank -%}
+    {%- if purchase_button_text_color != blank -%}
     #shopify-section-{{ section.id }} .product-cont .product-components .product-right-panel .group-sharing .winning-info .btn-purchase,
     #shopify-section-{{ section.id }} .product-cont .product-components .product-right-panel .group-sharing .winning-info .btn-purchase[aria-busy] .loader-button__loader {
-      color: {{ section.settings.purchase_button_text_color }};
+      color: {{ purchase_button_text_color }};
     }
     {%- endif -%}
     {%- if section.settings.purchase_button_hover_bg != blank -%}
@@ -2488,146 +2503,160 @@
     }
 
     #shopify-section-{{ section.id }} .product-block-intro__heading-text {
-      {% if se_stts.intro_heading_color != blank %}color: {{ se_stts.intro_heading_color }};{% endif %}
-      {% if se_stts.intro_heading_gradient != blank %}
+      {% if se_stts.intro_heading_gradient contains 'gradient(' %}
         background: {{ se_stts.intro_heading_gradient }};
         background-clip: text;
         -webkit-text-fill-color: transparent;
+      {% elsif se_stts.intro_heading_gradient != blank %}
+        color: {{ se_stts.intro_heading_gradient }};
       {% endif %}
     }
     #shopify-section-{{ section.id }} .product-block-intro__subheading p {
-      {% if se_stts.intro_subheading_color != blank %}color: {{ se_stts.intro_subheading_color }};{% endif %}
-      {% if se_stts.intro_subheading_gradient != blank %}
+      {% if se_stts.intro_subheading_gradient contains 'gradient(' %}
         background: {{ se_stts.intro_subheading_gradient }};
         background-clip: text;
         -webkit-text-fill-color: transparent;
+      {% elsif se_stts.intro_subheading_gradient != blank %}
+        color: {{ se_stts.intro_subheading_gradient }};
       {% endif %}
     }
     #shopify-section-{{ section.id }} .product-components .product-right-panel .new-tag span {
-      {% if se_stts.new_tag_text_color != blank %}color: {{ se_stts.new_tag_text_color }};{% endif %}
-      {% if se_stts.new_tag_text_gradient != blank %}
+      {% if se_stts.new_tag_text_gradient contains 'gradient(' %}
         background: {{ se_stts.new_tag_text_gradient }};
         background-clip: text;
         -webkit-text-fill-color: transparent;
+      {% elsif se_stts.new_tag_text_gradient != blank %}
+        color: {{ se_stts.new_tag_text_gradient }};
       {% endif %}
     }
     #shopify-section-{{ section.id }} .product-components .product-right-panel .title {
-      {% if se_stts.product_title_color != blank %}color: {{ se_stts.product_title_color }};{% endif %}
-      {% if se_stts.product_title_gradient != blank %}
+      {% if se_stts.product_title_gradient contains 'gradient(' %}
         background: {{ se_stts.product_title_gradient }};
         background-clip: text;
         -webkit-text-fill-color: transparent;
+      {% elsif se_stts.product_title_gradient != blank %}
+        color: {{ se_stts.product_title_gradient }};
       {% endif %}
     }
     #shopify-section-{{ section.id }} .product-components .product-right-panel .sub-title {
-      {% if se_stts.product_subtitle_color != blank %}color: {{ se_stts.product_subtitle_color }};{% endif %}
-      {% if se_stts.product_subtitle_gradient != blank %}
+      {% if se_stts.product_subtitle_gradient contains 'gradient(' %}
         background: {{ se_stts.product_subtitle_gradient }};
         background-clip: text;
         -webkit-text-fill-color: transparent;
+      {% elsif se_stts.product_subtitle_gradient != blank %}
+        color: {{ se_stts.product_subtitle_gradient }};
       {% endif %}
     }
     #shopify-section-{{ section.id }} .product-components .product-right-panel .shipped-text {
-      {% if se_stts.product_shipping_color != blank %}color: {{ se_stts.product_shipping_color }};{% endif %}
-      {% if se_stts.product_shipping_gradient != blank %}
+      {% if se_stts.product_shipping_gradient contains 'gradient(' %}
         background: {{ se_stts.product_shipping_gradient }};
         background-clip: text;
         -webkit-text-fill-color: transparent;
+      {% elsif se_stts.product_shipping_gradient != blank %}
+        color: {{ se_stts.product_shipping_gradient }};
       {% endif %}
     }
     #shopify-section-{{ section.id }} .product-components .product-right-panel .info-list .description li {
-      {% if se_stts.product_features_color != blank %}color: {{ se_stts.product_features_color }};{% endif %}
-      {% if se_stts.product_features_gradient != blank %}
+      {% if se_stts.product_features_gradient contains 'gradient(' %}
         background: {{ se_stts.product_features_gradient }};
         background-clip: text;
         -webkit-text-fill-color: transparent;
+      {% elsif se_stts.product_features_gradient != blank %}
+        color: {{ se_stts.product_features_gradient }};
       {% endif %}
     }
     #shopify-section-{{ section.id }} .product-components .product-right-panel .variants-list .name,
     #shopify-section-{{ section.id }} .product-components .product-right-panel .variants-list .product-box-pam-p,
     #shopify-section-{{ section.id }} .product-components .product-right-panel .variants-list .inp {
-      {% if se_stts.product_options_color != blank %}color: {{ se_stts.product_options_color }};{% endif %}
-      {% if se_stts.product_options_gradient != blank %}
+      {% if se_stts.product_options_gradient contains 'gradient(' %}
         background: {{ se_stts.product_options_gradient }};
         background-clip: text;
         -webkit-text-fill-color: transparent;
+      {% elsif se_stts.product_options_gradient != blank %}
+        color: {{ se_stts.product_options_gradient }};
       {% endif %}
     }
     #shopify-section-{{ section.id }} .product-components .product-right-panel .price-block .price .dis-price {
-      {% if se_stts.sale_price_color != blank %}color: {{ se_stts.sale_price_color }};{% endif %}
-      {% if se_stts.sale_price_gradient != blank %}
+      {% if se_stts.sale_price_gradient contains 'gradient(' %}
         background: {{ se_stts.sale_price_gradient }};
         background-clip: text;
         -webkit-text-fill-color: transparent;
+      {% elsif se_stts.sale_price_gradient != blank %}
+        color: {{ se_stts.sale_price_gradient }};
       {% endif %}
     }
     #shopify-section-{{ section.id }} .product-components .product-right-panel .price-block .price .original-price {
-      {% if se_stts.regular_price_color != blank %}color: {{ se_stts.regular_price_color }};{% endif %}
-      {% if se_stts.regular_price_gradient != blank %}
+      {% if se_stts.regular_price_gradient contains 'gradient(' %}
         background: {{ se_stts.regular_price_gradient }};
         background-clip: text;
         -webkit-text-fill-color: transparent;
+      {% elsif se_stts.regular_price_gradient != blank %}
+        color: {{ se_stts.regular_price_gradient }};
       {% endif %}
     }
     #shopify-section-{{ section.id }} .product-components .product-right-panel .custom-reasons-block .item .desc {
-      {% if se_stts.payment_text_color != blank %}color: {{ se_stts.payment_text_color }};{% endif %}
-      {% if se_stts.payment_text_gradient != blank %}
+      {% if se_stts.payment_text_gradient contains 'gradient(' %}
         background: {{ se_stts.payment_text_gradient }};
         background-clip: text;
         -webkit-text-fill-color: transparent;
+      {% elsif se_stts.payment_text_gradient != blank %}
+        color: {{ se_stts.payment_text_gradient }};
       {% endif %}
     }
     #shopify-section-{{ section.id }} .copy-box .copy-left span {
-      {% if se_stts.coupon_offer_color != blank %}color: {{ se_stts.coupon_offer_color }};{% endif %}
-      {% if se_stts.coupon_offer_gradient != blank %}
+      {% if se_stts.coupon_offer_gradient contains 'gradient(' %}
         background: {{ se_stts.coupon_offer_gradient }};
         background-clip: text;
         -webkit-text-fill-color: transparent;
+      {% elsif se_stts.coupon_offer_gradient != blank %}
+        color: {{ se_stts.coupon_offer_gradient }};
       {% endif %}
     }
     #shopify-section-{{ section.id }} .copy-box .copy-right span {
-      {% if se_stts.coupon_copy_color != blank %}color: {{ se_stts.coupon_copy_color }};{% endif %}
-      {% if se_stts.coupon_copy_gradient != blank %}
+      {% if se_stts.coupon_copy_gradient contains 'gradient(' %}
         background: {{ se_stts.coupon_copy_gradient }};
         background-clip: text;
         -webkit-text-fill-color: transparent;
+      {% elsif se_stts.coupon_copy_gradient != blank %}
+        color: {{ se_stts.coupon_copy_gradient }};
       {% endif %}
     }
     #shopify-section-{{ section.id }} .info-gift .info-gift-title {
-      color: {{ se_stts.gift_title_color | default: se_stts.info_gift_text_color }};
-      {% if se_stts.gift_title_gradient != blank %}
+      {% if se_stts.gift_title_gradient contains 'gradient(' %}
         background: {{ se_stts.gift_title_gradient }};
         background-clip: text;
         -webkit-text-fill-color: transparent;
+      {% else %}
+        color: {{ se_stts.gift_title_gradient | default: se_stts.info_gift_text_color }};
       {% endif %}
     }
     #shopify-section-{{ section.id }} .info-gift .info-gift-detail {
-      color: {{ se_stts.gift_detail_color | default: se_stts.info_gift_text_color }};
-      {% if se_stts.gift_detail_gradient != blank %}
+      {% if se_stts.gift_detail_gradient contains 'gradient(' %}
         background: {{ se_stts.gift_detail_gradient }};
         background-clip: text;
         -webkit-text-fill-color: transparent;
+      {% else %}
+        color: {{ se_stts.gift_detail_gradient | default: se_stts.info_gift_text_color }};
       {% endif %}
     }
     #shopify-section-{{ section.id }} .info-gift .info-gift-r {
-      color: {{ se_stts.gift_note_color | default: se_stts.info_gift_text_color }};
-      {% if se_stts.gift_note_gradient != blank %}
+      {% if se_stts.gift_note_gradient contains 'gradient(' %}
         background: {{ se_stts.gift_note_gradient }};
         background-clip: text;
         -webkit-text-fill-color: transparent;
+      {% else %}
+        color: {{ se_stts.gift_note_gradient | default: se_stts.info_gift_text_color }};
       {% endif %}
     }
     #shopify-section-{{ section.id }} .btn-group-purchase:not(:hover) .loader-button__text {
-
-      {% if se_stts.group_button_text_gradient != blank %}
+      {% if se_stts.group_button_text_gradient contains 'gradient(' %}
         background: {{ se_stts.group_button_text_gradient }};
         background-clip: text;
         -webkit-text-fill-color: transparent;
       {% endif %}
     }
     #shopify-section-{{ section.id }} .btn-purchase:not(:hover) .loader-button__text {
-
-      {% if se_stts.purchase_button_text_gradient != blank %}
+      {% if se_stts.purchase_button_text_gradient contains 'gradient(' %}
         background: {{ se_stts.purchase_button_text_gradient }};
         background-clip: text;
         -webkit-text-fill-color: transparent;
@@ -3704,108 +3733,54 @@
       "content": "商品文字颜色"
     },
     {
-      "type": "color",
-      "id": "new_tag_text_color",
-      "label": "标签文字颜色",
+      "type": "color_background",
+      "id": "new_tag_text_gradient",
+      "label": "标签文字颜色（纯色或渐变）",
       "default": "#FFFFFF"
     },
     {
       "type": "color_background",
-      "id": "new_tag_text_gradient",
-      "label": "标签文字渐变",
-      "info": "设置后优先使用渐变。"
-    },
-    {
-      "type": "color",
-      "id": "product_title_color",
-      "label": "商品标题颜色"
-    },
-    {
-      "type": "color_background",
       "id": "product_title_gradient",
-      "label": "商品标题渐变",
-      "info": "设置后优先使用渐变。"
-    },
-    {
-      "type": "color",
-      "id": "product_subtitle_color",
-      "label": "商品副标题颜色",
-      "default": "#909090"
+      "label": "商品标题颜色（纯色或渐变）"
     },
     {
       "type": "color_background",
       "id": "product_subtitle_gradient",
-      "label": "商品副标题渐变",
-      "info": "设置后优先使用渐变。"
-    },
-    {
-      "type": "color",
-      "id": "product_shipping_color",
-      "label": "到货提醒颜色",
-      "default": "#E0024D"
+      "label": "商品副标题颜色（纯色或渐变）",
+      "default": "#909090"
     },
     {
       "type": "color_background",
       "id": "product_shipping_gradient",
-      "label": "到货提醒渐变",
-      "info": "设置后优先使用渐变。"
-    },
-    {
-      "type": "color",
-      "id": "product_features_color",
-      "label": "商品卖点颜色"
-    },
-    {
-      "type": "color_background",
-      "id": "product_features_gradient",
-      "label": "商品卖点渐变",
-      "info": "设置后优先使用渐变。"
-    },
-    {
-      "type": "color",
-      "id": "product_options_color",
-      "label": "规格和数量颜色"
-    },
-    {
-      "type": "color_background",
-      "id": "product_options_gradient",
-      "label": "规格和数量渐变",
-      "info": "设置后优先使用渐变。"
-    },
-    {
-      "type": "color",
-      "id": "sale_price_color",
-      "label": "折扣价颜色",
+      "label": "到货提醒颜色（纯色或渐变）",
       "default": "#E0024D"
     },
     {
       "type": "color_background",
-      "id": "sale_price_gradient",
-      "label": "折扣价渐变",
-      "info": "设置后优先使用渐变。"
+      "id": "product_features_gradient",
+      "label": "商品卖点颜色（纯色或渐变）"
     },
     {
-      "type": "color",
-      "id": "regular_price_color",
-      "label": "原价颜色",
-      "default": "#A9A9A9"
+      "type": "color_background",
+      "id": "product_options_gradient",
+      "label": "规格和数量颜色（纯色或渐变）"
+    },
+    {
+      "type": "color_background",
+      "id": "sale_price_gradient",
+      "label": "折扣价颜色（纯色或渐变）",
+      "default": "#E0024D"
     },
     {
       "type": "color_background",
       "id": "regular_price_gradient",
-      "label": "原价渐变",
-      "info": "设置后优先使用渐变。"
-    },
-    {
-      "type": "color",
-      "id": "payment_text_color",
-      "label": "分期说明颜色"
+      "label": "原价颜色（纯色或渐变）",
+      "default": "#A9A9A9"
     },
     {
       "type": "color_background",
       "id": "payment_text_gradient",
-      "label": "分期说明渐变",
-      "info": "设置后优先使用渐变。"
+      "label": "分期说明颜色（纯色或渐变）"
     },
     {
       "type": "color",
@@ -3828,15 +3803,15 @@
       "label": "Intro subheading"
     },
     {
-      "type": "color",
-      "id": "intro_heading_color",
-      "label": "标题颜色",
+      "type": "color_background",
+      "id": "intro_heading_gradient",
+      "label": "标题颜色（纯色或渐变）",
       "default": "#190A0A"
     },
     {
-      "type": "color",
-      "id": "intro_subheading_color",
-      "label": "副标题颜色",
+      "type": "color_background",
+      "id": "intro_subheading_gradient",
+      "label": "副标题颜色（纯色或渐变）",
       "default": "#190A0A"
     },
     {
@@ -3893,18 +3868,6 @@
       "type": "image_picker",
       "id": "intro_bg_image_mobile",
       "label": "头部背景图（移动端）"
-    },
-    {
-      "type": "color_background",
-      "id": "intro_heading_gradient",
-      "label": "头部标题渐变",
-      "info": "留空时使用对应文字颜色。"
-    },
-    {
-      "type": "color_background",
-      "id": "intro_subheading_gradient",
-      "label": "头部副标题渐变",
-      "info": "留空时使用对应文字颜色。"
     },
     {
       "type": "range",
@@ -4070,15 +4033,10 @@
       "default": "#1A1A1A"
     },
     {
-      "type": "color",
-      "id": "group_button_text_color",
-      "label": "加购按钮文字颜色",
-      "default": "#FFFFFF"
-    },
-    {
       "type": "color_background",
       "id": "group_button_text_gradient",
-      "label": "加购按钮文字渐变"
+      "label": "加购按钮文字颜色（纯色或渐变）",
+      "default": "#FFFFFF"
     },
     {
       "type": "color_background",
@@ -4104,15 +4062,10 @@
       "default": "linear-gradient(180deg, #E0024D -21.4%, #FF7595 125%)"
     },
     {
-      "type": "color",
-      "id": "purchase_button_text_color",
-      "label": "购买按钮文字颜色",
-      "default": "#FFFFFF"
-    },
-    {
       "type": "color_background",
       "id": "purchase_button_text_gradient",
-      "label": "购买按钮文字渐变"
+      "label": "购买按钮文字颜色（纯色或渐变）",
+      "default": "#FFFFFF"
     },
     {
       "type": "color_background",
@@ -4205,28 +4158,16 @@
       "default": "cover"
     },
     {
-      "type": "color",
-      "id": "coupon_offer_color",
-      "label": "优惠金额颜色",
-      "default": "#FFFFFF"
-    },
-    {
       "type": "color_background",
       "id": "coupon_offer_gradient",
-      "label": "优惠金额渐变",
-      "info": "设置后优先使用渐变。"
-    },
-    {
-      "type": "color",
-      "id": "coupon_copy_color",
-      "label": "复制按钮文字颜色",
+      "label": "优惠金额颜色（纯色或渐变）",
       "default": "#FFFFFF"
     },
     {
       "type": "color_background",
       "id": "coupon_copy_gradient",
-      "label": "复制按钮文字渐变",
-      "info": "设置后优先使用渐变。"
+      "label": "复制按钮文字颜色（纯色或渐变）",
+      "default": "#FFFFFF"
     },
     {
       "type": "color",
@@ -4357,38 +4298,20 @@
       "default": false
     },
     {
-      "type": "color",
-      "id": "gift_title_color",
-      "label": "赠品标题颜色"
-    },
-    {
       "type": "color_background",
       "id": "gift_title_gradient",
-      "label": "赠品标题渐变",
-      "info": "设置后优先使用渐变。"
-    },
-    {
-      "type": "color",
-      "id": "gift_detail_color",
-      "label": "赠品说明颜色"
+      "label": "赠品标题颜色（纯色或渐变）"
     },
     {
       "type": "color_background",
       "id": "gift_detail_gradient",
-      "label": "赠品说明渐变",
-      "info": "设置后优先使用渐变。"
-    },
-    {
-      "type": "color",
-      "id": "gift_note_color",
-      "label": "赠品备注颜色",
-      "default": "#FDB1B1"
+      "label": "赠品说明颜色（纯色或渐变）"
     },
     {
       "type": "color_background",
       "id": "gift_note_gradient",
-      "label": "赠品备注渐变",
-      "info": "设置后优先使用渐变。"
+      "label": "赠品备注颜色（纯色或渐变）",
+      "default": "#FDB1B1"
     }
   ],
   "blocks": [
