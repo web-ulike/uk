@@ -2398,6 +2398,10 @@
       }
     }
 
+    #shopify-section-{{ section.id }} .gift-promotion:has(.info-gift--artwork) {
+      container-type: inline-size;
+    }
+
     #shopify-section-{{ section.id }} .gift-promotion .info-gift--artwork {
       display: grid;
       align-items: start;
@@ -2423,12 +2427,27 @@
     }
 
     #shopify-section-{{ section.id }} .info-gift--artwork > .info-gift-txt {
-      padding: calc(3.582% + 10px) 4% 10px 37.612%;
+      /* The desktop artwork reserves its first 24 of 670 scaled pixels above the red panel. */
+      padding: calc(3.582% + min(1.493cqw, 10px)) 4% min(1.493cqw, 10px) 37.612%;
     }
 
     #shopify-section-{{ section.id }} .info-gift--artwork .info-gift-r {
       font-size: 10px;
       line-height: 1.5;
+    }
+
+    @media (min-width: 992px) {
+      #shopify-section-{{ section.id }} .info-gift--artwork .info-gift-title {
+        font-size: clamp(12px, 2.985cqw, 20px);
+      }
+
+      #shopify-section-{{ section.id }} .info-gift--artwork .info-gift-p {
+        font-size: clamp(9px, 2.239cqw, 15px);
+      }
+
+      #shopify-section-{{ section.id }} .info-gift--artwork .info-gift-r {
+        font-size: clamp(7px, 1.493cqw, 10px);
+      }
     }
 
     @media (max-width: 991px) {
@@ -2866,14 +2885,14 @@
             {% endif %}
             <div class="info-gift info-gift-flex{% if use_gift_artwork %} info-gift--artwork{% endif %}">
               {% unless use_gift_artwork %}
-              {% render 'responsive-picture',
-                desktop_image: se_stts.image1,
-                picture_class: 'info-gift-picture',
-                sizes: '(max-width: 991px) 120px, 184px',
-                max_width: 368,
-                widths: '120,184,240,368',
-                alt: ''
-              %}
+                {% render 'responsive-picture',
+                  desktop_image: se_stts.image1,
+                  picture_class: 'info-gift-picture',
+                  sizes: '(max-width: 991px) 120px, 184px',
+                  max_width: 368,
+                  widths: '120,184,240,368',
+                  alt: ''
+                %}
               {% endunless %}
               {% render 'responsive-picture',
                 desktop_image: se_stts.info_gift_bg_image,
