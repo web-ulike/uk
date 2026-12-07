@@ -93,13 +93,12 @@
     <div>
       {% render 'responsive-picture', desktop_image: section.settings.image, mobile_image: section.settings.mobile_logo, image_class: 'ipl-ranking__logo', breakpoint: 991, sizes: '(max-width: 991px) 84px, 72px', max_width: 256, widths: '72,84,168,256', mobile_widths: '84,168' %}
       <h2 class="ipl-ranking__heading">{{ section.settings.text | escape }}</h2>
-      <div class="ipl-ranking__mark IPL-no1-color-title">
-        {%- if section.settings.rank_image != blank or section.settings.mobile_rank_image != blank -%}
-          {% render 'responsive-picture', desktop_image: section.settings.rank_image, mobile_image: section.settings.mobile_rank_image, breakpoint: 991, sizes: '(max-width: 991px) 205px, 232px', max_width: 696, widths: '205,232,464,696', mobile_widths: '205,410', alt: section.settings.text1 %}
-        {%- else -%}
-          {{ section.settings.text1 | escape }}
-        {%- endif -%}
-      </div>
+      {%- if section.settings.rank_image != blank or section.settings.mobile_rank_image != blank -%}
+        {%- assign rank_image = section.settings.rank_image | default: section.settings.mobile_rank_image -%}
+        <div class="ipl-ranking__mark IPL-no1-color-title">
+          {% render 'responsive-picture', desktop_image: section.settings.rank_image, mobile_image: section.settings.mobile_rank_image, breakpoint: 991, sizes: '(max-width: 991px) 205px, 232px', max_width: 696, widths: '205,232,464,696', mobile_widths: '205,410', alt: rank_image.alt %}
+        </div>
+      {%- endif -%}
     </div>
     {%- if section.blocks.size > 0 -%}
       <dl class="ipl-ranking__metrics">
@@ -132,8 +131,7 @@
     {
       "type": "image_picker",
       "id": "rank_image",
-      "label": "排名标题图片 PC",
-      "info": "未上传时显示排名标题文字。"
+      "label": "排名标题图片 PC"
     },
     {
       "type": "image_picker",
@@ -143,11 +141,6 @@
     {
       "type": "text",
       "id": "text",
-      "label": "Text"
-    },
-    {
-      "type": "text",
-      "id": "text1",
       "label": "Text"
     },
     {
