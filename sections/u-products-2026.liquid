@@ -617,6 +617,18 @@
             </button>
           </div>
 
+          {%- if buy_buttons_block.settings.show_buy_direct -%}
+            <button
+              type="button"
+              class="u-products-2026__buy-now"
+              data-u-p26-buy-now
+              data-cart-url="{{ routes.cart_url | escape }}"
+              {% unless current_variant.available %}disabled{% endunless %}
+            >
+              {{ buy_buttons_block.settings.buy_now_text | default: 'Buy now' | escape }}
+            </button>
+          {%- endif -%}
+
           {%- if show_dynamic_checkout -%}
             <div class="u-products-2026__dynamic-checkout">
               {{ form | payment_button }}
@@ -791,7 +803,7 @@
   #u-products-2026-{{ sid }} {
     background: var(--u-p26-bg, #fff);
     color: #190a0a;
-    padding: 48px 0;
+    padding: 60px 0 50px;
   }
 
   #u-products-2026-{{ sid }} * {
@@ -800,26 +812,22 @@
 
   #u-products-2026-{{ sid }} .u-products-2026__container {
     width: 100%;
-    max-width: 1920px;
     margin: 0 auto;
-    padding-inline: 60px;
   }
 
   #u-products-2026-{{ sid }} .u-products-2026__grid {
-    --product-column-gap: 40px;
     display: grid;
-    grid-template-columns: minmax(0, calc(min(1000px, 60%) - var(--product-column-gap))) minmax(0, 40%);
-    gap: var(--product-column-gap);
+    grid-template-columns: 55% 45%;
+    gap: 30px;
     align-items: start;
   }
 
   #u-products-2026-{{ sid }} .u-products-2026__media {
     display: grid;
-    grid-template-columns: 70px minmax(0, 1fr);
-    gap: 10px;
-    min-width: 0;
+    grid-template-columns: 70px 1fr;
+    gap: 30px;
     position: sticky;
-    top: 110px;
+    top: 90px;
   }
 
   #u-products-2026-{{ sid }} .u-products-2026__thumbs-wrap {
@@ -940,7 +948,7 @@
 
   #u-products-2026-{{ sid }} .u-products-2026__info {
     position: relative;
-    min-width: 0;
+    max-width: 600px;
     display: flex;
     flex-direction: column;
   }
@@ -1517,8 +1525,8 @@
 
   #u-products-2026-{{ sid }} .u-products-2026__actions {
     display: grid;
-    grid-template-columns: 120px 1fr;
-    gap: 0;
+    grid-template-columns: 120px minmax(0, 1fr);
+    gap: 8px;
     margin-top: 18px;
   }
 
@@ -1526,7 +1534,7 @@
     display: grid;
     grid-template-columns: 36px 1fr 36px;
     border: 1px solid #190a0a;
-    border-radius: 999px 0 0 999px;
+    border-radius: 999px;
     overflow: hidden;
     height: 48px;
   }
@@ -1562,10 +1570,10 @@
     margin: 0;
   }
 
-  #u-products-2026-{{ sid }} .u-products-2026__atc {
-    height: 48px;
+  #u-products-2026-{{ sid }} :is(.u-products-2026__atc, .u-products-2026__buy-now) {
+    min-height: 48px;
     border: 1px solid var(--u-p26-button-bg, #190a0a);
-    border-radius: 0 999px 999px 0;
+    border-radius: 999px;
     background: var(--u-p26-button-bg, #190a0a);
     color: var(--u-p26-button-color, #fff);
     cursor: pointer;
@@ -1580,9 +1588,20 @@
     padding: 0 18px;
   }
 
-  #u-products-2026-{{ sid }} .u-products-2026__atc[disabled] {
+  #u-products-2026-{{ sid }} .u-products-2026__buy-now {
+    width: 100%;
+    margin-top: 8px;
+    background: #fff;
+    color: var(--u-p26-button-bg, #190a0a);
+  }
+
+  #u-products-2026-{{ sid }} :is(.u-products-2026__atc, .u-products-2026__buy-now):disabled {
     opacity: .45;
     cursor: not-allowed;
+  }
+
+  #u-products-2026-{{ sid }} .u-products-2026__buy-now[aria-busy="true"] {
+    cursor: wait;
   }
 
   #u-products-2026-{{ sid }} .u-products-2026__atc .u-products-2026__loader {
@@ -1617,6 +1636,11 @@
 
   #u-products-2026-{{ sid }} .u-products-2026__dynamic-checkout {
     margin-top: 12px;
+  }
+
+  #u-products-2026-{{ sid }} shopify-accelerated-checkout {
+    --shopify-accelerated-checkout-button-border-radius: 999px;
+    --shopify-accelerated-checkout-button-block-size: 48px;
   }
 
   #u-products-2026-{{ sid }} .shopify-payment-button__button {
@@ -1881,20 +1905,6 @@
     line-height: 1.6;
   }
 
-  @media (max-width: 1520px) {
-    #u-products-2026-{{ sid }} {
-      padding-block: 30px;
-    }
-
-    #u-products-2026-{{ sid }} .u-products-2026__container {
-      padding-inline: 40px;
-    }
-
-    #u-products-2026-{{ sid }} .u-products-2026__grid {
-      --product-column-gap: 2%;
-    }
-  }
-
   @media (max-width: 991px) {
     #u-products-2026-{{ sid }} {
       padding: 0px 0 0px;
@@ -1963,7 +1973,7 @@
     }
 
     #u-products-2026-{{ sid }} .u-products-2026__info {
-      padding: 10px 16px;
+      padding: 30px 16px 0;
     }
 
     #u-products-2026-{{ sid }} .u-products-2026__subscriber-coupon {
@@ -2183,7 +2193,7 @@
     }
 
     #u-products-2026-{{ sid }} .u-products-2026__actions {
-      grid-template-columns: 78px 1fr;
+      grid-template-columns: 78px minmax(0, 1fr);
     }
 
     #u-products-2026-{{ sid }} .u-products-2026__qty {
@@ -2195,8 +2205,7 @@
       line-height: 48px;
     }
 
-    #u-products-2026-{{ sid }} .u-products-2026__atc {
-      height: 48px;
+    #u-products-2026-{{ sid }} :is(.u-products-2026__atc, .u-products-2026__buy-now) {
       font-size: 12px;
     }
 
@@ -2358,6 +2367,7 @@
     const compareEl = root.querySelector('[data-u-p26-compare-price]');
     const priceTagEl = root.querySelector('[data-u-p26-price-tag]');
     const atcBtn = root.querySelector('.u-products-2026__atc');
+    const buyNowBtn = root.querySelector('[data-u-p26-buy-now]');
     const atcText = root.querySelector('[data-u-p26-atc-text]');
     const form = root.querySelector('.u-products-2026__form');
 
@@ -2541,6 +2551,7 @@
           atcText.innerHTML = {{ sold_out_text | json }};
         }
       }
+      if (buyNowBtn) buyNowBtn.disabled = !variant.available;
 
       const url = new URL(window.location.href);
       url.searchParams.set('variant', variant.id);
@@ -2807,17 +2818,40 @@
       document.addEventListener('click', hidePopover);
     }
 
+    function getPurchaseSelection() {
+      const quantityInput = root.querySelector('[data-u-p26-qty]');
+      const couponBtn = root.querySelector('[data-u-p26-copy]');
+      return {
+        variantId: variantInput?.value || '',
+        quantity: Math.max(parseInt(quantityInput?.value, 10) || 1, 1),
+        discountCode: couponBtn?.dataset.uP26CopyCode?.trim() || ''
+      };
+    }
+
+    function initDirectPurchase() {
+      if (!buyNowBtn || !form) return;
+      buyNowBtn.addEventListener('click', () => {
+        if (buyNowBtn.disabled || buyNowBtn.hasAttribute('aria-busy') || !form.reportValidity()) return;
+        const { variantId, quantity, discountCode } = getPurchaseSelection();
+        if (!variantId) return;
+
+        const checkoutUrl = new URL(buyNowBtn.dataset.cartUrl + '/' + variantId + ':' + quantity, window.location.origin);
+        if (discountCode) checkoutUrl.searchParams.set('discount', discountCode);
+        buyNowBtn.setAttribute('aria-busy', 'true');
+        window.location.assign(checkoutUrl.href);
+      });
+      window.addEventListener('pageshow', (event) => {
+        if (event.persisted) buyNowBtn.removeAttribute('aria-busy');
+      });
+    }
+
     function initAjaxSubmit() {
       if (!atcBtn) return;
 
       atcBtn.addEventListener('click', async () => {
         if (atcBtn.disabled) return;
 
-        const variantId = variantInput ? variantInput.value : '';
-        const quantityInput = root.querySelector('[data-u-p26-qty]');
-        const quantity = quantityInput ? Math.max(parseInt(quantityInput.value, 10) || 1, 1) : 1;
-        const couponBtn = root.querySelector('[data-u-p26-copy]');
-        const discountCode = couponBtn ? couponBtn.dataset.uP26CopyCode || '' : '';
+        const { variantId, quantity, discountCode } = getPurchaseSelection();
 
         if (!variantId) return;
 
@@ -2838,6 +2872,7 @@
     updateCountdown();
     initTooltipAutoHide();
     initWarrantyPopover();
+    initDirectPurchase();
     initAjaxSubmit();
   })();
 </script>
@@ -3254,6 +3289,18 @@
           "id": "sold_out_text",
           "label": "售罄文案",
           "info": "留空时使用 section 设置中的文案"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_buy_direct",
+          "label": "显示直接购买按钮",
+          "default": false
+        },
+        {
+          "type": "text",
+          "id": "buy_now_text",
+          "label": "直接购买按钮文案",
+          "default": "Buy now"
         },
         {
           "type": "checkbox",
