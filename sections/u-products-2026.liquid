@@ -222,33 +222,20 @@
               {%- endfor -%}
             </div>
 
-            <div class="u-products-2026__arrow u-products-2026__arrow--prev">
-              <svg xmlns="http://www.w3.org/2000/svg" width="33" height="25" viewBox="0 0 33 25" fill="none" aria-hidden="true">
-                <g clip-path="url(#u-products-2026-arrow-prev-{{ sid }})">
-                  <path d="M0 12.3597C0 12.5548 0.0739021 12.7484 0.215279 12.8963L11.4612 24.6999L12.6356 23.6266L2.65083 13.1466H32.9346C32.9346 12.2778 32.2149 11.5728 31.328 11.5728H0.840233C0.536591 11.5728 0.240986 11.7223 0.0963936 11.9851C0.0305252 12.1031 0 12.2322 0 12.3597Z" fill="currentColor"/>
-                  <path d="M1.67679 9.60024C2.30496 10.214 3.32192 10.214 3.94848 9.60024L12.6143 1.11268L11.4785 0L1.6784 9.60024H1.67679Z" fill="currentColor"/>
-                </g>
-                <defs>
-                  <clipPath id="u-products-2026-arrow-prev-{{ sid }}">
-                    <rect width="32.9346" height="24.701" fill="white" transform="matrix(-1 0 0 1 32.9346 0)"/>
-                  </clipPath>
-                </defs>
-              </svg>
-            </div>
-
-            <div class="u-products-2026__arrow u-products-2026__arrow--next">
-              <svg xmlns="http://www.w3.org/2000/svg" width="33" height="25" viewBox="0 0 33 25" fill="none" aria-hidden="true">
-                <g clip-path="url(#u-products-2026-arrow-next-{{ sid }})">
-                  <path d="M32.9346 12.3597C32.9346 12.5548 32.8607 12.7484 32.7193 12.8963L21.4734 24.6999L20.299 23.6266L30.2838 13.1466H0C0 12.2778 0.719742 11.5728 1.60657 11.5728H32.0944C32.398 11.5728 32.6936 11.7223 32.8382 11.9851C32.9041 12.1031 32.9346 12.2322 32.9346 12.3597Z" fill="currentColor"/>
-                  <path d="M31.2539 9.60024C30.6257 10.214 29.6088 10.214 28.9822 9.60024L20.3164 1.11268L21.4522 0L31.2523 9.60024H31.2539Z" fill="currentColor"/>
-                </g>
-                <defs>
-                  <clipPath id="u-products-2026-arrow-next-{{ sid }}">
-                    <rect width="32.9346" height="24.701" fill="white"/>
-                  </clipPath>
-                </defs>
-              </svg>
-            </div>
+            {%- if product.media.size > 1 -%}
+              {%- capture gallery_arrow -%}
+                <svg width="70" height="70" viewBox="0 0 71 71" fill="none" aria-hidden="true" focusable="false">
+                  <circle cx="35.377" cy="36.2051" r="28" />
+                  <path d="M30.9606 17.9981L30.2535 17.291L28.8393 18.7052L29.5464 19.4123L36.0021 25.8681L42.0873 31.9533C42.8684 32.7343 44.1347 32.7343 44.9157 31.9533L37.4163 24.4538L30.9606 17.9981ZM48.4606 36.9123C48.8511 36.5218 48.8511 35.8886 48.4606 35.4981C48.3291 35.3666 48.1701 35.2794 48.0021 35.2365V35.2052H47.7557H47.7513H47.0021H36.7515H26.501H24.0009C22.8963 35.2052 22.0009 36.1007 22.0009 37.2052H26.501H45.3393L29.5464 52.9981L28.8393 53.7052L30.2535 55.1194L30.9606 54.4123L48.4606 36.9123Z" fill="currentColor" />
+                </svg>
+              {%- endcapture -%}
+              <button type="button" class="u-products-2026__arrow u-products-2026__arrow--prev" aria-label="{{ 'general.accessibility.previous' | t | escape }}">
+                {{ gallery_arrow }}
+              </button>
+              <button type="button" class="u-products-2026__arrow u-products-2026__arrow--next" aria-label="{{ 'general.accessibility.next' | t | escape }}">
+                {{ gallery_arrow }}
+              </button>
+            {%- endif -%}
 
             <div class="u-products-2026__pagination"></div>
           </div>
@@ -906,9 +893,13 @@
     top: 50%;
     z-index: 3;
     transform: translateY(-50%);
-    width: 38px;
-    height: 38px;
-    color: #190a0a;
+    width: 70px;
+    height: 70px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: #000;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -918,23 +909,45 @@
   }
 
   #u-products-2026-{{ sid }} .u-products-2026__arrow.swiper-button-disabled {
-    opacity: .3;
+    opacity: .35;
     cursor: default;
     pointer-events: none;
   }
 
   #u-products-2026-{{ sid }} .u-products-2026__arrow svg {
     display: block;
-    width: 33px;
-    height: auto;
+    width: 100%;
+    height: 100%;
+  }
+
+  #u-products-2026-{{ sid }} .u-products-2026__arrow circle {
+    fill: rgb(251 250 244 / 50%);
+    filter: drop-shadow(0 1px 4.7px rgb(196 196 196 / 25%));
+  }
+
+  #u-products-2026-{{ sid }} .u-products-2026__arrow:hover:enabled circle {
+    fill: #dedede;
+  }
+
+  #u-products-2026-{{ sid }} .u-products-2026__arrow:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -5px;
+  }
+
+  #u-products-2026-{{ sid }} .u-products-2026__arrow.swiper-button-lock {
+    display: none;
   }
 
   #u-products-2026-{{ sid }} .u-products-2026__arrow--prev {
-    left: 24px;
+    inset-inline-start: 15px;
+  }
+
+  #u-products-2026-{{ sid }} :is(.u-products-2026__arrow--prev:dir(ltr), .u-products-2026__arrow--next:dir(rtl)) svg {
+    transform: rotate(180deg);
   }
 
   #u-products-2026-{{ sid }} .u-products-2026__arrow--next {
-    right: 24px;
+    inset-inline-end: 15px;
   }
 
   #u-products-2026-{{ sid }} .u-products-2026__pagination {
@@ -1537,15 +1550,16 @@
   #u-products-2026-{{ sid }} .u-products-2026__actions {
     display: grid;
     grid-template-columns: clamp(104px, 25%, 120px) minmax(0, 1fr);
-    gap: 12px;
     margin-top: 18px;
   }
 
   #u-products-2026-{{ sid }} .u-products-2026__qty {
     display: grid;
     grid-template-columns: 1fr minmax(32px, 1fr) 1fr;
-    border: 1px solid #190a0a;
+    border: 1px solid var(--u-p26-button-bg, #190a0a);
     border-radius: 999px;
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
     background: #fff;
     overflow: hidden;
     min-height: 48px;
@@ -1615,6 +1629,9 @@
 
   #u-products-2026-{{ sid }} .u-products-2026__atc {
     min-width: 0;
+    border-inline-start: 0;
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
     padding-block: 10px;
     line-height: 1.3;
     overflow-wrap: anywhere;
@@ -1987,8 +2004,9 @@
     }
 
     #u-products-2026-{{ sid }} .swiper-pagination-bullet {
-      width: 5px;
-      height: 5px;
+      width: 8px;
+      height: 8px;
+      margin-inline: 4px;
       background: #d9d9d9;
       opacity: 1;
     }
@@ -2210,10 +2228,6 @@
       width: 100%;
       text-align: center;
       white-space: nowrap;
-    }
-
-    #u-products-2026-{{ sid }} .u-products-2026__actions {
-      gap: 8px;
     }
 
     #u-products-2026-{{ sid }} :is(.u-products-2026__atc, .u-products-2026__buy-now) {
