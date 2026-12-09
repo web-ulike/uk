@@ -377,55 +377,72 @@
           {% if variant_picker_block != blank %}{{ variant_picker_block.shopify_attributes }}{% endif %}
         >
           {%- unless product.has_only_default_variant -%}
-            {%- assign color_label_list = 'general.label.color' | t | replace: ', ', ',' | downcase | split: ',' -%}
+            {%- liquid
+              assign picker_settings = variant_picker_block.settings
+              assign color_label_list = 'general.label.color' | t | replace: ', ', ',' | downcase | split: ','
+              assign custom_color_option = picker_settings.color_option_name | strip | downcase
+              assign color_swatch_config = settings.color_swatch_config | newline_to_br | split: '<br />'
+              assign option_count = product.options_with_values.size
+            -%}
             <div class="u-products-2026__variants">
               {%- for option in product.options_with_values -%}
-                {%- assign option_name_down = option.name | downcase -%}
-
-                {%- if color_label_list contains option_name_down -%}
-                  <div class="u-products-2026__option u-products-2026__option--color">
-                    <div class="u-products-2026__option-name">
-                      {{ variant_picker_block.settings.label | default: option.name }}:
-                      <span data-u-p26-option-label="{{ option.position }}">{{ option.selected_value | default: option.values.first }}</span>
-                    </div>
-
-                    <div class="u-products-2026__swatches" data-u-p26-option-position="{{ option.position }}">
+                {%- liquid
+                  assign option_name_down = option.name | strip | downcase
+                  assign option_swatches = option.values | map: 'swatch' | compact
+                  assign option_label = option.name
+                  assign selector_type = picker_settings.selector_mode | default: 'block'
+                  if color_label_list contains option_name_down or option_name_down == custom_color_option or option_swatches.size > 0
+                    assign selector_type = picker_settings.color_mode | default: 'color'
+                    assign option_label = picker_settings.label | default: option.name
+                  elsif option_count == 1
+                    assign option_label = picker_settings.label | default: option.name
+                  endif
+                  assign option_index = option.position | minus: 1
+                  assign selected_value = current_variant.options[option_index] | default: option.selected_value
+                  assign label_id = product_form_id | append: '-option-label-' | append: option.position
+                -%}
+                <div class="u-products-2026__option" data-u-p26-option-position="{{ option.position }}">
+                  <div class="u-products-2026__option-name">
+                    <span id="{{ label_id }}">{{ option_label | escape }}</span>{% if selector_type != 'dropdown' %}:
+                      <span data-u-p26-option-label>{{ selected_value | escape }}</span>
+                    {%- endif -%}
+                  </div>
+                  {%- if selector_type == 'dropdown' -%}
+                    <select class="u-products-2026__option-select" data-u-p26-option-select aria-labelledby="{{ label_id }}">
                       {%- for value in option.values -%}
-                      {%- liquid
-                          assign option_handle = value | handle
-                          assign swatch_color = '#d9d9d9'
-                          assign color_swatch_config = settings.color_swatch_config | newline_to_br | split: '<br />'
-
-                          for color_swatch_item in color_swatch_config
-                            assign color_swatch_item = color_swatch_item | strip
-                            if color_swatch_item == blank
-                              continue
-                            endif
-
-                            assign color_swatch_parts = color_swatch_item | split: ':'
-                            assign color_swatch_name = color_swatch_parts.first | strip | handle
-                            assign color_swatch_value = color_swatch_parts.last | strip
-
-                            if color_swatch_name == option_handle and color_swatch_value != blank
-                              assign swatch_color = color_swatch_value
-                              break
-                            endif
-                          endfor
+                        {%- assign option_value = value.name | default: value -%}
+                        <option value="{{ option_value | escape }}"{% if selected_value == option_value %} selected{% endif %}>{{ option_value | escape }}</option>
+                      {%- endfor -%}
+                    </select>
+                  {%- else -%}
+                    <div class="u-products-2026__swatches" role="group" aria-labelledby="{{ label_id }}">
+                      {%- for value in option.values -%}
+                        {%- liquid
+                          assign option_value = value.name | default: value
+                          assign is_selected = false
+                          if selected_value == option_value
+                            assign is_selected = true
+                          endif
                         -%}
                         <button
                           type="button"
-                          class="u-products-2026__swatch {% if option.selected_value == value or forloop.first and option.selected_value == blank %}is-active{% endif %}"
-                          data-u-p26-option-value="{{ value | escape }}"
-                          data-u-p26-option-index="{{ option.position }}"
-                          aria-label="{{ value | escape }}"
-                          style="--swatch-bg: {{ swatch_color }};"
+                          class="{% if selector_type == 'color' %}u-products-2026__swatch{% else %}u-products-2026__option-button{% endif %}{% if is_selected %} is-active{% endif %}"
+                          data-u-p26-option-value="{{ option_value | escape }}"
+                          aria-pressed="{{ is_selected }}"
+                          {% if selector_type == 'color' %}aria-label="{{ option_value | escape }}" title="{{ option_value | escape }}"{% endif %}
                         >
-                          <span></span>
+                          {%- if selector_type == 'color' -%}
+                            {%- capture swatch_style -%}{% render 'color-swatch-style', color_swatch_config: color_swatch_config, value: option_value %}{%- endcapture -%}
+                            {%- assign swatch_fallback = option_value | downcase | prepend: 'background: ' -%}
+                            <span aria-hidden="true" style="{% if swatch_style != swatch_fallback %}{{ swatch_style | escape }}{% elsif value.swatch.image != blank %}background-image: url('{{ value.swatch.image | image_url: width: 72 | escape }}'){% elsif value.swatch.color != blank %}background-color: {{ value.swatch.color }}{% else %}{{ swatch_style | escape }}{% endif %}"></span>
+                          {%- else -%}
+                            {{- option_value | escape -}}
+                          {%- endif -%}
                         </button>
                       {%- endfor -%}
                     </div>
-                  </div>
-                {%- endif -%}
+                  {%- endif -%}
+                </div>
               {%- endfor -%}
             </div>
           {%- endunless -%}
