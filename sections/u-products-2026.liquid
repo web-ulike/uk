@@ -9,7 +9,6 @@
 
   assign current_variant = product.selected_or_first_available_variant
   assign current_variant_price_tag = current_variant.metafields.custom.price_tag | default: current_variant.metafields.custom.variant_price_tag
-  assign shipping_notice_text = st.shipping_notice | default: 'Limited early-bird availability.<br>Estimated shipping from June 15, 2026 or earlier.'
   assign coupon_left_text = st.coupon_left_text | default: '100€'
   assign coupon_sub_text = st.coupon_sub_text | default: 'Discount'
   assign coupon_code_text = st.coupon_code | default: 'AIR10BO'
@@ -41,7 +40,6 @@
   assign coupon_area_order = 62
   assign buy_buttons_order = 63
   assign gift_order = 70
-  assign shipping_order = 80
   assign service_order = 90
   assign custom_liquid_order = 100
 
@@ -148,10 +146,6 @@
   if buy_buttons_block != blank
     assign show_dynamic_checkout = buy_buttons_block.settings.show_dynamic_checkout
   endif
-  if shipping_block.settings.text != blank
-    assign shipping_notice_text = shipping_block.settings.text
-  endif
-
   assign price_tag_fallback_text = price_tag_text
 
   if current_variant_price_tag != blank
@@ -328,7 +322,7 @@
                     {{ b.icon | image_url: width: 32 | image_tag: loading: 'lazy' }}
                   {%- endif -%}
 
-                  {%- if b.is_warranty_popup -%}
+                  {%- if b.is_warranty_popup and b.warranty_popup_content != blank -%}
                     <span class="u-products-2026__warranty-wrap">
                       <button
                         type="button"
@@ -341,7 +335,7 @@
                       <span class="u-products-2026__warranty-popover" data-u-p26-warranty-popover hidden>
                         <button type="button" class="u-products-2026__warranty-popover-close" data-u-p26-warranty-close aria-label="Close">×</button>
                         <span class="u-products-2026__warranty-popover-content">
-                          {{ st.warranty_popup_content }}
+                          {{ b.warranty_popup_content }}
                         </span>
                       </span>
                     </span>
@@ -665,16 +659,14 @@
           {%- endcase -%}
         {%- endfor -%}
 
-        {%- if shipping_notice_text != blank -%}
+        {%- if shipping_block.settings.text != blank -%}
           <div
             class="u-products-2026__notice"
             style="order: {{ shipping_order }};"
-            {% if shipping_block != blank %}{{ shipping_block.shopify_attributes }}{% endif %}
+            {{ shipping_block.shopify_attributes }}
           >
             {%- if shipping_block.settings.icon != blank -%}
               {{ shipping_block.settings.icon | image_url: width: 48 | image_tag: loading: 'lazy' }}
-            {%- elsif st.shipping_icon != blank -%}
-              {{ st.shipping_icon | image_url: width: 48 | image_tag: loading: 'lazy' }}
             {%- else -%}
               <svg class="u-products-2026__notice-icon" width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true">
                 <path d="M5 10.5H21.5V24H5V10.5Z" stroke="currentColor" stroke-width="1.4"/>
@@ -683,7 +675,7 @@
                 <circle cx="25.5" cy="25" r="2.4" stroke="currentColor" stroke-width="1.4"/>
               </svg>
             {%- endif -%}
-            <div>{{ shipping_notice_text }}</div>
+            <div>{{ shipping_block.settings.text }}</div>
           </div>
         {%- endif -%}
 
@@ -2799,33 +2791,6 @@
       "id": "sold_out_text",
       "label": "售罄文案",
       "default": "SOLD OUT"
-    },
-    {
-      "type": "header",
-      "content": "发货与服务"
-    },
-    {
-      "type": "image_picker",
-      "id": "shipping_icon",
-      "label": "发货提示图标"
-    },
-    {
-      "type": "textarea",
-      "id": "shipping_notice",
-      "label": "发货提示",
-      "default": "Limited early-bird availability. Estimated shipping from June 15, 2026 or earlier."
-    },
-    {
-      "type": "text",
-      "id": "warranty_popup_title",
-      "label": "5年保证弹窗标题",
-      "default": "5-year extended warranty"
-    },
-    {
-      "type": "richtext",
-      "id": "warranty_popup_content",
-      "label": "5年保证弹窗内容",
-      "default": "<p>The 5-year extended warranty applies only to selected products and must be registered after purchase in accordance with the promotional terms.</p>"
     }
   ],
   "blocks": [
@@ -3071,7 +3036,7 @@
           "type": "textarea",
           "id": "text",
           "label": "文案",
-          "info": "留空时使用 section 设置中的发货提示"
+          "info": "留空时隐藏发货提示"
         }
       ]
     },
@@ -3095,6 +3060,12 @@
           "id": "is_warranty_popup",
           "label": "作为5年保证弹窗触发项",
           "default": false
+        },
+        {
+          "type": "richtext",
+          "id": "warranty_popup_content",
+          "label": "5年保证弹窗内容",
+          "default": "<p>The 5-year extended warranty applies only to selected products and must be registered after purchase in accordance with the promotional terms.</p>"
         }
       ]
     },
@@ -3235,9 +3206,6 @@
         },
         {
           "type": "buy_buttons"
-        },
-        {
-          "type": "shipping_notice"
         },
         {
           "type": "service_item",
