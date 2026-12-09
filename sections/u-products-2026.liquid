@@ -8,17 +8,155 @@
   endif
 
   assign current_variant = product.selected_or_first_available_variant
-  assign shipping_notice_text = st.shipping_notice | default: 'Limitierte Early-Bird-Verfügbarkeit.<br>Voraussichtlicher Versand ab dem 15. Juni 2026 oder früher.'
+  assign current_variant_price_tag = current_variant.metafields.custom.price_tag | default: current_variant.metafields.custom.variant_price_tag
+  assign shipping_notice_text = st.shipping_notice | default: 'Limited early-bird availability.<br>Estimated shipping from June 15, 2026 or earlier.'
   assign coupon_left_text = st.coupon_left_text | default: '100€'
-  assign coupon_sub_text = st.coupon_sub_text | default: 'Rabatt'
+  assign coupon_sub_text = st.coupon_sub_text | default: 'Discount'
   assign coupon_code_text = st.coupon_code | default: 'AIR10BO'
-  assign coupon_copy_text = st.coupon_copy_text | default: 'Kopieren'
-  assign coupon_success_text = st.coupon_success_text | default: 'Kopiert'
-  assign countdown_label_text = st.countdown_label | default: 'Begrenzte Menge verfügbar. Endet in:'
+  assign coupon_copy_text = st.coupon_copy_text | default: 'Copy'
+  assign coupon_success_text = st.coupon_success_text | default: 'Copied'
+  assign countdown_label_text = st.countdown_label | default: 'Limited quantity available. Ends in:'
+  assign countdown_days_label_text = st.countdown_days_label
+  assign countdown_hours_label_text = st.countdown_hours_label
+  assign countdown_minutes_label_text = st.countdown_minutes_label
+  assign countdown_seconds_label_text = st.countdown_seconds_label
   assign countdown_end_text = st.countdown_end | default: '2026-06-15 23:59:59'
-  assign add_to_cart_text = st.add_to_cart_text | default: 'JETZT VORBESTELLEN'
-  assign sold_out_text = st.sold_out_text | default: 'AUSVERKAUFT'
+  assign add_to_cart_text = st.add_to_cart_text | default: 'PRE-ORDER NOW'
+  assign sold_out_text = st.sold_out_text | default: 'SOLD OUT'
+  assign price_tag_text = st.price_tag
+  assign installment_text = st.klarna_text
+  assign show_coupon_area = st.show_coupon_bar
+  assign show_dynamic_checkout = st.show_dynamic_checkout
   assign product_form_id = 'UProducts2026Form-' | append: sid
+
+  assign has_layout_blocks = false
+  assign sale_tag_order = 10
+  assign title_order = 20
+  assign app_order = 25
+  assign subtitle_order = 30
+  assign badge_order = 40
+  assign description_order = 50
+  assign variant_picker_order = 60
+  assign price_area_order = 61
+  assign coupon_area_order = 62
+  assign buy_buttons_order = 63
+  assign gift_order = 70
+  assign shipping_order = 80
+  assign service_order = 90
+  assign custom_liquid_order = 100
+
+  for block in section.blocks
+    case block.type
+      when 'sale_tag'
+        assign sale_tag_block = block
+        assign sale_tag_order = forloop.index
+        assign has_layout_blocks = true
+      when 'product_title'
+        assign title_block = block
+        assign title_order = forloop.index
+        assign has_layout_blocks = true
+      when 'product_subtitle'
+        assign subtitle_block = block
+        assign subtitle_order = forloop.index
+        assign has_layout_blocks = true
+      when 'product_description'
+        assign description_block = block
+        assign description_order = forloop.index
+        assign has_layout_blocks = true
+      when 'purchase_area'
+        assign purchase_block = block
+        assign variant_picker_order = forloop.index
+        assign price_area_order = forloop.index
+        assign coupon_area_order = forloop.index
+        assign buy_buttons_order = forloop.index
+        assign has_layout_blocks = true
+      when 'variant_picker'
+        assign variant_picker_block = block
+        assign variant_picker_order = forloop.index
+        assign has_layout_blocks = true
+      when 'price_area'
+        assign price_area_block = block
+        assign price_area_order = forloop.index
+        assign has_layout_blocks = true
+      when 'coupon_area'
+        assign coupon_area_block = block
+        assign coupon_area_order = forloop.index
+        assign has_layout_blocks = true
+      when 'buy_buttons'
+        assign buy_buttons_block = block
+        assign buy_buttons_order = forloop.index
+        assign has_layout_blocks = true
+      when 'shipping_notice'
+        assign shipping_block = block
+        assign shipping_order = forloop.index
+        assign has_layout_blocks = true
+    endcase
+  endfor
+
+  if has_layout_blocks
+    assign badge_order_set = false
+    assign service_order_set = false
+    for block in section.blocks
+      case block.type
+        when 'badge'
+          unless badge_order_set
+            assign badge_order = forloop.index
+            assign badge_order_set = true
+          endunless
+        when 'service_item'
+          unless service_order_set
+            assign service_order = forloop.index
+            assign service_order_set = true
+          endunless
+      endcase
+    endfor
+  endif
+
+  if sale_tag_block.settings.text != blank
+    assign sale_tag_text = sale_tag_block.settings.text
+  else
+    assign sale_tag_text = st.sale_tag
+  endif
+
+  if title_block.settings.text != blank
+    assign product_title_text = title_block.settings.text
+  else
+    assign product_title_text = product.title
+  endif
+
+  if purchase_block.settings.add_to_cart_text != blank
+    assign add_to_cart_text = purchase_block.settings.add_to_cart_text
+  endif
+  if purchase_block.settings.sold_out_text != blank
+    assign sold_out_text = purchase_block.settings.sold_out_text
+  endif
+  if price_area_block.settings.price_tag != blank
+    assign price_tag_text = price_area_block.settings.price_tag
+  endif
+  if price_area_block.settings.installment_text != blank
+    assign installment_text = price_area_block.settings.installment_text
+  endif
+  if coupon_area_block != blank
+    assign show_coupon_area = true
+  endif
+  if buy_buttons_block.settings.add_to_cart_text != blank
+    assign add_to_cart_text = buy_buttons_block.settings.add_to_cart_text
+  endif
+  if buy_buttons_block.settings.sold_out_text != blank
+    assign sold_out_text = buy_buttons_block.settings.sold_out_text
+  endif
+  if buy_buttons_block != blank
+    assign show_dynamic_checkout = buy_buttons_block.settings.show_dynamic_checkout
+  endif
+  if shipping_block.settings.text != blank
+    assign shipping_notice_text = shipping_block.settings.text
+  endif
+
+  assign price_tag_fallback_text = price_tag_text
+
+  if current_variant_price_tag != blank
+    assign price_tag_text = current_variant_price_tag
+  endif
 -%}
 
 <section
@@ -127,25 +265,47 @@
       </div>
 
       <div class="u-products-2026__info">
-        {%- if st.sale_tag != blank -%}
-          <div class="u-products-2026__sale-tag">{{ st.sale_tag }}</div>
+        {%- if sale_tag_text != blank -%}
+          <div
+            class="u-products-2026__sale-tag"
+            style="order: {{ sale_tag_order }};"
+            {% if sale_tag_block != blank %}{{ sale_tag_block.shopify_attributes }}{% endif %}
+          >{{ sale_tag_text }}</div>
         {%- endif -%}
 
-        <h1 class="u-products-2026__title" data-u-p26-title>
-          {%- if current_variant.metafields.custom.variant_title != blank -%}
-            {{ current_variant.metafields.custom.variant_title }}
-          {%- elsif st.title != blank -%}
-            {{ st.title }}
-          {%- else -%}
-            {{ product.title }}
-          {%- endif -%}
+        <h1
+          class="u-products-2026__title"
+          data-u-p26-title
+          style="order: {{ title_order }};"
+          {% if title_block != blank %}{{ title_block.shopify_attributes }}{% endif %}
+        >
+          {{ product_title_text }}
         </h1>
 
-        <div class="u-products-2026__subtitle" data-u-p26-subtitle>
+        {%- for block in section.blocks -%}
+          {%- if block.type == '@app' -%}
+            <div
+              class="u-products-2026__app-block"
+              style="order: {% if has_layout_blocks %}{{ forloop.index }}{% else %}{{ app_order }}{% endif %};"
+              {{ block.shopify_attributes }}
+            >
+              {% render block %}
+            </div>
+          {%- endif -%}
+        {%- endfor -%}
+
+        <div
+          class="u-products-2026__subtitle"
+          data-u-p26-subtitle
+          style="order: {{ subtitle_order }};"
+          {% if subtitle_block != blank %}{{ subtitle_block.shopify_attributes }}{% endif %}
+        >
           {%- if current_variant.metafields.custom.variant_description != blank -%}
             {{ current_variant.metafields.custom.variant_description }}
           {%- elsif current_variant.metafields.custom.product_description != blank -%}
             {{ current_variant.metafields.custom.product_description }}
+          {%- elsif subtitle_block.settings.text != blank -%}
+            {{ subtitle_block.settings.text }}
           {%- else -%}
             {{ st.subtitle }}
           {%- endif -%}
@@ -159,7 +319,7 @@
         {%- endfor -%}
 
         {%- if badge_count > 0 -%}
-          <div class="u-products-2026__badges">
+          <div class="u-products-2026__badges" style="order: {{ badge_order }};">
             {%- for block in section.blocks -%}
               {%- if block.type == 'badge' -%}
                 {%- assign b = block.settings -%}
@@ -194,7 +354,11 @@
           </div>
         {%- endif -%}
 
-        <div class="u-products-2026__desc-wrap">
+        <div
+          class="u-products-2026__desc-wrap"
+          style="order: {{ description_order }};"
+          {% if description_block != blank %}{{ description_block.shopify_attributes }}{% endif %}
+        >
           {%- if st.show_auto_tooltip and st.tooltip_text != blank -%}
             <div class="u-products-2026__tooltip" data-u-p26-auto-tooltip>
               <button type="button" class="u-products-2026__tooltip-close" data-u-p26-tooltip-close aria-label="Close">×</button>
@@ -202,26 +366,32 @@
             </div>
           {%- endif -%}
 
-          {%- if product.description != blank -%}
+          {%- if description_block.settings.text != blank -%}
+            <div class="u-products-2026__desc-list" data-u-p26-product-description>
+              {{ description_block.settings.text }}
+            </div>
+          {%- elsif product.description != blank -%}
             <div class="u-products-2026__desc-list" data-u-p26-product-description>
               {{ product.description }}
             </div>
           {%- endif -%}
         </div>
 
-        {%- form 'product', product, id: product_form_id, class: 'u-products-2026__form' -%}
-          <input type="hidden" name="id" value="{{ current_variant.id }}" data-u-p26-variant-id>
-          <input type="hidden" name="quantity" value="1" data-u-p26-quantity-input>
-
+        <div
+          class="u-products-2026__variant-picker"
+          style="order: {{ variant_picker_order }};"
+          {% if variant_picker_block != blank %}{{ variant_picker_block.shopify_attributes }}{% endif %}
+        >
           {%- unless product.has_only_default_variant -%}
+            {%- assign color_label_list = 'general.label.color' | t | replace: ', ', ',' | downcase | split: ',' -%}
             <div class="u-products-2026__variants">
               {%- for option in product.options_with_values -%}
                 {%- assign option_name_down = option.name | downcase -%}
 
-                {%- if option_name_down contains 'color' or option_name_down contains 'colour' or option_name_down contains 'farbe' -%}
+                {%- if color_label_list contains option_name_down -%}
                   <div class="u-products-2026__option u-products-2026__option--color">
                     <div class="u-products-2026__option-name">
-                      {{ option.name }}:
+                      {{ variant_picker_block.settings.label | default: option.name }}:
                       <span data-u-p26-option-label="{{ option.position }}">{{ option.selected_value | default: option.values.first }}</span>
                     </div>
 
@@ -265,7 +435,13 @@
               {%- endfor -%}
             </div>
           {%- endunless -%}
+        </div>
 
+        <div
+          class="u-products-2026__price-area"
+          style="order: {{ price_area_order }};"
+          {% if price_area_block != blank %}{{ price_area_block.shopify_attributes }}{% endif %}
+        >
           <div class="u-products-2026__price-row">
             <div class="u-products-2026__price-box">
               <span class="u-products-2026__price" data-u-p26-price>
@@ -289,24 +465,27 @@
               {%- endif -%}
             </div>
 
-            {%- if st.price_tag != blank -%}
-              <span class="u-products-2026__price-tag">{{ st.price_tag }}</span>
-            {%- endif -%}
+            <span class="u-products-2026__price-tag" data-u-p26-price-tag{% if price_tag_text == blank %} hidden{% endif %}>{{ price_tag_text }}</span>
           </div>
 
-          {%- if st.klarna_text != blank -%}
-            <div class="u-products-2026__installment">{{ st.klarna_text }}</div>
+          {%- if installment_text != blank -%}
+            <div class="u-products-2026__installment">{{ installment_text }}</div>
           {%- endif -%}
+        </div>
 
-         {%- if st.show_coupon_bar -%}
-            <div class="u-products-2026__coupon">
+         {%- if show_coupon_area -%}
+            <div
+              class="u-products-2026__coupon"
+              style="order: {{ coupon_area_order }};"
+              {% if coupon_area_block != blank %}{{ coupon_area_block.shopify_attributes }}{% endif %}
+            >
               <div class="u-products-2026__coupon-left">
                 <strong>{{ coupon_left_text }}</strong>
                 <span>{{ coupon_sub_text }}</span>
               </div>
 
               {%- if countdown_end_text != blank -%}
-                <div class="u-products-2026__coupon-countdown" data-u-p26-countdown="{{ countdown_end_text }}">
+                <div class="u-products-2026__coupon-countdown" data-u-p26-countdown="{{ countdown_end_text | escape }}">
                   <div>{{ countdown_label_text }}</div>
                   <div class="u-products-2026__time">
                     <span data-u-p26-days>00</span>
@@ -315,10 +494,10 @@
                     <span data-u-p26-seconds>00</span>
                   </div>
                   <div class="u-products-2026__time-label">
-                    <span>{{ st.countdown_days_label }}</span>
-                    <span>{{ st.countdown_hours_label }}</span>
-                    <span>{{ st.countdown_minutes_label }}</span>
-                    <span>{{ st.countdown_seconds_label }}</span>
+                    <span>{{ countdown_days_label_text }}</span>
+                    <span>{{ countdown_hours_label_text }}</span>
+                    <span>{{ countdown_minutes_label_text }}</span>
+                    <span>{{ countdown_seconds_label_text }}</span>
                   </div>
                 </div>
               {%- endif -%}
@@ -331,54 +510,73 @@
                 data-u-p26-copy-default="{{ coupon_copy_text | escape }}"
                 data-u-p26-copy-success="{{ coupon_success_text | escape }}"
               >
-                <span data-u-p26-copy-label>{{ coupon_copy_text }}</span>
-                <strong data-u-p26-copy-value>{{ coupon_code_text }}</strong>
+                <span>{{ coupon_copy_text }}</span>
+                <strong>{{ coupon_code_text }}</strong>
               </button>
             </div>
           {%- endif -%}
 
-          {%- assign subscriber_offers = section.blocks | where: 'type', 'subscriber_offer' -%}
-          {%- for block in subscriber_offers -%}
+        {%- for block in section.blocks -%}
+          {%- if block.type == 'subscriber_coupon' -%}
             {%- liquid
-              assign offer = block.settings
-              assign offer_code = offer.code | strip
-              assign offer_image = offer.image | default: offer.mobile_image
+              assign subscriber_coupon = block.settings
+              assign coupon_image = subscriber_coupon.background_image | default: subscriber_coupon.mobile_background_image
+              assign subscriber_coupon_order = coupon_area_order
+              if has_layout_blocks
+                assign subscriber_coupon_order = forloop.index
+              endif
             -%}
-            <div class="u-products-2026__subscriber-offer" {{ block.shopify_attributes }}>
-              {%- if offer_image != blank -%}
-                <picture class="u-products-2026__subscriber-background" aria-hidden="true">
-                  {%- if offer.mobile_image != blank and offer.image != blank -%}
-                    <source
-                      media="(max-width: 991px)"
-                      srcset="{{ offer.mobile_image | image_url: width: 400 }} 400w, {{ offer.mobile_image | image_url: width: 800 }} 800w, {{ offer.mobile_image | image_url: width: 1200 }} 1200w"
-                      sizes="calc(100vw - 32px)"
-                    >
-                  {%- endif -%}
-                  {{ offer_image | image_url: width: 1328 | image_tag: widths: '400, 664, 800, 1328', sizes: '(max-width: 991px) calc(100vw - 32px), 600px', loading: 'lazy', alt: '' }}
-                </picture>
-              {%- endif -%}
-              <div class="u-products-2026__subscriber-message">
-                {%- if offer.text != blank -%}<span>{{ offer.text | escape }}</span>{%- endif -%}
-                {%- if offer.highlight != blank -%}<strong>{{ offer.highlight | escape }}</strong>{%- endif -%}
-              </div>
-              <div class="u-products-2026__subscriber-code">
-                {%- if offer_code != blank -%}
-                  <span>{{ offer.code_label | escape }} <strong>{{ offer_code | escape }}</strong></span>
-                  {%- if offer.copy_label != blank -%}
-                    <button
-                      type="button"
-                      data-u-p26-copy
-                      data-u-p26-copy-code="{{ offer_code | escape }}"
-                      data-u-p26-copy-default="{{ offer.copy_label | escape }}"
-                      data-u-p26-copy-success="{{ offer.copied_label | escape }}"
-                    >
-                      <span data-u-p26-copy-label aria-live="polite">{{ offer.copy_label | escape }}</span>
-                    </button>
-                  {%- endif -%}
+            <div
+              class="u-products-2026__subscriber-coupon"
+              style="order: {{ subscriber_coupon_order }};"
+              {{ block.shopify_attributes }}
+            >
+              <div class="u-products-2026__subscriber-coupon-background" aria-hidden="true">
+                {%- if coupon_image != blank -%}
+                  <picture>
+                    {%- if subscriber_coupon.background_image != blank and subscriber_coupon.mobile_background_image != blank -%}
+                      {%- assign coupon_mobile_image = subscriber_coupon.mobile_background_image -%}
+                      <source media="(max-width: 991px)" srcset="{{ coupon_mobile_image | image_url: width: 400 }} 400w, {{ coupon_mobile_image | image_url: width: 800 }} 800w" sizes="(max-width: 600px) calc(100vw - 32px), 568px">
+                    {%- endif -%}
+                    {{ coupon_image | image_url: width: 1328 | image_tag: widths: '400, 664, 800, 1328', sizes: '(max-width: 600px) calc(100vw - 32px), 600px', loading: 'lazy', alt: '' }}
+                  </picture>
                 {%- endif -%}
               </div>
+              <div class="u-products-2026__subscriber-coupon-offer">
+                {{ subscriber_coupon.offer_intro | escape }}
+                {%- if subscriber_coupon.offer_highlight != blank -%}
+                  {{- ' ' -}}<strong>{{ subscriber_coupon.offer_highlight | escape }}</strong>
+                {%- endif -%}
+              </div>
+              {%- if subscriber_coupon.code != blank -%}
+                <div class="u-products-2026__subscriber-coupon-code">
+                  <span>{{ subscriber_coupon.code_label | escape }} <strong>{{ subscriber_coupon.code | escape }}</strong></span>
+                  {%- if subscriber_coupon.copy_label != blank -%}
+                    <button
+                      type="button"
+                      class="u-products-2026__subscriber-coupon-copy"
+                      data-u-p26-subscriber-copy
+                      data-u-p26-copy-code="{{ subscriber_coupon.code | escape }}"
+                      data-u-p26-copy-default="{{ subscriber_coupon.copy_label | escape }}"
+                      data-u-p26-copy-success="{{ subscriber_coupon.copied_label | escape }}"
+                    >
+                      <span aria-live="polite">{{ subscriber_coupon.copy_label | escape }}</span>
+                    </button>
+                  {%- endif -%}
+                </div>
+              {%- endif -%}
             </div>
-          {%- endfor -%}
+          {%- endif -%}
+        {%- endfor -%}
+
+        <div
+          class="u-products-2026__buy-buttons"
+          style="order: {{ buy_buttons_order }};"
+          {% if buy_buttons_block != blank %}{{ buy_buttons_block.shopify_attributes }}{% elsif purchase_block != blank %}{{ purchase_block.shopify_attributes }}{% endif %}
+        >
+        {%- form 'product', product, id: product_form_id, class: 'u-products-2026__form' -%}
+          <input type="hidden" name="id" value="{{ current_variant.id }}" data-u-p26-variant-id>
+          <input type="hidden" name="quantity" value="1" data-u-p26-quantity-input>
 
           <div class="u-products-2026__actions">
             <div class="u-products-2026__qty">
@@ -404,16 +602,78 @@
             </button>
           </div>
 
-          {%- if st.show_dynamic_checkout -%}
+          {%- if show_dynamic_checkout -%}
             <div class="u-products-2026__dynamic-checkout">
               {{ form | payment_button }}
             </div>
           {%- endif -%}
         {%- endform -%}
+        </div>
+
+        {%- for block in section.blocks -%}
+          {%- case block.type -%}
+            {%- when 'custom_liquid' -%}
+              {%- if block.settings.code != blank -%}
+                <div
+                  class="u-products-2026__custom-liquid"
+                  style="order: {% if has_layout_blocks %}{{ forloop.index }}{% else %}{{ custom_liquid_order }}{% endif %};"
+                  {{ block.shopify_attributes }}
+                >
+                  {{ block.settings.code }}
+                </div>
+              {%- endif -%}
+            {%- when 'gift_offer' -%}
+              {%- assign gift_variant_id = block.settings.variant_id | append: '' -%}
+              {%- assign selected_variant_id = current_variant.id | append: '' -%}
+              {%- if block.settings.gift_image != blank
+                or block.settings.gift_title != blank
+                or block.settings.gift_subtitle != blank
+                or block.settings.gift_note != blank
+              -%}
+                <div
+                  class="p-box-gift-offer"
+                  data-u-p26-gift-variant-id="{{ block.settings.variant_id | escape }}"
+                  style="{% if block.settings.text_color != blank %}--gift-offer-text: {{ block.settings.text_color }}; {% endif %}--gift-offer-bg: {% if block.settings.background_image != blank %}url('{{ block.settings.background_image | image_url: width: 1200 | escape }}'){% else %}{{ block.settings.background_color }}{% endif %}; order: {% if has_layout_blocks %}{{ forloop.index }}{% else %}{{ gift_order }}{% endif %};"
+                  {{ block.shopify_attributes }}
+                  {% if gift_variant_id != blank and gift_variant_id != selected_variant_id %}hidden{% endif %}
+                >
+                  {%- if block.settings.gift_image != blank -%}
+                    <div class="p-box-gift-offer__media">
+                      <img
+                        loading="lazy"
+                        class="p-box-gift-offer__image"
+                        width="{{ block.settings.gift_image.width }}"
+                        height="{{ block.settings.gift_image.height }}"
+                        {% render 'image-attributes', image: block.settings.gift_image %}
+                        alt="{{ block.settings.gift_image.alt | default: block.settings.gift_title | escape }}"
+                      >
+                    </div>
+                  {%- endif -%}
+                  <div class="p-box-gift-offer__content">
+                    {%- if block.settings.gift_title != blank -%}
+                      <div class="p-box-gift-offer__title">{{ block.settings.gift_title }}</div>
+                    {%- endif -%}
+                    {%- if block.settings.gift_subtitle != blank -%}
+                      <div class="p-box-gift-offer__subtitle">{{ block.settings.gift_subtitle }}</div>
+                    {%- endif -%}
+                    {%- if block.settings.gift_note != blank -%}
+                      <div class="p-box-gift-offer__note">{{ block.settings.gift_note }}</div>
+                    {%- endif -%}
+                  </div>
+                </div>
+              {%- endif -%}
+          {%- endcase -%}
+        {%- endfor -%}
 
         {%- if shipping_notice_text != blank -%}
-          <div class="u-products-2026__notice">
-            {%- if st.shipping_icon != blank -%}
+          <div
+            class="u-products-2026__notice"
+            style="order: {{ shipping_order }};"
+            {% if shipping_block != blank %}{{ shipping_block.shopify_attributes }}{% endif %}
+          >
+            {%- if shipping_block.settings.icon != blank -%}
+              {{ shipping_block.settings.icon | image_url: width: 48 | image_tag: loading: 'lazy' }}
+            {%- elsif st.shipping_icon != blank -%}
               {{ st.shipping_icon | image_url: width: 48 | image_tag: loading: 'lazy' }}
             {%- else -%}
               <svg class="u-products-2026__notice-icon" width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true">
@@ -435,7 +695,7 @@
         {%- endfor -%}
 
         {%- if service_count > 0 -%}
-          <div class="u-products-2026__services">
+          <div class="u-products-2026__services" style="order: {{ service_order }};">
             {%- for block in section.blocks -%}
               {%- if block.type == 'service_item' -%}
                 <div class="u-products-2026__service" {{ block.shopify_attributes }}>
@@ -604,10 +864,13 @@
   #u-products-2026-{{ sid }} .u-products-2026__info {
     position: relative;
     max-width: 600px;
+    display: flex;
+    flex-direction: column;
   }
 
   #u-products-2026-{{ sid }} .u-products-2026__sale-tag {
     display: inline-flex;
+    align-self: flex-start;
     border: 1px solid var(--u-p26-accent, #e0004d);
     color: var(--u-p26-accent, #e0004d);
     border-radius: 999px;
@@ -631,6 +894,10 @@
     font-size: 18px;
     line-height: 1.4;
     color: #190A0A;
+  }
+
+  #u-products-2026-{{ sid }} .u-products-2026__app-block {
+    margin-top: 12px;
   }
 
   #u-products-2026-{{ sid }} .u-products-2026__badges {
@@ -782,8 +1049,12 @@
     margin-bottom: 2px;
   }
 
-  #u-products-2026-{{ sid }} .u-products-2026__form {
+  #u-products-2026-{{ sid }} .u-products-2026__variant-picker {
     margin-top: 20px;
+  }
+
+  #u-products-2026-{{ sid }} .u-products-2026__form {
+    margin: 0;
   }
 
   #u-products-2026-{{ sid }} .u-products-2026__variants {
@@ -891,6 +1162,98 @@
     grid-template-columns: 1.1fr 1.4fr .9fr;
     align-items: center;
     overflow: hidden;
+  }
+
+  #u-products-2026-{{ sid }} .u-products-2026__subscriber-coupon {
+    --subscriber-coupon-split: 53.916%;
+    position: relative;
+    isolation: isolate;
+    container-type: inline-size;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    min-height: 50px;
+    margin-top: 10px;
+    padding-block: 7px;
+    color: #3f3636;
+    font-family: var(--text-font-family);
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+
+  #u-products-2026-{{ sid }} .u-products-2026__subscriber-coupon:has(.u-products-2026__subscriber-coupon-code) {
+    grid-template-columns: minmax(0, var(--subscriber-coupon-split)) minmax(0, 1fr);
+  }
+
+  #u-products-2026-{{ sid }} .u-products-2026__subscriber-coupon-background {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    border-radius: 4px;
+    background: linear-gradient(#fff3f6, #ffe0e9);
+    overflow: hidden;
+  }
+
+  #u-products-2026-{{ sid }} .u-products-2026__subscriber-coupon:has(.u-products-2026__subscriber-coupon-code) .u-products-2026__subscriber-coupon-background {
+    mask-image: radial-gradient(circle at var(--subscriber-coupon-split) 0, transparent 6px, #000 6.5px),
+                radial-gradient(circle at var(--subscriber-coupon-split) 100%, transparent 6px, #000 6.5px);
+    mask-composite: intersect;
+  }
+
+  #u-products-2026-{{ sid }} .u-products-2026__subscriber-coupon-background img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  #u-products-2026-{{ sid }} .u-products-2026__subscriber-coupon-background picture {
+    display: block;
+    height: 100%;
+  }
+
+  #u-products-2026-{{ sid }} .u-products-2026__subscriber-coupon-offer {
+    padding-inline: clamp(8px, 2.11cqw, 14px);
+    font-size: clamp(13px, 2.41cqw, 16px);
+  }
+
+  #u-products-2026-{{ sid }} .u-products-2026__subscriber-coupon-offer strong {
+    font-weight: 500;
+  }
+
+  #u-products-2026-{{ sid }} .u-products-2026__subscriber-coupon-code {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px clamp(6px, 1.51cqw, 10px);
+    align-self: stretch;
+    border-inline-start: 1px dashed #fff;
+    padding-inline: clamp(8px, 1.51cqw, 10px);
+    text-align: center;
+    font-size: clamp(12px, 2.11cqw, 14px);
+  }
+
+  #u-products-2026-{{ sid }} .u-products-2026__subscriber-coupon-code strong {
+    color: var(--u-p26-accent, #e0004d);
+    font-weight: 600;
+  }
+
+  #u-products-2026-{{ sid }} .u-products-2026__subscriber-coupon-copy {
+    min-height: 22px;
+    border: 1px solid #190a0a;
+    border-radius: 999px;
+    padding: 1px clamp(7px, 1.36cqw, 9px);
+    background: transparent;
+    color: #190a0a;
+    font-size: clamp(10px, 1.96cqw, 13px);
+    line-height: 18px;
+    cursor: pointer;
+  }
+
+  #u-products-2026-{{ sid }} .u-products-2026__subscriber-coupon-copy:focus-visible {
+    outline: 2px solid #190a0a;
+    outline-offset: 2px;
   }
 
   #u-products-2026-{{ sid }} .u-products-2026__coupon-left {
@@ -1024,95 +1387,6 @@
     font-weight: normal;
   }
 
-  #u-products-2026-{{ sid }} .u-products-2026__subscriber-offer {
-    --subscriber-divider: 54%;
-    position: relative;
-    isolation: isolate;
-    display: grid;
-    grid-template-columns: var(--subscriber-divider) minmax(0, 1fr);
-    min-height: 50px;
-    margin-top: 18px;
-    border-radius: 5px;
-    overflow: hidden;
-    background: linear-gradient(#fff3f6, #ffe0e9);
-    color: #3f3636;
-    font-family: var(--ulike-family);
-    line-height: 1.2;
-    mask-image:
-      radial-gradient(circle at var(--subscriber-divider) top, transparent 6px, #000 7px),
-      radial-gradient(circle at var(--subscriber-divider) bottom, transparent 6px, #000 7px);
-    mask-composite: intersect;
-  }
-
-  #u-products-2026-{{ sid }} .u-products-2026__subscriber-offer::after {
-    content: '';
-    position: absolute;
-    inset: 7px auto 7px var(--subscriber-divider);
-    border-left: 1px dashed #fff;
-    pointer-events: none;
-  }
-
-  #u-products-2026-{{ sid }} .u-products-2026__subscriber-background {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-  }
-
-  #u-products-2026-{{ sid }} .u-products-2026__subscriber-background img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  #u-products-2026-{{ sid }} .u-products-2026__subscriber-message,
-  #u-products-2026-{{ sid }} .u-products-2026__subscriber-code {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-wrap: wrap;
-    min-width: 0;
-    padding: 9px 10px;
-    text-align: center;
-    overflow-wrap: anywhere;
-  }
-
-  #u-products-2026-{{ sid }} .u-products-2026__subscriber-message {
-    gap: 2px 4px;
-    font-size: 16px;
-  }
-
-  #u-products-2026-{{ sid }} .u-products-2026__subscriber-message strong {
-    font-weight: 500;
-  }
-
-  #u-products-2026-{{ sid }} .u-products-2026__subscriber-code {
-    gap: 5px 12px;
-    font-size: 14px;
-  }
-
-  #u-products-2026-{{ sid }} .u-products-2026__subscriber-code strong {
-    color: var(--u-p26-accent, #e0004d);
-    font-weight: 600;
-  }
-
-  #u-products-2026-{{ sid }} .u-products-2026__subscriber-code button {
-    min-height: 22px;
-    max-width: 100%;
-    padding: 2px 9px;
-    border: 1px solid #190a0a;
-    border-radius: 999px;
-    color: #190a0a;
-    font-size: 13px;
-    line-height: 16px;
-    cursor: pointer;
-  }
-
-  #u-products-2026-{{ sid }} .u-products-2026__subscriber-code button:focus-visible {
-    outline: 2px solid currentColor;
-    outline-offset: 2px;
-  }
-
   #u-products-2026-{{ sid }} .u-products-2026__actions {
     display: grid;
     grid-template-columns: 120px 1fr;
@@ -1220,6 +1494,63 @@
   #u-products-2026-{{ sid }} .shopify-payment-button__button {
     min-height: 48px;
     border-radius: 999px !important;
+  }
+
+  #u-products-2026-{{ sid }} .p-box-gift-offer {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+    width: 100%;
+    margin: 12px 0;
+    padding: 10px 24px 10px 60px;
+    border-radius: 8px;
+    background: var(--gift-offer-bg, #e7f0ff);
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+  }
+
+  #u-products-2026-{{ sid }} .p-box-gift-offer[hidden] {
+    display: none !important;
+  }
+
+  #u-products-2026-{{ sid }} .p-box-gift-offer__media {
+    position: relative;
+    flex: 0 0 auto;
+    width: 100px;
+    line-height: 0;
+  }
+
+  #u-products-2026-{{ sid }} .p-box-gift-offer__image,
+  #u-products-2026-{{ sid }} .p-box-gift-offer__media img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  #u-products-2026-{{ sid }} .p-box-gift-offer__content {
+    min-width: 0;
+  }
+
+  #u-products-2026-{{ sid }} .p-box-gift-offer__title {
+    color: var(--gift-offer-text, #000);
+    font-size: 16px;
+    line-height: 1.25;
+    font-weight: 500;
+  }
+
+  #u-products-2026-{{ sid }} .p-box-gift-offer__subtitle {
+    color: var(--gift-offer-text, #000);
+    font-size: 14px;
+    line-height: 1.35;
+    margin-top: 4px;
+  }
+
+  #u-products-2026-{{ sid }} .p-box-gift-offer__note {
+    color: var(--gift-offer-text, #878787);
+    font-size: 12px;
+    line-height: 1.35;
+    margin-top: 4px;
   }
 
   #u-products-2026-{{ sid }} .u-products-2026__notice {
@@ -1427,6 +1758,36 @@
       padding: 30px 16px 0;
     }
 
+    #u-products-2026-{{ sid }} .u-products-2026__subscriber-coupon {
+      --subscriber-coupon-split: 52.395%;
+      min-height: 73px;
+    }
+
+    #u-products-2026-{{ sid }} .u-products-2026__subscriber-coupon-offer {
+      padding-inline: 8px;
+      text-align: center;
+      font-size: 12px;
+    }
+
+    #u-products-2026-{{ sid }} .u-products-2026__subscriber-coupon-offer strong {
+      display: block;
+      margin-top: 2px;
+      font-size: 14px;
+    }
+
+    #u-products-2026-{{ sid }} .u-products-2026__subscriber-coupon-code {
+      flex-direction: column;
+      flex-wrap: nowrap;
+      padding-inline: 8px;
+      font-size: 12px;
+    }
+
+    #u-products-2026-{{ sid }} .u-products-2026__subscriber-coupon-copy {
+      padding-inline: 9px;
+      font-size: 10px;
+      font-weight: 500;
+    }
+
     #u-products-2026-{{ sid }} .u-products-2026__title {
       font-size: 28px;
     }
@@ -1609,27 +1970,6 @@
       white-space: nowrap;
     }
 
-    #u-products-2026-{{ sid }} .u-products-2026__subscriber-offer {
-      --subscriber-divider: 52.4%;
-      min-height: 73px;
-    }
-
-    #u-products-2026-{{ sid }} .u-products-2026__subscriber-message,
-    #u-products-2026-{{ sid }} .u-products-2026__subscriber-code {
-      flex-direction: column;
-      flex-wrap: nowrap;
-      font-size: 12px;
-    }
-
-    #u-products-2026-{{ sid }} .u-products-2026__subscriber-message strong {
-      font-size: 14px;
-    }
-
-    #u-products-2026-{{ sid }} .u-products-2026__subscriber-code button {
-      font-size: 10px;
-      font-weight: 500;
-    }
-
     #u-products-2026-{{ sid }} .u-products-2026__actions {
       grid-template-columns: 78px 1fr;
     }
@@ -1650,6 +1990,24 @@
 
     #u-products-2026-{{ sid }} .shopify-payment-button__button {
       min-height: 48px;
+    }
+
+    #u-products-2026-{{ sid }} .p-box-gift-offer {
+      gap: 12px;
+      padding: 12px 14px;
+    }
+
+    #u-products-2026-{{ sid }} .p-box-gift-offer__media {
+      width: 100px;
+    }
+
+    #u-products-2026-{{ sid }} .p-box-gift-offer__title {
+      font-size: 14px;
+    }
+
+    #u-products-2026-{{ sid }} .p-box-gift-offer__subtitle,
+    #u-products-2026-{{ sid }} .p-box-gift-offer__note {
+      font-size: 12px;
     }
 
     #u-products-2026-{{ sid }} .u-products-2026__notice {
@@ -1696,7 +2054,6 @@
     const root = document.getElementById('u-products-2026-{{ sid }}');
     if (!root) return;
 
-    const productData = {{ product | json }};
     const moneyFormat = {{ shop.money_format | json }};
     const currencyCode = {{ cart.currency.iso_code | json }};
 
@@ -1712,28 +2069,38 @@
       });
     {% endfor %}
 
-    let variantExtraArr = [];
+    const couponVariantConfigs = [];
+    {% for block in section.blocks %}
+      {% if block.type == 'coupon_variant' and block.settings.variant_id != blank %}
+        couponVariantConfigs.push({
+          variant_id: {{ block.settings.variant_id | json }},
+          amount: {{ block.settings.amount | json }},
+          countdown_end: {{ block.settings.countdown_end | json }},
+          code: {{ block.settings.code | json }}
+        });
+      {% endif %}
+    {% endfor %}
+
+    const variants = [];
     {% for variant in product.variants %}
-      variantExtraArr.push({
+      variants.push({
         id: {{ variant.id | json }},
         available: {{ variant.available | json }},
         price: {{ variant.price | json }},
         compare_at_price: {{ variant.compare_at_price | json }},
         page_price: {% if variant.metafields.custom.page_price != blank %}{{ variant.metafields.custom.page_price | times: 100 | json }}{% else %}null{% endif %},
-        discount_code: {{ variant.metafields.custom.discount_code | default: '' | json }},
-        discount_percentage: {{ variant.metafields.custom.discount_percentage | default: '' | json }},
+        price_tag: {{ variant.metafields.custom.price_tag | default: variant.metafields.custom.variant_price_tag | default: '' | json }},
         featured_media_id: {{ variant.featured_media.id | json }},
         featured_media_position: {{ variant.featured_media.position | default: 1 | json }},
-        title: {{ variant.metafields.custom.variant_title | default: product.title | json }},
-        description: {% if variant.metafields.custom.variant_description != blank %}{{ variant.metafields.custom.variant_description | json }}{% elsif variant.metafields.custom.product_description != blank %}{{ variant.metafields.custom.product_description | json }}{% else %}{{ st.subtitle | json }}{% endif %},
+        description: {% if variant.metafields.custom.variant_description != blank %}{{ variant.metafields.custom.variant_description | json }}{% elsif variant.metafields.custom.product_description != blank %}{{ variant.metafields.custom.product_description | json }}{% elsif subtitle_block.settings.text != blank %}{{ subtitle_block.settings.text | json }}{% else %}{{ st.subtitle | json }}{% endif %},
         option1: {{ variant.option1 | json }},
         option2: {{ variant.option2 | json }},
         option3: {{ variant.option3 | json }}
       });
     {% endfor %}
 
-    function addMaxProperty(arr) {
-      const sorted = arr.slice().sort((a, b) => {
+    function setVariantMediaRanges() {
+      const sorted = variants.slice().sort((a, b) => {
         return Number(a.featured_media_position || 1) - Number(b.featured_media_position || 1);
       });
 
@@ -1745,19 +2112,15 @@
           ? Number(next.featured_media_position || productMediaArr.length + 1) - 1
           : productMediaArr.length;
       }
-
-      return arr.map((item) => {
-        const found = sorted.find((sortedItem) => String(sortedItem.id) === String(item.id));
-        return found || item;
-      });
     }
 
-    variantExtraArr = addMaxProperty(variantExtraArr);
+    setVariantMediaRanges();
 
     const variantInput = root.querySelector('[data-u-p26-variant-id]');
     const qtyHiddenInput = root.querySelector('[data-u-p26-quantity-input]');
     const priceEl = root.querySelector('[data-u-p26-price]');
     const compareEl = root.querySelector('[data-u-p26-compare-price]');
+    const priceTagEl = root.querySelector('[data-u-p26-price-tag]');
     const atcBtn = root.querySelector('.u-products-2026__atc');
     const atcText = root.querySelector('[data-u-p26-atc-text]');
     const form = root.querySelector('.u-products-2026__form');
@@ -1766,15 +2129,10 @@
     let gallerySwiper = null;
     let swiperInitTimer = null;
 
-    let selectedOptions = [];
-    if (productData.options && productData.options.length) {
-      const currentVariantId = {{ current_variant.id | json }};
-      const currentVariantData = productData.variants.find((variant) => String(variant.id) === String(currentVariantId)) || productData.variants[0];
-
-      selectedOptions = productData.options.map((option, index) => {
-        return currentVariantData ? currentVariantData['option' + (index + 1)] : '';
-      });
-    }
+    const currentVariantId = {{ current_variant.id | json }};
+    const currentVariant = variants.find((variant) => variant.id === currentVariantId);
+    const optionKeys = ['option1', 'option2', 'option3'];
+    const selectedOptions = optionKeys.map((key) => currentVariant?.[key]);
 
     function formatMoney(cents) {
       if (window.Shopify && typeof Shopify.formatMoney === 'function') {
@@ -1785,18 +2143,6 @@
         style: 'currency',
         currency: currencyCode
       });
-    }
-
-    function getVariantByOptions() {
-      return productData.variants.find((variant) => {
-        return selectedOptions.every((value, index) => {
-          return variant['option' + (index + 1)] === value;
-        });
-      });
-    }
-
-    function getVariantExtraData(variantId) {
-      return variantExtraArr.find((item) => String(item.id) === String(variantId)) || variantExtraArr[0];
     }
 
     function convertShopifyImageUrl(url, size) {
@@ -1881,12 +2227,11 @@
       });
     }
 
-    function generateMediaHtmlForVariant(variantId) {
-      const currentVariant = getVariantExtraData(variantId);
-      if (!currentVariant) return;
+    function generateMediaHtmlForVariant(variant) {
+      if (!variant) return;
 
-      const start = Math.max((Number(currentVariant.featured_media_position) || 1) - 1, 0);
-      const end = Math.max(Number(currentVariant.max) || productMediaArr.length, start + 1);
+      const start = Math.max((Number(variant.featured_media_position) || 1) - 1, 0);
+      const end = Math.max(Number(variant.max) || productMediaArr.length, start + 1);
 
       let galleryHtml = '';
       let thumbsHtml = '';
@@ -1925,19 +2270,18 @@
     }
 
     function updateVariant(variant) {
-      if (!variant) return;
-
-      const variantExtra = getVariantExtraData(variant.id);
-
       if (variantInput) variantInput.value = variant.id;
 
-      const finalPrice = variantExtra && variantExtra.page_price ? variantExtra.page_price : variant.price;
+      const finalPrice = variant.page_price ?? variant.price;
+      const comparePrice = variant.page_price !== null
+        ? variant.price
+        : variant.compare_at_price > variant.price ? variant.compare_at_price : null;
 
       if (priceEl) priceEl.innerHTML = formatMoney(finalPrice);
 
       if (compareEl) {
-        if (variant.compare_at_price && variant.compare_at_price > finalPrice) {
-          compareEl.innerHTML = formatMoney(variant.compare_at_price);
+        if (comparePrice !== null) {
+          compareEl.innerHTML = formatMoney(comparePrice);
           compareEl.classList.remove('is-hidden');
         } else {
           compareEl.innerHTML = '';
@@ -1945,20 +2289,14 @@
         }
       }
 
-      updateCouponByVariant(variantExtra);
+      updateCouponByVariant(variant);
+      updateGiftsByVariant(variant);
 
-      const titleEl = root.querySelector('[data-u-p26-title]');
       const subtitleEl = root.querySelector('[data-u-p26-subtitle]');
 
-      if (titleEl && variantExtra && variantExtra.title) {
-        titleEl.innerHTML = variantExtra.title;
+      if (subtitleEl) {
+        subtitleEl.innerHTML = variant.description || '';
       }
-
-      if (subtitleEl && variantExtra && variantExtra.description) {
-        subtitleEl.innerHTML = variantExtra.description;
-      }
-
-      generateMediaHtmlForVariant(variant.id);
 
       if (atcBtn && atcText) {
         if (variant.available) {
@@ -1973,6 +2311,7 @@
       const url = new URL(window.location.href);
       url.searchParams.set('variant', variant.id);
       window.history.replaceState({}, '', url.toString());
+      generateMediaHtmlForVariant(variant);
     }
 
     function initSwatches() {
@@ -1980,6 +2319,10 @@
         btn.addEventListener('click', () => {
           const optionIndex = Number(btn.dataset.uP26OptionIndex) - 1;
           const value = btn.dataset.uP26OptionValue;
+          const variant = variants.find((item) => optionKeys.every((key, index) => {
+            return item[key] === (index === optionIndex ? value : selectedOptions[index]);
+          }));
+          if (!variant || String(variant.id) === variantInput?.value) return;
 
           selectedOptions[optionIndex] = value;
 
@@ -1993,7 +2336,6 @@
           const label = root.querySelector(`[data-u-p26-option-label="${optionIndex + 1}"]`);
           if (label) label.textContent = value;
 
-          const variant = getVariantByOptions();
           updateVariant(variant);
         });
       });
@@ -2022,31 +2364,56 @@
 
     function updateCouponByVariant(variantExtra) {
       const couponLeft = root.querySelector('.u-products-2026__coupon-left strong');
-      const couponCopyBtn = root.querySelector('.u-products-2026__coupon-copy');
-      if (!variantExtra || !couponCopyBtn) return;
+      const couponCopyBtn = root.querySelector('[data-u-p26-copy]');
+      const countdown = root.querySelector('[data-u-p26-countdown]');
+      if (!variantExtra) return;
 
       const defaultCode = {{ coupon_code_text | json }};
-      const defaultLeftText = {{ coupon_left_text | json }};
-      const finalCode = variantExtra.discount_code ? String(variantExtra.discount_code).trim() : defaultCode;
-      const finalLeftText = variantExtra.discount_percentage ? String(variantExtra.discount_percentage).trim() : defaultLeftText;
+      const config = couponVariantConfigs.find((item) => String(item.variant_id).trim() === String(variantExtra.id));
+      const finalCode = config && config.code ? String(config.code).trim() : defaultCode;
+      const finalLeftText = config && config.amount ? String(config.amount).trim() : {{ coupon_left_text | json }};
 
       if (couponLeft && finalLeftText) couponLeft.textContent = finalLeftText;
-      couponCopyBtn.dataset.uP26CopyCode = finalCode || '';
+      if (couponCopyBtn) {
+        couponCopyBtn.dataset.uP26CopyCode = finalCode || '';
 
-      couponCopyBtn.querySelector('[data-u-p26-copy-label]').textContent = couponCopyBtn.dataset.uP26CopyDefault;
-      couponCopyBtn.querySelector('[data-u-p26-copy-value]').textContent = finalCode || '';
+        const defaultText = couponCopyBtn.dataset.uP26CopyDefault || 'Copy';
+        couponCopyBtn.innerHTML = '<span>' + defaultText + '</span><strong>' + (finalCode || '') + '</strong>';
+      }
+
+      if (priceTagEl) {
+        priceTagEl.textContent = variantExtra.price_tag ? String(variantExtra.price_tag).trim() : {{ price_tag_fallback_text | json }};
+        priceTagEl.hidden = !priceTagEl.textContent;
+      }
+
+      if (countdown && config && config.countdown_end) {
+        countdown.dataset.uP26Countdown = String(config.countdown_end).trim();
+      } else if (countdown) {
+        countdown.dataset.uP26Countdown = {{ countdown_end_text | json }};
+      }
+      updateCountdown();
+    }
+
+    function updateGiftsByVariant(variant) {
+      root.querySelectorAll('[data-u-p26-gift-variant-id]').forEach((gift) => {
+        const configuredVariantId = String(gift.dataset.uP26GiftVariantId || '').trim();
+        gift.hidden = configuredVariantId !== '' && configuredVariantId !== String(variant.id);
+      });
     }
 
     function initCopy() {
-      root.querySelectorAll('[data-u-p26-copy]').forEach((btn) => {
-        const label = btn.querySelector('[data-u-p26-copy-label]');
-        const defaultText = btn.dataset.uP26CopyDefault;
-        const successText = btn.dataset.uP26CopySuccess;
-        let resetLabelTimer;
-
+      root.querySelectorAll('[data-u-p26-copy], [data-u-p26-subscriber-copy]').forEach((btn) => {
+        let resetTimer;
         btn.addEventListener('click', async () => {
           const code = btn.dataset.uP26CopyCode || '';
+          const defaultText = btn.dataset.uP26CopyDefault || 'Copy';
+          const successText = btn.dataset.uP26CopySuccess || 'Copied';
+
           if (!code) return;
+
+          const renderCopyText = (text) => {
+            btn.querySelector('span').textContent = text;
+          };
 
           try {
             if (navigator.clipboard && window.isSecureContext) {
@@ -2060,20 +2427,15 @@
               document.body.appendChild(input);
               input.select();
               try {
-                if (!document.execCommand('copy')) throw new Error('Clipboard copy was declined');
+                if (!document.execCommand('copy')) throw new Error('Clipboard copy failed');
               } finally {
                 input.remove();
-                btn.focus();
               }
             }
 
-            if (btn.dataset.uP26CopyCode === code && successText) {
-              label.textContent = successText;
-              window.clearTimeout(resetLabelTimer);
-              resetLabelTimer = window.setTimeout(() => {
-                label.textContent = defaultText;
-              }, 1800);
-            }
+            renderCopyText(successText);
+            window.clearTimeout(resetTimer);
+            resetTimer = window.setTimeout(() => renderCopyText(defaultText), 1800);
           } catch (error) {
             console.warn('Copy coupon code failed:', error);
           }
@@ -2081,7 +2443,9 @@
       });
     }
 
-    function initCountdown() {
+    let countdownTimer = null;
+
+    function updateCountdown() {
       const countdown = root.querySelector('[data-u-p26-countdown]');
       if (!countdown) return;
 
@@ -2120,8 +2484,9 @@
         if (secondsEl) secondsEl.textContent = pad(seconds);
       }
 
+      if (countdownTimer) window.clearInterval(countdownTimer);
       tick();
-      setInterval(tick, 1000);
+      countdownTimer = window.setInterval(tick, 1000);
     }
 
     function initTooltipAutoHide() {
@@ -2195,7 +2560,7 @@
         const variantId = variantInput ? variantInput.value : '';
         const quantityInput = root.querySelector('[data-u-p26-qty]');
         const quantity = quantityInput ? Math.max(parseInt(quantityInput.value, 10) || 1, 1) : 1;
-        const couponBtn = root.querySelector('.u-products-2026__coupon-copy');
+        const couponBtn = root.querySelector('[data-u-p26-copy]');
         const discountCode = couponBtn ? couponBtn.dataset.uP26CopyCode || '' : '';
 
         if (!variantId) return;
@@ -2208,12 +2573,13 @@
       });
     }
 
-    updateCouponByVariant(getVariantExtraData({{ current_variant.id | json }}));
-    generateMediaHtmlForVariant({{ current_variant.id | json }});
+    updateCouponByVariant(currentVariant);
+    updateGiftsByVariant(currentVariant);
+    generateMediaHtmlForVariant(currentVariant);
     initSwatches();
     initQty();
     initCopy();
-    initCountdown();
+    updateCountdown();
     initTooltipAutoHide();
     initWarrantyPopover();
     initAjaxSubmit();
@@ -2224,6 +2590,10 @@
 {
   "name": "U Products 2026",
   "settings": [
+    {
+      "type": "header",
+      "content": "基础与布局"
+    },
     {
       "type": "product",
       "id": "product",
@@ -2282,10 +2652,14 @@
       "default": "360°"
     },
     {
+      "type": "header",
+      "content": "产品信息文案"
+    },
+    {
       "type": "text",
       "id": "sale_tag",
       "label": "顶部标签",
-      "default": "Vorverkauf (Pre-Sale)"
+      "default": "Pre-order (Pre-sale)"
     },
     {
       "type": "textarea",
@@ -2297,7 +2671,7 @@
       "type": "textarea",
       "id": "subtitle",
       "label": "默认副标题",
-      "default": "Salonpräzision für zu Hause – dermatologisch entwickelt, sicher und sichtbar effektiv."
+      "default": "Salon-quality precision at home – dermatologically developed, safe, and visibly effective."
     },
     {
       "type": "checkbox",
@@ -2309,19 +2683,27 @@
       "type": "textarea",
       "id": "tooltip_text",
       "label": "自动提示弹窗文案",
-      "default": "Die Standardmäßige Garantiezeit beträgt 2 Jahre. Die 5-jährige erweiterte Garantie gilt nur für den Air 10 Pro und muss nach dem Produktkauf manuell registriert werden."
+      "default": "The standard warranty period is 2 years. The 5-year extended warranty applies only to the Air 10 Pro and must be registered manually after purchase."
+    },
+    {
+      "type": "header",
+      "content": "价格与分期"
     },
     {
       "type": "text",
       "id": "price_tag",
       "label": "价格旁标签",
-      "default": "Early-Bird Vorbestellung"
+      "default": "Early-bird pre-order"
     },
     {
       "type": "html",
       "id": "klarna_text",
       "label": "分期说明 HTML",
-      "default": "Ab €16.63/Monat mit Klarna. 24 zinsfreie Raten möglich.*"
+      "default": "From €16.63/month with Klarna. 24 interest-free installments available.*"
+    },
+    {
+      "type": "header",
+      "content": "优惠券全局文案"
     },
     {
       "type": "image_picker",
@@ -2338,79 +2720,89 @@
       "type": "text",
       "id": "coupon_left_text",
       "label": "优惠券左侧大文案",
+      "info": "全局回退值。需要按变体切换时，请添加“优惠券变体配置”组件。",
       "default": "100€"
     },
     {
       "type": "text",
       "id": "coupon_sub_text",
       "label": "优惠券左侧小文案",
-      "default": "Rabatt"
+      "default": "Discount"
     },
     {
       "type": "text",
       "id": "countdown_label",
       "label": "倒计时标题",
-      "default": "Begrenzte Menge Verfügbar. Endet in:"
+      "default": "Limited quantity available. Ends in:"
     },
     {
       "type": "text",
       "id": "countdown_days_label",
       "label": "倒计时 Days 文案",
-      "default": "Tage"
+      "default": "Days"
     },
     {
       "type": "text",
       "id": "countdown_hours_label",
       "label": "倒计时 Hours 文案",
-      "default": "Stunden"
+      "default": "Hours"
     },
     {
       "type": "text",
       "id": "countdown_minutes_label",
       "label": "倒计时 Minutes 文案",
-      "default": "Minuten"
+      "default": "Minutes"
     },
     {
       "type": "text",
       "id": "countdown_seconds_label",
       "label": "倒计时 Seconds 文案",
-      "default": "Sekunden"
+      "default": "Seconds"
     },
     {
       "type": "text",
       "id": "countdown_end",
       "label": "倒计时结束时间",
-      "info": "格式：2026-06-15 23:59:59"
+      "info": "全局回退值，格式：2026-06-15 23:59:59。需要按变体切换时，请在“优惠券变体配置”组件中填写。"
     },
     {
       "type": "text",
       "id": "coupon_code",
       "label": "优惠码",
+      "info": "全局回退值。需要按变体切换时，请添加“优惠券变体配置”组件。",
       "default": "AIR10BO"
     },
     {
       "type": "text",
       "id": "coupon_copy_text",
       "label": "复制按钮文案",
-      "default": "Kopieren"
+      "default": "Copy"
     },
     {
       "type": "text",
       "id": "coupon_success_text",
       "label": "复制成功文案",
-      "default": "Kopiert"
+      "default": "Copied"
+    },
+    {
+      "type": "header",
+      "content": "购买按钮"
     },
     {
       "type": "text",
       "id": "add_to_cart_text",
       "label": "加购按钮文案",
-      "default": "JETZT VORBESTELLEN"
+      "default": "PRE-ORDER NOW"
     },
     {
       "type": "text",
       "id": "sold_out_text",
       "label": "售罄文案",
-      "default": "AUSVERKAUFT"
+      "default": "SOLD OUT"
+    },
+    {
+      "type": "header",
+      "content": "发货与服务"
     },
     {
       "type": "image_picker",
@@ -2421,44 +2813,218 @@
       "type": "textarea",
       "id": "shipping_notice",
       "label": "发货提示",
-      "default": "Limitierte Early-Bird-Verfügbarkeit. Voraussichtlicher Versand ab dem 15. Juni 2026 oder früher."
+      "default": "Limited early-bird availability. Estimated shipping from June 15, 2026 or earlier."
     },
     {
       "type": "text",
       "id": "warranty_popup_title",
       "label": "5年保证弹窗标题",
-      "default": "5 Jahre verlängerte Garantie"
+      "default": "5-year extended warranty"
     },
     {
       "type": "richtext",
       "id": "warranty_popup_content",
       "label": "5年保证弹窗内容",
-      "default": "<p>Die 5-jährige erweiterte Garantie gilt nur für bestimmte Produkte und muss nach dem Kauf gemäß den Aktionsbedingungen registriert werden.</p>"
+      "default": "<p>The 5-year extended warranty applies only to selected products and must be registered after purchase in accordance with the promotional terms.</p>"
     }
   ],
   "blocks": [
     {
-      "type": "subscriber_offer",
-      "name": "订阅优惠券",
+      "type": "@app"
+    },
+    {
+      "type": "sale_tag",
+      "name": "顶部标签",
       "limit": 1,
       "settings": [
         {
           "type": "text",
           "id": "text",
-          "label": "优惠说明",
-          "default": "New subscribers get"
+          "label": "文案",
+          "info": "留空时使用 section 设置中的顶部标签"
+        }
+      ]
+    },
+    {
+      "type": "product_title",
+      "name": "产品标题",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "标题文案",
+          "info": "留空时使用商品标题"
+        }
+      ]
+    },
+    {
+      "type": "product_subtitle",
+      "name": "产品副标题",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "副标题文案",
+          "info": "商品变体描述优先；无变体描述时显示此文案"
+        }
+      ]
+    },
+    {
+      "type": "product_description",
+      "name": "产品说明",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "说明文案",
+          "info": "留空时使用商品描述"
+        }
+      ]
+    },
+    {
+      "type": "purchase_area",
+      "name": "购买区域（兼容旧版）",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "add_to_cart_text",
+          "label": "加购按钮文案",
+          "info": "留空时使用 section 设置中的文案"
         },
         {
           "type": "text",
-          "id": "highlight",
+          "id": "sold_out_text",
+          "label": "售罄文案",
+          "info": "留空时使用 section 设置中的文案"
+        }
+      ]
+    },
+    {
+      "type": "variant_picker",
+      "name": "变体选择",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "选项标题",
+          "info": "留空时使用商品选项名称"
+        }
+      ]
+    },
+    {
+      "type": "price_area",
+      "name": "价格与分期",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "header",
+          "content": "价格展示"
+        },
+        {
+          "type": "text",
+          "id": "price_tag",
+          "label": "价格旁标签（全局文案）",
+          "info": "留空时使用 section 设置。若变体扩展字段 custom.price_tag 有值，则优先显示变体值。"
+        },
+        {
+          "type": "html",
+          "id": "installment_text",
+          "label": "分期说明 HTML",
+          "info": "留空时使用 section 设置中的分期说明"
+        }
+      ]
+    },
+    {
+      "type": "coupon_area",
+      "name": "优惠券与倒计时",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "header",
+          "content": "显示开关；金额、结束时间和优惠码请添加“优惠券变体配置”组件"
+        }
+      ]
+    },
+    {
+      "type": "coupon_variant",
+      "name": "优惠券变体配置",
+      "settings": [
+        {
+          "type": "text",
+          "id": "variant_id",
+          "label": "变体 ID",
+          "info": "填写 Shopify variant ID，用于切换时匹配配置。"
+        },
+        {
+          "type": "text",
+          "id": "amount",
+          "label": "优惠金额"
+        },
+        {
+          "type": "text",
+          "id": "countdown_end",
+          "label": "倒计时结束时间",
+          "info": "格式：2026-06-15 23:59:59"
+        },
+        {
+          "type": "text",
+          "id": "code",
+          "label": "优惠码"
+        }
+      ]
+    },
+    {
+      "type": "buy_buttons",
+      "name": "购买按钮",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "add_to_cart_text",
+          "label": "加购按钮文案",
+          "info": "留空时使用 section 设置中的文案"
+        },
+        {
+          "type": "text",
+          "id": "sold_out_text",
+          "label": "售罄文案",
+          "info": "留空时使用 section 设置中的文案"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_dynamic_checkout",
+          "label": "显示快捷支付按钮",
+          "default": true
+        }
+      ]
+    },
+    {
+      "type": "subscriber_coupon",
+      "name": "订阅优惠券",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "offer_intro",
+          "label": "优惠说明",
+          "default": "Neue Abonnenten erhalten"
+        },
+        {
+          "type": "text",
+          "id": "offer_highlight",
           "label": "强调文案",
-          "default": "an extra £10 off!"
+          "default": "10 € Extra-Rabatt!"
         },
         {
           "type": "text",
           "id": "code_label",
           "label": "优惠码前缀",
-          "default": "Code:"
+          "default": "Rabattcode:"
         },
         {
           "type": "text",
@@ -2470,23 +3036,42 @@
           "type": "text",
           "id": "copy_label",
           "label": "复制按钮文案",
-          "default": "COPY CODE"
+          "default": "CODE KOPIEREN"
         },
         {
           "type": "text",
           "id": "copied_label",
           "label": "复制成功文案",
-          "default": "COPIED"
+          "default": "KOPIERT"
         },
         {
           "type": "image_picker",
-          "id": "image",
-          "label": "桌面端背景图"
+          "id": "background_image",
+          "label": "电脑端背景图"
         },
         {
           "type": "image_picker",
-          "id": "mobile_image",
-          "label": "移动端背景图"
+          "id": "mobile_background_image",
+          "label": "移动端背景图",
+          "info": "只上传一张图时两端共用。两张图都留空时显示粉色渐变。"
+        }
+      ]
+    },
+    {
+      "type": "shipping_notice",
+      "name": "发货提示",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "icon",
+          "label": "图标"
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "文案",
+          "info": "留空时使用 section 设置中的发货提示"
         }
       ]
     },
@@ -2503,7 +3088,7 @@
           "type": "text",
           "id": "text",
           "label": "文案",
-          "default": "Klinisch nachgewiesen"
+          "default": "Clinically proven"
         },
         {
           "type": "checkbox",
@@ -2526,7 +3111,68 @@
           "type": "text",
           "id": "text",
           "label": "文案",
-          "default": "Kostenloser 2-Tage-Versand"
+          "default": "Free 2-day shipping"
+        }
+      ]
+    },
+    {
+      "type": "custom_liquid",
+      "name": "Custom Liquid",
+      "settings": [
+        {
+          "type": "liquid",
+          "id": "code",
+          "label": "Liquid 代码"
+        }
+      ]
+    },
+    {
+      "type": "gift_offer",
+      "name": "赠品小组件",
+      "settings": [
+        {
+          "type": "text",
+          "id": "variant_id",
+          "label": "变体 ID",
+          "info": "填写后仅在匹配该变体时显示；留空表示所有变体显示。"
+        },
+        {
+          "type": "color",
+          "id": "text_color",
+          "label": "字体颜色",
+          "info": "统一设置标题、副标题和备注颜色；留空使用原有颜色。"
+        },
+        {
+          "type": "image_picker",
+          "id": "background_image",
+          "label": "背景图片",
+          "info": "设置图片后优先显示图片，不显示背景色/渐变。"
+        },
+        {
+          "type": "color_background",
+          "id": "background_color",
+          "label": "背景色/渐变",
+          "default": "#e7f0ff"
+        },
+        {
+          "type": "image_picker",
+          "id": "gift_image",
+          "label": "赠品图片"
+        },
+        {
+          "type": "text",
+          "id": "gift_title",
+          "label": "标题"
+        },
+        {
+          "type": "text",
+          "id": "gift_subtitle",
+          "label": "副标题"
+        },
+        {
+          "type": "text",
+          "id": "gift_note",
+          "label": "备注"
         }
       ]
     }
@@ -2536,58 +3182,85 @@
       "name": "U Products 2026",
       "blocks": [
         {
+          "type": "sale_tag"
+        },
+        {
+          "type": "product_title"
+        },
+        {
+          "type": "product_subtitle"
+        },
+        {
           "type": "badge",
           "settings": {
-            "text": "Klinisch nachgewiesen"
+            "text": "Clinically proven"
           }
         },
         {
           "type": "badge",
           "settings": {
-            "text": "CE-zertifiziertes Medizinprodukt"
+            "text": "CE-certified medical device"
           }
         },
         {
           "type": "badge",
           "settings": {
-            "text": "Hautverträglich für alle Hauttöne"
+            "text": "Skin-friendly for all skin tones"
           }
         },
         {
           "type": "badge",
           "settings": {
-            "text": "5 Jahre verlängerte Garantie",
+            "text": "5-year extended warranty",
             "is_warranty_popup": true
           }
         },
         {
           "type": "badge",
           "settings": {
-            "text": "100 Tage Geld-zurück-Garantie"
+            "text": "100-day money-back guarantee"
+          }
+        },
+        {
+          "type": "product_description"
+        },
+        {
+          "type": "variant_picker"
+        },
+        {
+          "type": "price_area"
+        },
+        {
+          "type": "coupon_area"
+        },
+        {
+          "type": "buy_buttons"
+        },
+        {
+          "type": "shipping_notice"
+        },
+        {
+          "type": "service_item",
+          "settings": {
+            "text": "Free 2-day shipping"
           }
         },
         {
           "type": "service_item",
           "settings": {
-            "text": "Kostenloser 2-Tage-Versand"
+            "text": "5-year extended warranty"
           }
         },
         {
           "type": "service_item",
           "settings": {
-            "text": "5 Jahre verlängerte Garantie"
+            "text": "100-day money-back guarantee"
           }
         },
         {
           "type": "service_item",
           "settings": {
-            "text": "100 Tage Geld-zurück-Garantie"
-          }
-        },
-        {
-          "type": "service_item",
-          "settings": {
-            "text": "24/7 Kundenservice"
+            "text": "24/7 customer service"
           }
         }
       ]
