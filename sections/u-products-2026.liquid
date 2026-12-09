@@ -595,9 +595,13 @@
 
           <div class="u-products-2026__actions">
             <div class="u-products-2026__qty">
-              <button type="button" data-u-p26-qty-minus>-</button>
-              <input type="number" min="1" value="1" data-u-p26-qty>
-              <button type="button" data-u-p26-qty-plus>+</button>
+              <button type="button" data-u-p26-qty-minus aria-label="{{ 'cart.general.decrease_quantity' | t | escape }}">
+                {% render 'icon' with 'minus-big' %}
+              </button>
+              <input type="number" min="1" value="1" inputmode="numeric" data-u-p26-qty aria-label="{{ 'product.form.quantity' | t | escape }}">
+              <button type="button" data-u-p26-qty-plus aria-label="{{ 'cart.general.increase_quantity' | t | escape }}">
+                {% render 'icon' with 'plus-big' %}
+              </button>
             </div>
 
             <button
@@ -1167,16 +1171,16 @@
   #u-products-2026-{{ sid }} .u-products-2026__swatches {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: 8px;
   }
 
   #u-products-2026-{{ sid }} .u-products-2026__swatch {
-    width: 34px;
-    height: 34px;
+    width: 40px;
+    height: 40px;
     border-radius: 50%;
-    border: 1px solid #bcbcbc;
+    border: 1px solid #d9d9d9;
     background: #fff;
-    padding: 3px;
+    padding: 5px;
     cursor: pointer;
   }
 
@@ -1208,12 +1212,19 @@
   }
 
   #u-products-2026-{{ sid }} .u-products-2026__option-button {
+    min-width: min(56px, 100%);
+    min-height: 0;
+    padding: 7px 18px 9px;
+    border-color: rgb(var(--border-color, 188, 188, 188));
+    background: rgb(var(--background, 255, 255, 255));
+    color: rgb(var(--text-color, 25, 10, 10));
+    text-align: center;
     overflow-wrap: anywhere;
   }
 
   #u-products-2026-{{ sid }} .u-products-2026__option-button.is-active {
-    background: #fbfaf4;
-    box-shadow: inset 0 0 0 1px #190a0a;
+    background: rgb(var(--secondary-background, 251, 250, 244));
+    box-shadow: inset 0 0 0 1px currentColor, 0 0 0 1px currentColor;
   }
 
   #u-products-2026-{{ sid }} .u-products-2026__option :is(button, select):focus-visible {
@@ -1525,24 +1536,25 @@
 
   #u-products-2026-{{ sid }} .u-products-2026__actions {
     display: grid;
-    grid-template-columns: 120px minmax(0, 1fr);
-    gap: 8px;
+    grid-template-columns: clamp(104px, 25%, 120px) minmax(0, 1fr);
+    gap: 12px;
     margin-top: 18px;
   }
 
   #u-products-2026-{{ sid }} .u-products-2026__qty {
     display: grid;
-    grid-template-columns: 36px 1fr 36px;
+    grid-template-columns: 1fr minmax(32px, 1fr) 1fr;
     border: 1px solid #190a0a;
     border-radius: 999px;
+    background: #fff;
     overflow: hidden;
-    height: 48px;
+    min-height: 48px;
   }
 
   #u-products-2026-{{ sid }} .u-products-2026__qty button,
   #u-products-2026-{{ sid }} .u-products-2026__qty input {
     border: 0;
-    background: #fff;
+    background: transparent;
     text-align: center;
     font-size: 14px;
     color: #190a0a;
@@ -1557,11 +1569,17 @@
     cursor: pointer;
   }
 
+  #u-products-2026-{{ sid }} .u-products-2026__qty :is(button, input):focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -3px;
+  }
+
   #u-products-2026-{{ sid }} .u-products-2026__qty input {
     display: block;
     width: 100%;
-    line-height: 48px;
-    -moz-appearance: textfield;
+    font-size: 16px;
+    line-height: normal;
+    appearance: textfield;
   }
 
   #u-products-2026-{{ sid }} .u-products-2026__qty input::-webkit-outer-spin-button,
@@ -1593,6 +1611,13 @@
     margin-top: 8px;
     background: #fff;
     color: var(--u-p26-button-bg, #190a0a);
+  }
+
+  #u-products-2026-{{ sid }} .u-products-2026__atc {
+    min-width: 0;
+    padding-block: 10px;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
   }
 
   #u-products-2026-{{ sid }} :is(.u-products-2026__atc, .u-products-2026__buy-now):disabled {
@@ -2074,11 +2099,6 @@
       font-size: 11px;
     }
 
-    #u-products-2026-{{ sid }} .u-products-2026__swatch {
-      width: 28px;
-      height: 28px;
-    }
-
     #u-products-2026-{{ sid }} .u-products-2026__price {
       font-size: 20px;
     }
@@ -2193,16 +2213,7 @@
     }
 
     #u-products-2026-{{ sid }} .u-products-2026__actions {
-      grid-template-columns: 78px minmax(0, 1fr);
-    }
-
-    #u-products-2026-{{ sid }} .u-products-2026__qty {
-      height: 48px;
-      grid-template-columns: 24px 1fr 24px;
-    }
-
-    #u-products-2026-{{ sid }} .u-products-2026__qty input {
-      line-height: 48px;
+      gap: 8px;
     }
 
     #u-products-2026-{{ sid }} :is(.u-products-2026__atc, .u-products-2026__buy-now) {
