@@ -617,43 +617,76 @@
                 </div>
               {%- endif -%}
             {%- when 'gift_offer' -%}
-              {%- assign gift_variant_id = block.settings.variant_id | append: '' -%}
-              {%- assign selected_variant_id = current_variant.id | append: '' -%}
-              {%- if block.settings.gift_image != blank
-                or block.settings.gift_title != blank
-                or block.settings.gift_subtitle != blank
-                or block.settings.gift_note != blank
+              {%- liquid
+                assign gift = block.settings
+                assign gift_variant_id = gift.variant_id | append: ''
+                assign selected_variant_id = current_variant.id | append: ''
+                assign gift_value = gift.gift_value_product.selected_or_first_available_variant.price
+                assign show_gift_value = false
+                if gift_value != blank and gift_value > 0
+                  assign show_gift_value = true
+                endif
+                assign has_gift_copy = false
+                if gift.gift_title != blank or gift.gift_subtitle != blank or gift.gift_note != blank or show_gift_value
+                  assign has_gift_copy = true
+                endif
               -%}
+              {%- if gift.gift_image != blank or has_gift_copy -%}
                 <div
-                  class="p-box-gift-offer"
-                  data-u-p26-gift-variant-id="{{ block.settings.variant_id | escape }}"
-                  style="{% if block.settings.text_color != blank %}--gift-offer-text: {{ block.settings.text_color }}; {% endif %}--gift-offer-bg: {% if block.settings.background_image != blank %}url('{{ block.settings.background_image | image_url: width: 1200 | escape }}'){% else %}{{ block.settings.background_color }}{% endif %}; order: {% if has_layout_blocks %}{{ forloop.index }}{% else %}{{ gift_order }}{% endif %};"
+                  class="p-box-gift-offer{% if gift.gift_image != blank and has_gift_copy %} p-box-gift-offer--with-image{% endif %}{% if gift.gift_image != blank and gift.image_overflow != false %} p-box-gift-offer--image-overflow{% endif %}"
+                  data-u-p26-gift-variant-id="{{ gift_variant_id | escape }}"
+                  style="
+                    {% if gift.text_color != blank %}
+                      --gift-offer-text: {{ gift.text_color }};
+                      --gift-offer-note: {{ gift.text_color }};
+                    {% elsif gift.background_image == blank and gift.background_color != blank %}
+                      --gift-offer-text: #000;
+                      --gift-offer-note: #555;
+                    {% endif %}
+                    {% if gift.background_image != blank %}
+                      --gift-offer-bg: url('{{ gift.background_image | image_url: width: 1340 | escape }}');
+                    {% elsif gift.background_color != blank %}
+                      --gift-offer-bg: {{ gift.background_color }};
+                    {% endif %}
+                    order: {% if has_layout_blocks %}{{ forloop.index }}{% else %}{{ gift_order }}{% endif %};
+                  "
                   {{ block.shopify_attributes }}
                   {% if gift_variant_id != blank and gift_variant_id != selected_variant_id %}hidden{% endif %}
                 >
-                  {%- if block.settings.gift_image != blank -%}
+                  {%- if gift.gift_image != blank -%}
                     <div class="p-box-gift-offer__media">
-                      <img
-                        loading="lazy"
-                        class="p-box-gift-offer__image"
-                        width="{{ block.settings.gift_image.width }}"
-                        height="{{ block.settings.gift_image.height }}"
-                        {% render 'image-attributes', image: block.settings.gift_image %}
-                        alt="{{ block.settings.gift_image.alt | default: block.settings.gift_title | escape }}"
-                      >
+                      {%- assign gift_image_alt = gift.gift_image.alt | default: gift.gift_title -%}
+                      {{ gift.gift_image | image_url: width: 552 | image_tag: class: 'p-box-gift-offer__image', loading: 'lazy', widths: '120,184,240,368,552', sizes: '(max-width: 991px) 140px, 184px', alt: gift_image_alt }}
                     </div>
                   {%- endif -%}
-                  <div class="p-box-gift-offer__content">
-                    {%- if block.settings.gift_title != blank -%}
-                      <div class="p-box-gift-offer__title">{{ block.settings.gift_title }}</div>
-                    {%- endif -%}
-                    {%- if block.settings.gift_subtitle != blank -%}
-                      <div class="p-box-gift-offer__subtitle">{{ block.settings.gift_subtitle }}</div>
-                    {%- endif -%}
-                    {%- if block.settings.gift_note != blank -%}
-                      <div class="p-box-gift-offer__note">{{ block.settings.gift_note }}</div>
-                    {%- endif -%}
-                  </div>
+                  {%- if has_gift_copy -%}
+                    <div class="p-box-gift-offer__content">
+                      {%- if gift.gift_title != blank -%}
+                        <div class="p-box-gift-offer__title">{{ gift.gift_title }}</div>
+                      {%- endif -%}
+                      {%- if gift.gift_subtitle != blank -%}
+                        <div class="p-box-gift-offer__subtitle">{{ gift.gift_subtitle }}</div>
+                      {%- endif -%}
+                      {%- if show_gift_value or gift.gift_note != blank -%}
+                        <div class="p-box-gift-offer__note">
+                          {%- if show_gift_value -%}
+                            <span class="p-box-gift-offer__value">
+                              {%- if settings.currency_code_enabled -%}
+                                {{- gift_value | money_with_currency -}}
+                              {%- else -%}
+                                {{- gift_value | money -}}
+                              {%- endif -%}
+                              {%- if gift.gift_value_label != blank %} {{ gift.gift_value_label | escape }}{% endif -%}
+                            </span>
+                          {%- endif -%}
+                          {%- if gift.gift_note != blank -%}
+                            {% if show_gift_value %}{{ ' ' }}{% endif -%}
+                            {{- gift.gift_note -}}
+                          {%- endif -%}
+                        </div>
+                      {%- endif -%}
+                    </div>
+                  {%- endif -%}
                 </div>
               {%- endif -%}
           {%- endcase -%}
