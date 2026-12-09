@@ -331,11 +331,54 @@
                 data-u-p26-copy-default="{{ coupon_copy_text | escape }}"
                 data-u-p26-copy-success="{{ coupon_success_text | escape }}"
               >
-                <span>{{ coupon_copy_text }}</span>
-                <strong>{{ coupon_code_text }}</strong>
+                <span data-u-p26-copy-label>{{ coupon_copy_text }}</span>
+                <strong data-u-p26-copy-value>{{ coupon_code_text }}</strong>
               </button>
             </div>
           {%- endif -%}
+
+          {%- assign subscriber_offers = section.blocks | where: 'type', 'subscriber_offer' -%}
+          {%- for block in subscriber_offers -%}
+            {%- liquid
+              assign offer = block.settings
+              assign offer_code = offer.code | strip
+              assign offer_image = offer.image | default: offer.mobile_image
+            -%}
+            <div class="u-products-2026__subscriber-offer" {{ block.shopify_attributes }}>
+              {%- if offer_image != blank -%}
+                <picture class="u-products-2026__subscriber-background" aria-hidden="true">
+                  {%- if offer.mobile_image != blank and offer.image != blank -%}
+                    <source
+                      media="(max-width: 991px)"
+                      srcset="{{ offer.mobile_image | image_url: width: 400 }} 400w, {{ offer.mobile_image | image_url: width: 800 }} 800w, {{ offer.mobile_image | image_url: width: 1200 }} 1200w"
+                      sizes="calc(100vw - 32px)"
+                    >
+                  {%- endif -%}
+                  {{ offer_image | image_url: width: 1328 | image_tag: widths: '400, 664, 800, 1328', sizes: '(max-width: 991px) calc(100vw - 32px), 600px', loading: 'lazy', alt: '' }}
+                </picture>
+              {%- endif -%}
+              <div class="u-products-2026__subscriber-message">
+                {%- if offer.text != blank -%}<span>{{ offer.text | escape }}</span>{%- endif -%}
+                {%- if offer.highlight != blank -%}<strong>{{ offer.highlight | escape }}</strong>{%- endif -%}
+              </div>
+              <div class="u-products-2026__subscriber-code">
+                {%- if offer_code != blank -%}
+                  <span>{{ offer.code_label | escape }} <strong>{{ offer_code | escape }}</strong></span>
+                  {%- if offer.copy_label != blank -%}
+                    <button
+                      type="button"
+                      data-u-p26-copy
+                      data-u-p26-copy-code="{{ offer_code | escape }}"
+                      data-u-p26-copy-default="{{ offer.copy_label | escape }}"
+                      data-u-p26-copy-success="{{ offer.copied_label | escape }}"
+                    >
+                      <span data-u-p26-copy-label aria-live="polite">{{ offer.copy_label | escape }}</span>
+                    </button>
+                  {%- endif -%}
+                {%- endif -%}
+              </div>
+            </div>
+          {%- endfor -%}
 
           <div class="u-products-2026__actions">
             <div class="u-products-2026__qty">
@@ -981,6 +1024,95 @@
     font-weight: normal;
   }
 
+  #u-products-2026-{{ sid }} .u-products-2026__subscriber-offer {
+    --subscriber-divider: 54%;
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: var(--subscriber-divider) minmax(0, 1fr);
+    min-height: 50px;
+    margin-top: 18px;
+    border-radius: 5px;
+    overflow: hidden;
+    background: linear-gradient(#fff3f6, #ffe0e9);
+    color: #3f3636;
+    font-family: var(--ulike-family);
+    line-height: 1.2;
+    mask-image:
+      radial-gradient(circle at var(--subscriber-divider) top, transparent 6px, #000 7px),
+      radial-gradient(circle at var(--subscriber-divider) bottom, transparent 6px, #000 7px);
+    mask-composite: intersect;
+  }
+
+  #u-products-2026-{{ sid }} .u-products-2026__subscriber-offer::after {
+    content: '';
+    position: absolute;
+    inset: 7px auto 7px var(--subscriber-divider);
+    border-left: 1px dashed #fff;
+    pointer-events: none;
+  }
+
+  #u-products-2026-{{ sid }} .u-products-2026__subscriber-background {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+
+  #u-products-2026-{{ sid }} .u-products-2026__subscriber-background img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  #u-products-2026-{{ sid }} .u-products-2026__subscriber-message,
+  #u-products-2026-{{ sid }} .u-products-2026__subscriber-code {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    min-width: 0;
+    padding: 9px 10px;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  #u-products-2026-{{ sid }} .u-products-2026__subscriber-message {
+    gap: 2px 4px;
+    font-size: 16px;
+  }
+
+  #u-products-2026-{{ sid }} .u-products-2026__subscriber-message strong {
+    font-weight: 500;
+  }
+
+  #u-products-2026-{{ sid }} .u-products-2026__subscriber-code {
+    gap: 5px 12px;
+    font-size: 14px;
+  }
+
+  #u-products-2026-{{ sid }} .u-products-2026__subscriber-code strong {
+    color: var(--u-p26-accent, #e0004d);
+    font-weight: 600;
+  }
+
+  #u-products-2026-{{ sid }} .u-products-2026__subscriber-code button {
+    min-height: 22px;
+    max-width: 100%;
+    padding: 2px 9px;
+    border: 1px solid #190a0a;
+    border-radius: 999px;
+    color: #190a0a;
+    font-size: 13px;
+    line-height: 16px;
+    cursor: pointer;
+  }
+
+  #u-products-2026-{{ sid }} .u-products-2026__subscriber-code button:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
   #u-products-2026-{{ sid }} .u-products-2026__actions {
     display: grid;
     grid-template-columns: 120px 1fr;
@@ -1477,6 +1609,27 @@
       white-space: nowrap;
     }
 
+    #u-products-2026-{{ sid }} .u-products-2026__subscriber-offer {
+      --subscriber-divider: 52.4%;
+      min-height: 73px;
+    }
+
+    #u-products-2026-{{ sid }} .u-products-2026__subscriber-message,
+    #u-products-2026-{{ sid }} .u-products-2026__subscriber-code {
+      flex-direction: column;
+      flex-wrap: nowrap;
+      font-size: 12px;
+    }
+
+    #u-products-2026-{{ sid }} .u-products-2026__subscriber-message strong {
+      font-size: 14px;
+    }
+
+    #u-products-2026-{{ sid }} .u-products-2026__subscriber-code button {
+      font-size: 10px;
+      font-weight: 500;
+    }
+
     #u-products-2026-{{ sid }} .u-products-2026__actions {
       grid-template-columns: 78px 1fr;
     }
@@ -1869,7 +2022,7 @@
 
     function updateCouponByVariant(variantExtra) {
       const couponLeft = root.querySelector('.u-products-2026__coupon-left strong');
-      const couponCopyBtn = root.querySelector('[data-u-p26-copy]');
+      const couponCopyBtn = root.querySelector('.u-products-2026__coupon-copy');
       if (!variantExtra || !couponCopyBtn) return;
 
       const defaultCode = {{ coupon_code_text | json }};
@@ -1880,22 +2033,20 @@
       if (couponLeft && finalLeftText) couponLeft.textContent = finalLeftText;
       couponCopyBtn.dataset.uP26CopyCode = finalCode || '';
 
-      const defaultText = couponCopyBtn.dataset.uP26CopyDefault || 'Kopieren';
-      couponCopyBtn.innerHTML = '<span>' + defaultText + '</span><strong>' + (finalCode || '') + '</strong>';
+      couponCopyBtn.querySelector('[data-u-p26-copy-label]').textContent = couponCopyBtn.dataset.uP26CopyDefault;
+      couponCopyBtn.querySelector('[data-u-p26-copy-value]').textContent = finalCode || '';
     }
 
     function initCopy() {
       root.querySelectorAll('[data-u-p26-copy]').forEach((btn) => {
+        const label = btn.querySelector('[data-u-p26-copy-label]');
+        const defaultText = btn.dataset.uP26CopyDefault;
+        const successText = btn.dataset.uP26CopySuccess;
+        let resetLabelTimer;
+
         btn.addEventListener('click', async () => {
           const code = btn.dataset.uP26CopyCode || '';
-          const defaultText = btn.dataset.uP26CopyDefault || 'Kopieren';
-          const successText = btn.dataset.uP26CopySuccess || 'Kopiert';
-
           if (!code) return;
-
-          const renderCopyText = (text) => {
-            btn.innerHTML = '<span>' + text + '</span><strong>' + code + '</strong>';
-          };
 
           try {
             if (navigator.clipboard && window.isSecureContext) {
@@ -1908,12 +2059,21 @@
               input.style.left = '-9999px';
               document.body.appendChild(input);
               input.select();
-              document.execCommand('copy');
-              document.body.removeChild(input);
+              try {
+                if (!document.execCommand('copy')) throw new Error('Clipboard copy was declined');
+              } finally {
+                input.remove();
+                btn.focus();
+              }
             }
 
-            renderCopyText(successText);
-            window.setTimeout(() => renderCopyText(defaultText), 1800);
+            if (btn.dataset.uP26CopyCode === code && successText) {
+              label.textContent = successText;
+              window.clearTimeout(resetLabelTimer);
+              resetLabelTimer = window.setTimeout(() => {
+                label.textContent = defaultText;
+              }, 1800);
+            }
           } catch (error) {
             console.warn('Copy coupon code failed:', error);
           }
@@ -2035,7 +2195,7 @@
         const variantId = variantInput ? variantInput.value : '';
         const quantityInput = root.querySelector('[data-u-p26-qty]');
         const quantity = quantityInput ? Math.max(parseInt(quantityInput.value, 10) || 1, 1) : 1;
-        const couponBtn = root.querySelector('[data-u-p26-copy]');
+        const couponBtn = root.querySelector('.u-products-2026__coupon-copy');
         const discountCode = couponBtn ? couponBtn.dataset.uP26CopyCode || '' : '';
 
         if (!variantId) return;
@@ -2277,6 +2437,59 @@
     }
   ],
   "blocks": [
+    {
+      "type": "subscriber_offer",
+      "name": "订阅优惠券",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "优惠说明",
+          "default": "New subscribers get"
+        },
+        {
+          "type": "text",
+          "id": "highlight",
+          "label": "强调文案",
+          "default": "an extra £10 off!"
+        },
+        {
+          "type": "text",
+          "id": "code_label",
+          "label": "优惠码前缀",
+          "default": "Code:"
+        },
+        {
+          "type": "text",
+          "id": "code",
+          "label": "优惠码",
+          "default": "FIRST10"
+        },
+        {
+          "type": "text",
+          "id": "copy_label",
+          "label": "复制按钮文案",
+          "default": "COPY CODE"
+        },
+        {
+          "type": "text",
+          "id": "copied_label",
+          "label": "复制成功文案",
+          "default": "COPIED"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "桌面端背景图"
+        },
+        {
+          "type": "image_picker",
+          "id": "mobile_image",
+          "label": "移动端背景图"
+        }
+      ]
+    },
     {
       "type": "badge",
       "name": "顶部徽章",
