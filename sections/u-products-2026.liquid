@@ -1522,17 +1522,29 @@
   }
 
   #u-products-2026-{{ sid }} .p-box-gift-offer {
-    display: flex;
+    --gift-image-rise: 24px;
+    display: grid;
     align-items: center;
-    gap: 30px;
     width: 100%;
+    min-height: 82px;
     margin: 12px 0;
-    padding: 10px 24px 10px 60px;
-    border-radius: 8px;
-    background: var(--gift-offer-bg, #e7f0ff);
+    border-radius: 7px;
+    background: var(--gift-offer-bg, linear-gradient(90deg, #9d3046, #570e19));
     background-size: cover;
-    background-position: center;
+    background-position: right center;
     background-repeat: no-repeat;
+    color: var(--gift-offer-text, #fff);
+    font-family: var(--ulike-family);
+    container-type: inline-size;
+  }
+
+  #u-products-2026-{{ sid }} .p-box-gift-offer--with-image {
+    grid-template-columns: 35% minmax(0, 1fr);
+    column-gap: 2.6%;
+  }
+
+  #u-products-2026-{{ sid }} .p-box-gift-offer--image-overflow {
+    margin-block-start: calc(12px + var(--gift-image-rise));
   }
 
   #u-products-2026-{{ sid }} .p-box-gift-offer[hidden] {
@@ -1540,42 +1552,54 @@
   }
 
   #u-products-2026-{{ sid }} .p-box-gift-offer__media {
-    position: relative;
-    flex: 0 0 auto;
-    width: 100px;
-    line-height: 0;
+    justify-self: center;
+    width: min(calc(100% - 20px), 184px);
+    padding-block: 8px;
   }
 
-  #u-products-2026-{{ sid }} .p-box-gift-offer__image,
-  #u-products-2026-{{ sid }} .p-box-gift-offer__media img {
+  #u-products-2026-{{ sid }} .p-box-gift-offer__image {
     display: block;
     width: 100%;
-    height: auto;
+    height: 66px;
+    object-fit: contain;
+  }
+
+  #u-products-2026-{{ sid }} .p-box-gift-offer--image-overflow .p-box-gift-offer__media {
+    align-self: start;
+    margin-block-start: calc(-1 * var(--gift-image-rise));
+    padding-block: 0;
+  }
+
+  #u-products-2026-{{ sid }} .p-box-gift-offer--image-overflow .p-box-gift-offer__image {
+    height: calc(82px + var(--gift-image-rise));
+    object-position: center top;
   }
 
   #u-products-2026-{{ sid }} .p-box-gift-offer__content {
     min-width: 0;
+    padding: 10px 15% 10px 14px;
+    overflow-wrap: anywhere;
+  }
+
+  #u-products-2026-{{ sid }} .p-box-gift-offer--with-image .p-box-gift-offer__content {
+    padding-inline-start: 0;
   }
 
   #u-products-2026-{{ sid }} .p-box-gift-offer__title {
-    color: var(--gift-offer-text, #000);
-    font-size: 16px;
-    line-height: 1.25;
+    font-size: clamp(16px, 3.1cqi, 21px);
+    line-height: 1.2;
     font-weight: 500;
   }
 
   #u-products-2026-{{ sid }} .p-box-gift-offer__subtitle {
-    color: var(--gift-offer-text, #000);
-    font-size: 14px;
-    line-height: 1.35;
-    margin-top: 4px;
+    font-size: clamp(13px, 2.3cqi, 16px);
+    line-height: 1.5;
   }
 
   #u-products-2026-{{ sid }} .p-box-gift-offer__note {
-    color: var(--gift-offer-text, #878787);
-    font-size: 12px;
-    line-height: 1.35;
-    margin-top: 4px;
+    color: var(--gift-offer-note, #fdb1b1);
+    font-size: 11px;
+    line-height: 1.4;
   }
 
   #u-products-2026-{{ sid }} .u-products-2026__notice {
@@ -2018,20 +2042,32 @@
     }
 
     #u-products-2026-{{ sid }} .p-box-gift-offer {
-      gap: 12px;
-      padding: 12px 14px;
+      --gift-image-rise: 12px;
+      min-height: 122px;
+    }
+
+    #u-products-2026-{{ sid }} .p-box-gift-offer--with-image {
+      grid-template-columns: 40% minmax(0, 1fr);
+      column-gap: 4%;
     }
 
     #u-products-2026-{{ sid }} .p-box-gift-offer__media {
-      width: 100px;
+      width: min(calc(100% - 16px), 140px);
     }
 
-    #u-products-2026-{{ sid }} .p-box-gift-offer__title {
-      font-size: 14px;
+    #u-products-2026-{{ sid }} .p-box-gift-offer__image {
+      height: 96px;
     }
 
-    #u-products-2026-{{ sid }} .p-box-gift-offer__subtitle,
-    #u-products-2026-{{ sid }} .p-box-gift-offer__note {
+    #u-products-2026-{{ sid }} .p-box-gift-offer--image-overflow .p-box-gift-offer__image {
+      height: calc(122px + var(--gift-image-rise));
+    }
+
+    #u-products-2026-{{ sid }} .p-box-gift-offer__content {
+      padding-inline-end: 12px;
+    }
+
+    #u-products-2026-{{ sid }} .p-box-gift-offer__subtitle {
       font-size: 12px;
     }
 
@@ -3144,7 +3180,7 @@
           "type": "color",
           "id": "text_color",
           "label": "字体颜色",
-          "info": "统一设置标题、副标题和备注颜色；留空使用原有颜色。"
+          "info": "统一设置标题、副标题和备注颜色。留空使用卡片默认配色。"
         },
         {
           "type": "image_picker",
@@ -3156,12 +3192,20 @@
           "type": "color_background",
           "id": "background_color",
           "label": "背景色/渐变",
-          "default": "#e7f0ff"
+          "info": "留空且没有背景图时使用红色渐变。"
         },
         {
           "type": "image_picker",
           "id": "gift_image",
-          "label": "赠品图片"
+          "label": "赠品图片",
+          "info": "建议使用透明背景的赠品组合图。"
+        },
+        {
+          "type": "checkbox",
+          "id": "image_overflow",
+          "label": "赠品图片伸出卡片上沿",
+          "info": "关闭后，赠品图片会完整显示在卡片内。",
+          "default": true
         },
         {
           "type": "text",
@@ -3172,6 +3216,18 @@
           "type": "text",
           "id": "gift_subtitle",
           "label": "副标题"
+        },
+        {
+          "type": "product",
+          "id": "gift_value_product",
+          "label": "赠品价值参考商品",
+          "info": "显示参考商品默认可用变体在当前市场的价格，使用 Shopify 的币种和金额格式。"
+        },
+        {
+          "type": "text",
+          "id": "gift_value_label",
+          "label": "价格后缀",
+          "default": "value."
         },
         {
           "type": "text",
@@ -3238,7 +3294,30 @@
           "type": "coupon_area"
         },
         {
+          "type": "subscriber_coupon",
+          "settings": {
+            "offer_intro": "New subscribers get",
+            "offer_highlight": "an extra £10 off!",
+            "code_label": "Code:",
+            "copy_label": "COPY CODE",
+            "copied_label": "COPIED"
+          }
+        },
+        {
           "type": "buy_buttons"
+        },
+        {
+          "type": "gift_offer",
+          "settings": {
+            "background_image": "shopify://shop_images/Frame_2147224099_2.png",
+            "gift_image": "shopify://shop_images/Group_2085663654_ee505253-2e41-4bb1-8c87-a1c9b397cc02.png",
+            "gift_title": "Buy 1 Get 3 Gifts",
+            "gift_subtitle": "Aloe Vera Gel x1, Razor x1, IPL Goggles x1",
+            "image_overflow": true
+          }
+        },
+        {
+          "type": "shipping_notice"
         },
         {
           "type": "service_item",
