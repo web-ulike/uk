@@ -40,6 +40,7 @@
   assign coupon_area_order = 62
   assign buy_buttons_order = 63
   assign gift_order = 70
+  assign sha_order = 75
   assign service_order = 90
   assign custom_liquid_order = 100
 
@@ -706,6 +707,30 @@
                   {%- endif -%}
                 </div>
               {%- endif -%}
+            {%- when 'sha_accreditation' -%}
+              {%- if block.settings.show_card -%}
+                <div
+                  class="u-products-2026__sha"
+                  style="order: {% if has_layout_blocks %}{{ forloop.index }}{% else %}{{ sha_order }}{% endif %};"
+                  {{ block.shopify_attributes }}
+                >
+                  <div class="u-products-2026__sha-logo">
+                    {%- if block.settings.image != blank -%}
+                      {{ block.settings.image | image_url: width: 240 | image_tag: loading: 'lazy', widths: '52,80,104,160,240', sizes: '(max-width: 991px) 52px, 80px' }}
+                    {%- else -%}
+                      {% render 'product-2027-icon', icon: 'sha' %}
+                    {%- endif -%}
+                  </div>
+                  {%- if block.settings.heading != blank or block.settings.text != blank -%}
+                    <div class="u-products-2026__sha-copy">
+                      {%- if block.settings.heading != blank -%}
+                        <p class="u-products-2026__sha-heading">{{ block.settings.heading | escape }}</p>
+                      {%- endif -%}
+                      {{ block.settings.text }}
+                    </div>
+                  {%- endif -%}
+                </div>
+              {%- endif -%}
           {%- endcase -%}
         {%- endfor -%}
 
@@ -1104,7 +1129,13 @@
     border-bottom: 1px solid #ece7e7;
     padding: 20px 0;
     display: flex;
+    flex-wrap: wrap;
     gap: 42px;
+  }
+
+  #u-products-2026-{{ sid }} .u-products-2026__option {
+    min-width: 0;
+    max-width: 100%;
   }
 
   #u-products-2026-{{ sid }} .u-products-2026__option-name {
@@ -1116,6 +1147,7 @@
 
   #u-products-2026-{{ sid }} .u-products-2026__swatches {
     display: flex;
+    flex-wrap: wrap;
     gap: 10px;
   }
 
@@ -1135,10 +1167,39 @@
     height: 100%;
     border-radius: 50%;
     background: var(--swatch-bg, #ddd);
+    background-position: center;
+    background-size: cover;
   }
 
-  #u-products-2026-{{ sid }} .u-products-2026__swatch.is-active {
+  #u-products-2026-{{ sid }} .u-products-2026__swatch.is-active,
+  #u-products-2026-{{ sid }} .u-products-2026__option-button.is-active {
     border-color: #190a0a;
+  }
+
+  #u-products-2026-{{ sid }} .u-products-2026__option-button,
+  #u-products-2026-{{ sid }} .u-products-2026__option-select {
+    max-width: 100%;
+    min-height: 36px;
+    padding: 6px 12px;
+    border: 1px solid #bcbcbc;
+    border-radius: var(--button-border-radius, 4px);
+    background: #fff;
+    color: #190a0a;
+    cursor: pointer;
+  }
+
+  #u-products-2026-{{ sid }} .u-products-2026__option-button {
+    overflow-wrap: anywhere;
+  }
+
+  #u-products-2026-{{ sid }} .u-products-2026__option-button.is-active {
+    background: #fbfaf4;
+    box-shadow: inset 0 0 0 1px #190a0a;
+  }
+
+  #u-products-2026-{{ sid }} .u-products-2026__option :is(button, select):focus-visible {
+    outline: 2px solid #190a0a;
+    outline-offset: 2px;
   }
 
   #u-products-2026-{{ sid }} .u-products-2026__price-row {
@@ -1619,6 +1680,48 @@
     line-height: 1.4;
   }
 
+  #u-products-2026-{{ sid }} .u-products-2026__sha {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-top: 18px;
+    padding: 16px 18px;
+    border-radius: 8px;
+    background: #fbfaf4;
+    color: #3f3636;
+    font-size: 14px;
+    line-height: 1.35;
+  }
+
+  #u-products-2026-{{ sid }} .u-products-2026__sha-logo {
+    flex: 0 0 80px;
+  }
+
+  #u-products-2026-{{ sid }} .u-products-2026__sha-logo img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  #u-products-2026-{{ sid }} .u-products-2026__sha-copy {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  #u-products-2026-{{ sid }} .u-products-2026__sha-copy p {
+    margin: 0;
+  }
+
+  #u-products-2026-{{ sid }} .u-products-2026__sha-heading {
+    font-family: Bodoni-Book, Georgia, serif;
+    font-size: 22px;
+    line-height: 1.15;
+  }
+
+  #u-products-2026-{{ sid }} .u-products-2026__sha-copy .u-products-2026__sha-heading + * {
+    margin-top: 6px;
+  }
+
   #u-products-2026-{{ sid }} .u-products-2026__notice {
     margin-top: 18px;
     background: #FBFAF4;
@@ -2088,6 +2191,20 @@
       font-size: 12px;
     }
 
+    #u-products-2026-{{ sid }} .u-products-2026__sha {
+      gap: 13px;
+      padding: 12px 16px;
+      font-size: 12px;
+    }
+
+    #u-products-2026-{{ sid }} .u-products-2026__sha-logo {
+      flex-basis: 52px;
+    }
+
+    #u-products-2026-{{ sid }} .u-products-2026__sha-heading {
+      font-size: 16px;
+    }
+
     #u-products-2026-{{ sid }} .u-products-2026__notice {
       padding: 16px;
       font-size: 12px;
@@ -2171,9 +2288,7 @@
         featured_media_id: {{ variant.featured_media.id | json }},
         featured_media_position: {{ variant.featured_media.position | default: 1 | json }},
         description: {% if variant.metafields.custom.variant_description != blank %}{{ variant.metafields.custom.variant_description | json }}{% elsif variant.metafields.custom.product_description != blank %}{{ variant.metafields.custom.product_description | json }}{% elsif subtitle_block.settings.text != blank %}{{ subtitle_block.settings.text | json }}{% else %}{{ st.subtitle | json }}{% endif %},
-        option1: {{ variant.option1 | json }},
-        option2: {{ variant.option2 | json }},
-        option3: {{ variant.option3 | json }}
+        options: {{ variant.options | json }}
       });
     {% endfor %}
 
@@ -2209,8 +2324,6 @@
 
     const currentVariantId = {{ current_variant.id | json }};
     const currentVariant = variants.find((variant) => variant.id === currentVariantId);
-    const optionKeys = ['option1', 'option2', 'option3'];
-    const selectedOptions = optionKeys.map((key) => currentVariant?.[key]);
 
     function formatMoney(cents) {
       if (window.Shopify && typeof Shopify.formatMoney === 'function') {
@@ -2392,29 +2505,51 @@
       generateMediaHtmlForVariant(variant);
     }
 
-    function initSwatches() {
-      root.querySelectorAll('[data-u-p26-option-value]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const optionIndex = Number(btn.dataset.uP26OptionIndex) - 1;
-          const value = btn.dataset.uP26OptionValue;
-          const variant = variants.find((item) => optionKeys.every((key, index) => {
-            return item[key] === (index === optionIndex ? value : selectedOptions[index]);
-          }));
-          if (!variant || String(variant.id) === variantInput?.value) return;
+    function initVariantPicker() {
+      if (!currentVariant) return;
 
-          selectedOptions[optionIndex] = value;
+      let selectedVariant = currentVariant;
+      const groups = root.querySelectorAll('[data-u-p26-option-position]');
 
-          const group = btn.closest('[data-u-p26-option-position]');
-          if (group) {
-            group.querySelectorAll('[data-u-p26-option-value]').forEach((item) => item.classList.remove('is-active'));
-          }
+      function selectOption(optionIndex, value) {
+        const desiredOptions = selectedVariant.options.slice();
+        desiredOptions[optionIndex] = value;
+        const candidates = variants.filter((variant) => variant.options[optionIndex] === value);
+        const exactMatch = candidates.find((variant) => variant.options.every((option, index) => option === desiredOptions[index]));
 
-          btn.classList.add('is-active');
+        function matchScore(variant) {
+          const matchingOptions = variant.options.filter((option, index) => option === desiredOptions[index]).length;
+          return matchingOptions + (variant.available ? desiredOptions.length : 0);
+        }
 
-          const label = root.querySelector(`[data-u-p26-option-label="${optionIndex + 1}"]`);
-          if (label) label.textContent = value;
+        const variant = exactMatch || candidates.reduce((best, candidate) =>
+          !best || matchScore(candidate) > matchScore(best) ? candidate : best, null) || selectedVariant;
 
-          updateVariant(variant);
+        groups.forEach((group) => {
+          const index = Number(group.dataset.uP26OptionPosition) - 1;
+          const selectedValue = variant.options[index];
+          const select = group.querySelector('[data-u-p26-option-select]');
+          const label = group.querySelector('[data-u-p26-option-label]');
+          if (select) select.value = selectedValue;
+          if (label) label.textContent = selectedValue;
+          group.querySelectorAll('[data-u-p26-option-value]').forEach((button) => {
+            const active = button.dataset.uP26OptionValue === selectedValue;
+            button.classList.toggle('is-active', active);
+            button.setAttribute('aria-pressed', String(active));
+          });
+        });
+
+        if (variant.id === selectedVariant.id) return;
+        selectedVariant = variant;
+        updateVariant(variant);
+      }
+
+      groups.forEach((group) => {
+        const optionIndex = Number(group.dataset.uP26OptionPosition) - 1;
+        const select = group.querySelector('[data-u-p26-option-select]');
+        if (select) select.addEventListener('change', () => selectOption(optionIndex, select.value));
+        group.querySelectorAll('[data-u-p26-option-value]').forEach((button) => {
+          button.addEventListener('click', () => selectOption(optionIndex, button.dataset.uP26OptionValue));
         });
       });
     }
@@ -2654,7 +2789,7 @@
     updateCouponByVariant(currentVariant);
     updateGiftsByVariant(currentVariant);
     generateMediaHtmlForVariant(currentVariant);
-    initSwatches();
+    initVariantPicker();
     initQty();
     initCopy();
     updateCountdown();
@@ -2961,10 +3096,37 @@
       "limit": 1,
       "settings": [
         {
+          "type": "select",
+          "id": "selector_mode",
+          "label": "规格选择样式",
+          "options": [
+            { "value": "block", "label": "文字按钮" },
+            { "value": "dropdown", "label": "下拉菜单" }
+          ],
+          "default": "block"
+        },
+        {
+          "type": "select",
+          "id": "color_mode",
+          "label": "颜色选择样式",
+          "options": [
+            { "value": "color", "label": "色块" },
+            { "value": "block", "label": "文字按钮" },
+            { "value": "dropdown", "label": "下拉菜单" }
+          ],
+          "default": "color"
+        },
+        {
+          "type": "text",
+          "id": "color_option_name",
+          "label": "自定义颜色选项名称",
+          "info": "商品用自定义名称标记颜色时，填写与 Shopify 商品选项一致的名称。"
+        },
+        {
           "type": "text",
           "id": "label",
           "label": "选项标题",
-          "info": "留空时使用商品选项名称"
+          "info": "用于颜色选项或只有一组的选项。留空时使用 Shopify 商品选项名称。"
         }
       ]
     },
@@ -3109,6 +3271,36 @@
           "id": "mobile_background_image",
           "label": "移动端背景图",
           "info": "只上传一张图时两端共用。两张图都留空时显示粉色渐变。"
+        }
+      ]
+    },
+    {
+      "type": "sha_accreditation",
+      "name": "SHA 认证",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_card",
+          "label": "显示 SHA 认证",
+          "default": false
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "认证图片"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "标题",
+          "default": "Accredited by Skin Health Alliance (SHA)"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "说明文案",
+          "default": "<p>Independently reviewed by dermatologists for skin compatibility.</p>"
         }
       ]
     },
@@ -3336,6 +3528,9 @@
             "gift_subtitle": "Aloe Vera Gel x1, Razor x1, IPL Goggles x1",
             "image_overflow": true
           }
+        },
+        {
+          "type": "sha_accreditation"
         },
         {
           "type": "shipping_notice"
