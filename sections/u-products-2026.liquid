@@ -321,6 +321,9 @@
                 <div class="u-products-2026__badge" {{ block.shopify_attributes }}>
                   {%- if b.icon != blank -%}
                     {{ b.icon | image_url: width: 32 | image_tag: loading: 'lazy' }}
+                  {%- elsif b.builtin_icon != blank and b.builtin_icon != 'none' -%}
+                    {%- assign badge_icon_scope = sid | append: '-' | append: block.id -%}
+                    {% render 'product-2027-icon', icon: b.builtin_icon, scope: badge_icon_scope %}
                   {%- endif -%}
 
                   {%- if b.is_warranty_popup and b.warranty_popup_content != blank -%}
@@ -768,6 +771,9 @@
                 <div class="u-products-2026__service" {{ block.shopify_attributes }}>
                   {%- if block.settings.icon != blank -%}
                     {{ block.settings.icon | image_url: width: 36 | image_tag: loading: 'lazy' }}
+                  {%- elsif block.settings.builtin_icon != blank and block.settings.builtin_icon != 'none' -%}
+                    {%- assign service_icon_scope = sid | append: '-' | append: block.id -%}
+                    {% render 'product-2027-icon', icon: block.settings.builtin_icon, scope: service_icon_scope %}
                   {%- endif -%}
                   <span>{{ block.settings.text }}</span>
                 </div>
@@ -785,7 +791,7 @@
   #u-products-2026-{{ sid }} {
     background: var(--u-p26-bg, #fff);
     color: #190a0a;
-    padding: 60px 0 50px;
+    padding: 48px 0;
   }
 
   #u-products-2026-{{ sid }} * {
@@ -794,22 +800,26 @@
 
   #u-products-2026-{{ sid }} .u-products-2026__container {
     width: 100%;
+    max-width: 1920px;
     margin: 0 auto;
+    padding-inline: 60px;
   }
 
   #u-products-2026-{{ sid }} .u-products-2026__grid {
+    --product-column-gap: 40px;
     display: grid;
-    grid-template-columns: 55% 45%;
-    gap: 30px;
+    grid-template-columns: minmax(0, calc(min(1000px, 60%) - var(--product-column-gap))) minmax(0, 40%);
+    gap: var(--product-column-gap);
     align-items: start;
   }
 
   #u-products-2026-{{ sid }} .u-products-2026__media {
     display: grid;
-    grid-template-columns: 70px 1fr;
-    gap: 30px;
+    grid-template-columns: 70px minmax(0, 1fr);
+    gap: 10px;
+    min-width: 0;
     position: sticky;
-    top: 90px;
+    top: 110px;
   }
 
   #u-products-2026-{{ sid }} .u-products-2026__thumbs-wrap {
@@ -930,7 +940,7 @@
 
   #u-products-2026-{{ sid }} .u-products-2026__info {
     position: relative;
-    max-width: 600px;
+    min-width: 0;
     display: flex;
     flex-direction: column;
   }
@@ -989,7 +999,8 @@
     line-height: 1.2;
   }
 
-  #u-products-2026-{{ sid }} .u-products-2026__badge img {
+  #u-products-2026-{{ sid }} .u-products-2026__badge > :is(img, svg) {
+    flex-shrink: 0;
     width: 18px;
     height: 18px;
     object-fit: contain;
@@ -1249,6 +1260,20 @@
 
   #u-products-2026-{{ sid }} .u-products-2026__installment p {
     margin: 0;
+  }
+
+  #u-products-2026-{{ sid }} .u-products-2026__installment-logo {
+    white-space: nowrap;
+  }
+
+  #u-products-2026-{{ sid }} .u-products-2026__installment img {
+    display: inline-block;
+    width: auto;
+    max-width: calc(100% - 6px);
+    height: 18px;
+    margin-inline-start: 6px;
+    object-fit: contain;
+    vertical-align: middle;
   }
 
   #u-products-2026-{{ sid }} .u-products-2026__coupon {
@@ -1798,7 +1823,7 @@
     grid-column: 3;
   }
 
-  #u-products-2026-{{ sid }} .u-products-2026__service img {
+  #u-products-2026-{{ sid }} .u-products-2026__service > :is(img, svg) {
     width: 22px;
     height: 22px;
     object-fit: contain;
@@ -1854,6 +1879,20 @@
   #u-products-2026-{{ sid }} .u-products-2026__modal-content {
     font-size: 14px;
     line-height: 1.6;
+  }
+
+  @media (max-width: 1520px) {
+    #u-products-2026-{{ sid }} {
+      padding-block: 30px;
+    }
+
+    #u-products-2026-{{ sid }} .u-products-2026__container {
+      padding-inline: 40px;
+    }
+
+    #u-products-2026-{{ sid }} .u-products-2026__grid {
+      --product-column-gap: 2%;
+    }
   }
 
   @media (max-width: 991px) {
@@ -1924,7 +1963,7 @@
     }
 
     #u-products-2026-{{ sid }} .u-products-2026__info {
-      padding: 30px 16px 0;
+      padding: 10px 16px;
     }
 
     #u-products-2026-{{ sid }} .u-products-2026__subscriber-coupon {
@@ -2032,6 +2071,10 @@
 
     #u-products-2026-{{ sid }} .u-products-2026__price {
       font-size: 20px;
+    }
+
+    #u-products-2026-{{ sid }} .u-products-2026__installment img {
+      height: 16px;
     }
 
     #u-products-2026-{{ sid }} .u-products-2026__price-tag {
@@ -2233,7 +2276,7 @@
       font-size: 12px;
     }
 
-    #u-products-2026-{{ sid }} .u-products-2026__service img {
+    #u-products-2026-{{ sid }} .u-products-2026__service > :is(img, svg) {
       width: 18px;
       height: 18px;
     }
@@ -3332,6 +3375,20 @@
           "label": "图标"
         },
         {
+          "type": "select",
+          "id": "builtin_icon",
+          "label": "内置图标",
+          "info": "未上传图标时显示。",
+          "options": [
+            { "value": "none", "label": "无" },
+            { "value": "clinical", "label": "临床验证" },
+            { "value": "ce", "label": "CE 认证" },
+            { "value": "guarantee", "label": "退款保障" },
+            { "value": "skin", "label": "皮肤适用性" }
+          ],
+          "default": "none"
+        },
+        {
           "type": "text",
           "id": "text",
           "label": "文案",
@@ -3359,6 +3416,20 @@
           "type": "image_picker",
           "id": "icon",
           "label": "图标"
+        },
+        {
+          "type": "select",
+          "id": "builtin_icon",
+          "label": "内置图标",
+          "info": "未上传图标时显示。",
+          "options": [
+            { "value": "none", "label": "无" },
+            { "value": "shipping", "label": "配送" },
+            { "value": "refund", "label": "退款保障" },
+            { "value": "warranty", "label": "保修" },
+            { "value": "support", "label": "客服" }
+          ],
+          "default": "none"
         },
         {
           "type": "text",
@@ -3538,25 +3609,29 @@
         {
           "type": "service_item",
           "settings": {
-            "text": "Free 2-day shipping"
+            "text": "Free 2-day shipping",
+            "builtin_icon": "shipping"
           }
         },
         {
           "type": "service_item",
           "settings": {
-            "text": "5-year extended warranty"
+            "text": "5-year extended warranty",
+            "builtin_icon": "warranty"
           }
         },
         {
           "type": "service_item",
           "settings": {
-            "text": "100-day money-back guarantee"
+            "text": "100-day money-back guarantee",
+            "builtin_icon": "refund"
           }
         },
         {
           "type": "service_item",
           "settings": {
-            "text": "24/7 customer service"
+            "text": "24/7 customer service",
+            "builtin_icon": "support"
           }
         }
       ]
