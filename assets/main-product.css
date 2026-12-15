@@ -1968,7 +1968,7 @@ justify-content: end;
   padding: var(--gift-card-padding-block) 24px;
   border-radius: 8px;
   color: var(--main-product-gift-text, inherit);
-  background: var(--main-product-gift-color, transparent) var(--main-product-gift-background, none) center / 100% auto repeat-y;
+  background: var(--main-product-gift-color, transparent) var(--main-product-gift-background, none) center / cover no-repeat;
 }
 
 .product-diy .main-product__gift:has(> img) {
@@ -2207,15 +2207,26 @@ justify-content: end;
   }
 
   .product-diy .main-product__gift--overflow:has(> img) {
-    gap: 20px;
-    padding-inline: 24px;
+    --gift-image-overhang: 24px;
+    --gift-image-offset: calc(-1 * (var(--gift-card-padding-block) + var(--gift-image-overhang)));
+    display: grid;
+    grid-template-columns: min(var(--main-product-gift-overflow-width, 184px), 46%) minmax(0, 1fr);
+    gap: 28px;
+    min-height: 82px;
+    margin-block-start: var(--gift-image-overhang);
+    padding-inline: 40px 24px;
+    overflow: visible;
   }
 
   .product-diy .main-product__gift--overflow > img {
-    width: var(--main-product-gift-overflow-width, 184px);
-    max-width: 26%;
-    max-height: 84px;
-    object-fit: contain;
+    position: relative;
+    inset-block-start: var(--gift-image-offset);
+    align-self: flex-start;
+    justify-self: center;
+    width: auto;
+    max-width: 100%;
+    max-height: 106px;
+    margin-block-end: var(--gift-image-offset);
   }
 
   .product-diy .main-product__gift .main-product__detail-heading {
@@ -2343,6 +2354,12 @@ justify-content: end;
     --gift-card-padding-block: 12px;
     gap: 12px;
     padding: var(--gift-card-padding-block) 14px;
+  }
+
+  .product-diy .main-product__gift--overflow > img {
+    width: auto;
+    max-width: min(100px, 30%);
+    max-height: 58px;
   }
 
   .product-diy .main-product__gift .main-product__detail-heading {
