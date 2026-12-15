@@ -572,6 +572,13 @@ var ProductNewPage = (() => {
     }
   }
 
+  // UK 异步加载 Swiper，首次渲染时脚本可能尚未就绪。
+  if (typeof Swiper === 'undefined' && galleryFormId()) {
+    window.addEventListener('load', () => {
+      if (!swiperMain && galleryFormId()) initImages();
+    }, { once: true });
+  }
+
   $(bindEvents);
   return { renderVariant, initImages };
 })();
