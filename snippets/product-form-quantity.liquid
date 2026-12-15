@@ -1,0 +1,41 @@
+{%- if request.page_type != 'password' and product.available -%}
+  {%- assign selector_tag = 'quantity-selector' -%}
+  {%- if main_product_layout -%}
+    {%- assign selector_tag = 'div' -%}
+  {%- endif -%}
+  <div class="product-form__quantity" {{ block.shopify_attributes }}>
+    <span class="product-form__quantity-label">{{ 'product.form.quantity' | t }}:</span>
+
+    <{{ selector_tag }} class="quantity-selector"{% if main_product_layout %} data-main-product-quantity{% endif %}>
+      <button type="button" class="quantity-selector__button"{% if main_product_layout %} data-quantity-step="-1"{% endif %}>
+        <span class="visually-hidden">{{ 'cart.general.decrease_quantity' | t }}</span>
+        {%- render 'icon' with 'minus-big' -%}
+      </button>
+
+      <input
+        type="{% if main_product_layout %}number{% else %}text{% endif %}"
+        form="{{ product_form_id }}"
+        {% unless main_product_layout %}is="input-number"{% endunless %}
+        class="quantity-selector__input"
+        inputmode="numeric"
+        name="quantity"
+        autocomplete="off"
+        min="1"
+        value="1"
+        {% unless main_product_layout %}size="2"{% endunless %}
+        aria-label="{{ 'product.form.quantity' | t | escape }}"
+      >
+
+      <button type="button" class="quantity-selector__button"{% if main_product_layout %} data-quantity-step="1"{% endif %}>
+        <span class="visually-hidden">{{ 'cart.general.increase_quantity' | t }}</span>
+        {%- render 'icon' with 'plus-big' -%}
+      </button>
+    </{{ selector_tag }}>
+    {%- if product.id == 7914926145777 -%}
+      <span class="coupon-txt">Buy 2, get extra $70 off</span>
+    {%- elsif product.id == 7778910372081 -%}
+      <span class="coupon-txt">Buy 2, get extra $70 off</span>
+    {%- endif -%}
+    <!-- <span class="coupon-txt">Use code to get $60 OFF</span> -->
+  </div>
+{%- endif -%}

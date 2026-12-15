@@ -1,0 +1,52 @@
+{%- assign buy_buttons_block = section.blocks | where: 'type', 'buy_buttons' | first -%}
+{%- if buy_buttons_block != blank -%}
+  {%- liquid
+    assign product_form_id = 'product-form-' | append: section.id | append: '-' | append: product.id
+    assign variant = product.selected_or_first_available_variant
+    assign title_block = section.blocks | where: 'type', 'product_title' | first
+    assign button_text = 'product.form.add_to_cart' | t
+    if product.template_suffix == 'pre-order'
+      assign button_text = 'product.form.pre_order' | t
+    endif
+    assign button_text = buy_buttons_block.settings.add_to_cart_text | default: button_text
+    assign sold_out_text = 'product.form.sold_out' | t
+    assign sold_out_text = buy_buttons_block.settings.sold_out_text | default: sold_out_text
+  -%}
+  <product-sticky-form form-id="{{ product_form_id }}" class="product-sticky-form main-product__sticky" hidden>
+    <div class="container">
+      <div class="product-sticky-form__inner">
+        <div class="main-product__sticky-info">
+          <span class="main-product__sticky-title">{{ title_block.settings.text | default: product.title | escape }}</span>
+          <div class="main-product__sticky-prices">
+            {%- render 'main-product-price', variant: variant, sticky: true -%}
+          </div>
+        </div>
+        <div
+          class="main-product__sticky-action"
+          data-main-product-purchase
+          data-available="{{ variant.available }}"
+        >
+          <fieldset data-main-product-stock-control{% unless variant.available %} disabled{% endunless %}>
+            <button
+              id="StickyAddToCart"
+              is="loader-button"
+              form="{{ product_form_id }}"
+              type="{% if variant.available %}submit{% else %}button{% endif %}"
+              class="button product-form__add-button main-product__sticky-button"
+              data-product-add-to-cart-button
+              data-use-primary
+              data-button-content="{{ button_text | escape }}"
+              data-sold-out-content="{{ sold_out_text | escape }}"
+            >
+              {%- if variant.available -%}
+                {{- button_text | escape -}}
+              {%- else -%}
+                {{- sold_out_text | escape -}}
+              {%- endif -%}
+            </button>
+          </fieldset>
+        </div>
+      </div>
+    </div>
+  </product-sticky-form>
+{%- endif -%}

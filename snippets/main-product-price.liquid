@@ -1,0 +1,66 @@
+{%- liquid
+  assign display_price = variant.price
+  assign display_compare_price = variant.compare_at_price
+  assign page_price = variant.metafields.custom.page_price.value | default: variant.metafields.custom.page_price | append: '' | strip
+  assign original_price_only = variant.metafields.custom.isOriginalPrice.value | default: variant.metafields.custom.isOriginalPrice, allow_false: true | append: '' | strip | downcase
+
+  if page_price != blank and original_price_only != 'true'
+    assign display_price = page_price | times: 100 | round
+    assign display_compare_price = variant.price
+  endif
+
+  assign savings = ''
+  if display_compare_price != blank and display_compare_price > display_price
+    assign savings = display_compare_price | minus: display_price | times: 100.0 | divided_by: display_compare_price | round | append: '%'
+  endif
+
+  if settings.currency_code_enabled
+    assign formatted_price = display_price | money_with_currency
+    assign formatted_compare_price = display_compare_price | money_with_currency
+  else
+    assign formatted_price = display_price | money
+    assign formatted_compare_price = display_compare_price | money
+  endif
+-%}
+
+{%- if sticky -%}
+  <span data-main-product-sticky-price>{{- formatted_price -}}</span>
+  <span
+    class="main-product__sticky-discount"
+    data-main-product-sticky-discount="{{ 'collection.product.discount_html' | t: savings: '__savings__' | escape }}"
+    {% if savings == blank %}hidden{% endif %}
+  >
+    {%- if savings != blank -%}{{ 'collection.product.discount_html' | t: savings: savings | escape }}{%- endif -%}
+  </span>
+{%- else -%}
+  <span class="price price--large{% if savings != blank %} price--highlight{% endif %}">
+    <span class="visually-hidden">
+      {%- if savings != blank -%}
+        {{- 'product.general.sale_price' | t -}}
+      {%- else -%}
+        {{- 'product.general.regular_price' | t -}}
+      {%- endif -%}
+    </span>
+    <span data-main-product-price-value data-savings="{{ savings }}">{{- formatted_price -}}</span>
+  </span>
+  {%- if savings != blank -%}
+    <span class="price price--compare">
+      <span class="visually-hidden">{{ 'product.general.regular_price' | t }}</span>
+      {{- formatted_compare_price -}}
+    </span>
+  {%- endif -%}
+  {%- if variant.unit_price_measurement -%}
+    <div class="price text--subdued">
+      <div class="unit-price-measurement">
+        <span class="unit-price-measurement__price">{{ variant.unit_price | money }}</span>
+        <span class="unit-price-measurement__separator">/</span>
+        {%- if variant.unit_price_measurement.reference_value != 1 -%}
+          <span class="unit-price-measurement__reference-value">{{ variant.unit_price_measurement.reference_value }}</span>
+        {%- endif -%}
+        <span class="unit-price-measurement__reference-unit">
+          {{- variant.unit_price_measurement.reference_unit -}}
+        </span>
+      </div>
+    </div>
+  {%- endif -%}
+{%- endif -%}

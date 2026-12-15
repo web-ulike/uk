@@ -1,0 +1,76 @@
+{%- assign campaign_coupon = false -%}
+{%- if block.settings.countdown_end != blank or block.settings.background_image != blank -%}
+  {%- assign campaign_coupon = true -%}
+{%- endif -%}
+{%- if campaign_coupon -%}
+  {%- if block.settings.background_image != blank -%}
+    {%- assign campaign_background_url = block.settings.background_image | image_url: width: 1400 -%}
+  {%- else -%}
+    {%- assign campaign_background_url = 'https://fr.ulike.com/cdn/shop/files/Mask_group_5.png?v=1796813534&width=1400' -%}
+  {%- endif -%}
+{%- endif -%}
+<div
+  class="main-product__coupon{% if campaign_coupon %} main-product__coupon--campaign{% elsif block.type == 'coupon_card' %} main-product__coupon--card{% endif %}"
+  {% if campaign_coupon %}
+    style="--main-product-coupon-background: url('{{ campaign_background_url | escape }}');"
+  {% endif %}
+  {{ block.shopify_attributes }}
+>
+  <div class="main-product__coupon-copy">
+    {%- if block.settings.offer != blank or block.settings.offer_highlight != blank -%}
+      <span class="main-product__coupon-offer">
+        {{- block.settings.offer | escape -}}
+        {%- if block.settings.offer_highlight != blank -%}
+          {% if block.settings.offer != blank %}{{ ' ' }}{% endif %}<strong>{{ block.settings.offer_highlight | escape }}</strong>
+        {%- endif -%}
+      </span>
+    {%- endif -%}
+    {%- if block.settings.caption != blank -%}
+      <span class="main-product__coupon-caption">{{ block.settings.caption | escape }}</span>
+    {%- endif -%}
+    {%- unless campaign_coupon or block.type == 'coupon_card' -%}
+      <code>{{ block.settings.code | escape }}</code>
+    {%- endunless -%}
+  </div>
+
+  {%- if block.settings.countdown_end != blank -%}
+    <ulike-coupon-countdown class="main-product__coupon-countdown" data-end="{{ block.settings.countdown_end | escape }}" hidden>
+      {%- if block.settings.countdown_label != blank -%}
+        <div>{{ block.settings.countdown_label | escape }}</div>
+      {%- endif -%}
+      <div class="main-product__coupon-time">
+        {%- assign countdown_units = 'days,hours,minutes,seconds' | split: ',' -%}
+        {%- for unit in countdown_units -%}
+          {%- assign label_key = 'countdown_' | append: unit | append: '_label' -%}
+          <span>
+            <strong data-countdown-part="{{ unit }}">00</strong>
+            <span class="main-product__coupon-time-label">{{ block.settings[label_key] | escape }}</span>
+          </span>
+        {%- endfor -%}
+      </div>
+    </ulike-coupon-countdown>
+  {%- endif -%}
+
+  {%- capture copy_button -%}
+    <button type="button" class="main-product__coupon-button" data-main-product-copy="{{ block.settings.code | escape }}">
+      <span data-main-product-copy-label>{{ block.settings.copy_label | escape }}</span>
+      {%- if campaign_coupon -%}
+        <code>{{ block.settings.code | escape }}</code>
+      {%- endif -%}
+    </button>
+  {%- endcapture -%}
+  {%- if block.type == 'coupon_card' -%}
+    <div class="main-product__coupon-redemption">
+      <span class="main-product__coupon-code">
+        {%- if block.settings.code_label != blank -%}
+          {{ block.settings.code_label | escape }}{{ ' ' }}
+        {%- endif -%}
+        <code>{{ block.settings.code | escape }}</code>
+      </span>
+      {{- copy_button -}}
+    </div>
+  {%- else -%}
+    {{- copy_button -}}
+  {%- endif -%}
+  <span class="visually-hidden" role="status" data-copy-status="{{ block.settings.copied_label | escape }}"></span>
+</div>
