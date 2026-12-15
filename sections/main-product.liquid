@@ -1,672 +1,78 @@
 {%- unless template.suffix contains 'quick-buy' -%}
   {{ 'main-product.css' | asset_url | stylesheet_tag }}
-  {%- liquid
-    assign se_id = section.id
-    assign se_bks = section.blocks
-    assign se_stts = section.settings
-  -%}
+  <script src="{{ 'product-new.js' | asset_url }}" defer></script>
+  
+  {%- comment -%}主题编辑器中的按钮颜色和分期显示开关按组件实例输出。{%- endcomment -%}
   <style>
-        #shopify-section-{{ section.id }} {
-          {%- assign buy_buttons_block = section.blocks | where: 'type', 'buy_buttons' | first -%}
+    #shopify-section-{{ section.id }} {
+      {%- liquid
+        assign buy_buttons_block = section.blocks | where: 'type', 'buy_buttons' | first
+        assign primary_button_background = settings.primary_button_background
+        assign primary_button_text_color = settings.primary_button_text_color
+        assign secondary_button_background = settings.secondary_button_background
+        assign secondary_button_text_color = settings.secondary_button_text_color
 
-          {%- if buy_buttons_block.settings.show_payment_button -%}
-            {%- if buy_buttons_block.settings.atc_button_background == 'rgba(0,0,0,0)' -%}
-              {%- assign secondary_button_background = settings.secondary_button_background -%}
-            {%- else -%}
-              {%- assign secondary_button_background = buy_buttons_block.settings.atc_button_background -%}
-            {%- endif -%}
+        if buy_buttons_block != blank
+          if buy_buttons_block.settings.show_payment_button
+            if buy_buttons_block.settings.atc_button_background != 'rgba(0,0,0,0)'
+              assign secondary_button_background = buy_buttons_block.settings.atc_button_background
+            endif
+            if buy_buttons_block.settings.atc_button_text_color != 'rgba(0,0,0,0)'
+              assign secondary_button_text_color = buy_buttons_block.settings.atc_button_text_color
+            endif
+            if buy_buttons_block.settings.buy_now_button_background != 'rgba(0,0,0,0)'
+              assign primary_button_background = buy_buttons_block.settings.buy_now_button_background
+            endif
+            if buy_buttons_block.settings.buy_now_button_text_color != 'rgba(0,0,0,0)'
+              assign primary_button_text_color = buy_buttons_block.settings.buy_now_button_text_color
+            endif
+          else
+            if buy_buttons_block.settings.atc_button_background != 'rgba(0,0,0,0)'
+              assign primary_button_background = buy_buttons_block.settings.atc_button_background
+            endif
+            if buy_buttons_block.settings.atc_button_text_color != 'rgba(0,0,0,0)'
+              assign primary_button_text_color = buy_buttons_block.settings.atc_button_text_color
+            endif
+          endif
+        endif
+      -%}
 
-            {%- if buy_buttons_block.settings.atc_button_text_color == 'rgba(0,0,0,0)' -%}
-              {%- assign secondary_button_text_color = settings.secondary_button_text_color -%}
-            {%- else -%}
-              {%- assign secondary_button_text_color = buy_buttons_block.settings.atc_button_text_color -%}
-            {%- endif -%}
-
-            {%- if buy_buttons_block.settings.buy_now_button_background == 'rgba(0,0,0,0)' -%}
-              {%- assign primary_button_background = settings.primary_button_background -%}
-            {%- else -%}
-              {%- assign primary_button_background = buy_buttons_block.settings.buy_now_button_background -%}
-            {%- endif -%}
-
-            {%- if buy_buttons_block.settings.buy_now_button_text_color == 'rgba(0,0,0,0)' -%}
-              {%- assign primary_button_text_color = settings.primary_button_text_color -%}
-            {%- else -%}
-              {%- assign primary_button_text_color = buy_buttons_block.settings.buy_now_button_text_color -%}
-            {%- endif -%}
-          {%- else -%}
-            {%- if buy_buttons_block.settings.atc_button_background == 'rgba(0,0,0,0)' -%}
-              {%- assign primary_button_background = settings.primary_button_background -%}
-            {%- else -%}
-              {%- assign primary_button_background = buy_buttons_block.settings.atc_button_background -%}
-            {%- endif -%}
-
-            {%- if buy_buttons_block.settings.atc_button_text_color == 'rgba(0,0,0,0)' -%}
-              {%- assign primary_button_text_color = settings.primary_button_text_color -%}
-            {%- else -%}
-              {%- assign primary_button_text_color = buy_buttons_block.settings.atc_button_text_color -%}
-            {%- endif -%}
-          {%- endif -%}
-
-          --primary-button-background: {{ primary_button_background.red }}, {{ primary_button_background.green }}, {{ primary_button_background.blue }};
-          --primary-button-text-color: {{ primary_button_text_color.red }}, {{ primary_button_text_color.green }}, {{ primary_button_text_color.blue }};
-          --secondary-button-background: {{ secondary_button_background.red }}, {{ secondary_button_background.green }}, {{ secondary_button_background.blue }};
-          --secondary-button-text-color: {{ secondary_button_text_color.red }}, {{ secondary_button_text_color.green }}, {{ secondary_button_text_color.blue }};
-          position: relative;
-        }
-      .product-diy{
-         padding-bottom:40px;
-       }
-      .product-diy .price {
-        color: #e7004c;
-        font-size: 25px;
-        font-family: var(--heading-font-family);
-        font-weight:normal;
-        display: flex;
-        align-items: center;
-      }
-
-     .product-diy .product-meta__price-list-container{
-        margin-top:10px;
-      }
-      .product-diy .product__info{
-        position: relative;
-      }
-     .product-diy .product-form{
-         position: relative;
-         padding-bottom:60px;
-      }
-
-      .product-diy a[href="#looxReviews"]{
-        position: absolute;
-        right: 0;
-        top: -30px;
-      }
-      .product-diy square-placement{
-        position: absolute;
-        bottom: 180px;
-        z-index: 2;
-        {%- if section.settings.show_product_afterpay == false -%}
-          display:none;
-        {%- endif -%}
-      }
-
-     .product-diy .description__tle{
-        font-size:20px;
-        margin-bottom: 5px;
-        font-family: var(--heading-font-family);
-        font-weight:normal;
-      }
-
-      .product-diy .product-badge-custom .product-subinfo .product-subinfo-list{
-        font-size: 16px;
-        color: #797979;
-        line-height: 1.8;
-      }
-    .product-badge-custom .product-subinfo strong{
+      {%- if buy_buttons_block != blank and buy_buttons_block.settings.atc_button_background != blank and buy_buttons_block.settings.atc_button_background != 'rgba(0,0,0,0)' -%}
+        --main-product-cart-background: {{ buy_buttons_block.settings.atc_button_background.red }}, {{ buy_buttons_block.settings.atc_button_background.green }}, {{ buy_buttons_block.settings.atc_button_background.blue }};
+      {%- endif -%}
+      {%- if buy_buttons_block != blank and buy_buttons_block.settings.atc_button_text_color != blank and buy_buttons_block.settings.atc_button_text_color != 'rgba(0,0,0,0)' -%}
+        --main-product-cart-color: {{ buy_buttons_block.settings.atc_button_text_color.red }}, {{ buy_buttons_block.settings.atc_button_text_color.green }}, {{ buy_buttons_block.settings.atc_button_text_color.blue }};
+      {%- endif -%}
+      --primary-button-background: {{ primary_button_background.red }}, {{ primary_button_background.green }}, {{ primary_button_background.blue }};
+      --primary-button-text-color: {{ primary_button_text_color.red }}, {{ primary_button_text_color.green }}, {{ primary_button_text_color.blue }};
+      --secondary-button-background: {{ secondary_button_background.red }}, {{ secondary_button_background.green }}, {{ secondary_button_background.blue }};
+      --secondary-button-text-color: {{ secondary_button_text_color.red }}, {{ secondary_button_text_color.green }}, {{ secondary_button_text_color.blue }};
       position: relative;
-      color:#000;
-      position: relative;
-      top: -2px;
-      zoom: .9;
     }
-    .product-diy .product-badge-custom .product-subinfo{
-      margin-bottom:0;
-    }
-
-      .product-diy .product-badge__box{
-        display:none;
-      }
-
-      .product-diy .product-badge-custom{
-          border-bottom: 2px solid #f5f5f5;
-          padding: 15px 0 10px 0;
-          border-top: 2px solid #f5f5f5;
-          margin-top:10px;
-          margin-bottom:10px;
-      }
-
-      .product-diy .coupon-box{
-          margin-top: 5px;
-          position: relative;
-          margin-bottom: -10px;
-        }
-        .product-diy .coupon-box .timie{
-          font-size: 16px;
-          color: #3b3b3b;
-          display: flex;
-          align-items: center;
-        }
-        .product-diy .coupon-box .timie img{
-          display: block;
-          margin: 0;
-          margin-right: 6px;
-          width: 15px;
-        }
-        .product-diy .coupon-box .coupon-cont{
-          display: flex;
-          width: 100%;
-          max-width: 390px;
-          height: 55px;
-          position: relative;
-          margin-top: 10px;
-        }
-        .product-diy .coupon-box .coupon-cont::before{
-          position: absolute;
-          display: block;
-          content: '';
-          height: 100%;
-          border-left: 2px dashed #fff;
-          left: 50%;
-          top: 0;
-          transform: translateX(-50%);
-        }
-        .product-diy .coupon-box .coupon-cont-item{
-          background: #e7004c;
-          font-size: 18px;
-          color: #fff;
-          font-family: var(--heading-font-family);
-          display: flex;
-          flex: 1;
-          align-items: center;
-          justify-content: center;
-        }
-        .product-diy .coupon-box .coupon-left{
-          font-size: 32px;
-        }
-        .product-diy .coupon-box .coupon-left .left-txt{
-          display: flex;
-          align-items: flex-start;
-        }
-        .product-diy .coupon-box .coupon-left .span{
-          font-size: 17px;
-          margin-right: 3px;
-          margin-top: 16px;
-          line-height: 1;
-        }
-        .product-diy .coupon-box .coupon-right{
-          cursor: pointer;
-          transition: all .4s ease;
-        }
-       .product-diy .coupon-box .coupon-right:hover{
-          background: #b4003c;
-        }
-         .product-diy .coupon-box .cpnCode{
-            position: absolute;
-            top: 0;
-            left: 0;
-            opacity: 0;
-            pointer-events: none;
-          }
-
-      .product-diy .product-form__variants{
-        margin: 0;
-        min-width: 195px;
-      }
-
-    /* @media screen and (min-width: 640px){ */
-      .product-diy .product-form__variants{
-          display: flex;
-        }
-
-       .product-diy .product-form__option-selector+.product-form__option-selector{
-          margin-top:0;
-        }
-       .product-diy .product-form__option-selector:first-child{
-        margin-right:40px;
-         padding-right:40px;
-         border-right:2px solid #f9f9f9;
-       }
-    /* } */
-      .product-diy .coupon-txt  {
-        display:none !important;
-      }
-
-      .product-diy .product-form-flex{
-        display: flex;
-        margin: 20px 0;
-      }
-     .product-diy .loox-rating .loox-icon{
-        color:#e7004c !important;
-      }
-
-      .product-diy .product-form__add-button{
-        position: relative;
-        overflow: hidden;
-        transition: all 0.4s ease;
-      }
-
-      .product-diy .product-form__add-button:after,.product-diy .shopify-payment-button__button:after {
-          content: "";
-          display: block;
-          width: 100%;
-          height: 100%;
-          background: #ffffff;
-          position: absolute;
-          left: 0;
-          z-index: 0;
-          transition: transform 0.5s;
-          top: 0;
-          transform: scaleX(0);
-          transform-origin: right;
-        }
-        .product-diy .product-form__add-button:hover:after,.product-diy .shopify-payment-button__button:hover:after {
-          transition: transform 0.5s;
-          transform: scaleX(1);
-          transform-origin: left;
-        }
-        .product-diy .product-form__add-button:hover,.product-diy .shopify-payment-button__button:hover{
-          color:#000 !important;
-        }
-        .product-diy .product-form__add-button .loader-button__text{
-          position: relative;
-          z-index: 1;
-        }
-        .product-diy .shopify-payment-button__button{
-            position: relative;
-            overflow: hidden;
-            background-image:none;
-            background:#000 !important;
-            color:#fff !important;
-            border: 1px solid #040000;
-            transition: all 0.4s ease;
-            font-size: 0px !important;
-        }
-
-        /* .product-diy .product-form__add-button[disabled="disabled"]:after{
-          background:#000 !important;
-        } */
-
-        .product-diy button.shopify-payment-button__button::before{
-          position: absolute;
-          content: 'BUY IT NOW';
-          display: block;
-          left: 50%;
-          top: 50%;
-          transform: translate(-50%,-50%);
-          z-index: 2;
-          color: #fff;
-          font-size: calc(var(--base-font-size) - 2px) !important;
-        }
-        .product-diy .shopify-payment-button__button:hover::before{
-          color: #000;
-        }
-       .product-diy .shopify-payment-button__more-options{
-          display:none !important;
-        }
-
-        .product-diy .shopify-payment-button__button--branded:after{
-          display:none;
-        }
-
-
-      .product-diy .product-slider-btn-model{
-        position: absolute;
-        width: 70px;
-        /* height: 36px; */
-        /* background: #fff; */
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        cursor: pointer;
-        /* border: 1px solid #eee; */
-        right: 15px;
-        bottom: 115px;
-        z-index:1;
-      }
-
-      .product-diy .product-slider-btn-model img{
-        /* max-width: 45%; */
-      }
-
-      .product-diy .close-three-btn{
-        position: absolute;
-        z-index: 9;
-        top: 10px;
-        right: 10px;
-        width: 40px;
-        height: 40px;
-        background: #fff;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        cursor: pointer;
-      }
-
-      .product-diy .three-load{
-        position: absolute;
-        width: 100%;
-        top: 0;
-        left: 0;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 18px;
-        color: #000;
-        z-index: 10;
-        background: #eee;
+    {%- if section.settings.show_product_afterpay == false -%}
+      #shopify-section-{{ section.id }} .product-diy square-placement {
         display: none;
       }
-
-      .product-diy .models-btn{
-        position: absolute;
-        right: 16px;
-        bottom: 16px;
-        width: 36px;
-        height: 36px;
-        background: #fff;
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        z-index: 9;
-      }
-     .product-diy .models-btn img{
-        display: block;
-        width: 45%;
-      }
-
-      .product-diy .tips-icon{
-        position: absolute;
-        left: 50%;
-        transform: translateX(-50%);
-        bottom: 25%;
-        width: 70px;
-        height: 70px;
-        border-radius: 50%;
-        background: #fff;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        z-index: 9;
-        opacity: 0;
-        pointer-events: none;
-        transition: all .4s ease;
-      }
-      .product-diy .tips-icon.show-box{
-        opacity: 1;
-        animation: spin-three 3.6s linear infinite;
-      }
-      .product-diy .tips-icon .tip-img{
-        display: block;
-      }
-      @keyframes spin-three {
-        0% {
-          opacity: 0;
-        }
-        25%{
-          opacity: 1;
-        }
-        75%{
-          opacity: 1;
-        }
-        100% {
-          opacity: 0;
-        }
-      }
-
-      .product-diy .product__media-diy{
-        position: relative;
-      }
-
-      .product-diy .pwzrjss4{
-        width:15px;
-        top:-1px;
-      }
-
-       .product-diy .pwzrjss4 path:first-child{
-          fill: #fff;
-          opacity: 1;
-        }
-        .product-diy .pwzrjss4 path:last-child{
-          fill: #000;
-        }
-      .product-diy .product-meta__vendor {
-        font-size: 20px;
-        color: #575757;
-        margin-top: 3px;
-        font-weight: normal;
-      }
-      .product__media-diy .PwzrGrid-item,.product__media-diy .pwzrjss5{
-        width:120px !important;
-        height:90px !important;
-        flex-shrink: 0;
-      }
-      .product__media-diy .PwzrGrid-item{
-        margin-right:10px;
-      }
-      .product__media-diy .pwzrjss5{
-        border-width:2px !important;
-      }
-      .product__media-diy .PwzrIconButton-sizeSmall:first-child{
-        left:16px !important;
-      }
-      .product__media-diy .PwzrIconButton-sizeSmall:last-child{
-        right:16px !important;
-      }
-      .product-diy .color-swatch--white .color-swatch__item:before{
-        box-shadow:none;
-      }
-
-      .description-cont-flex .coupon-img-box-diy{
-        margin-top:10px;
-      }
-      .description-cont-flex .coupon-img-box-diy .bg-img{
-        max-width:70%;
-      }
-      .price-box-diy-pbox{
-          position: relative;
-          display: block;
-      }
-      .price-box-diy-pbox .price-box-diy-sticky{
-          position: absolute;
-          width: 100%;
-          height: 100%;
-          top: 0;
-          left: 0;
-          z-index: 3;
-          pointer-events: none;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          color: #fff;
-          font-family: var(--heading-font-family);
-          font-size: 18px;
-          text-transform: uppercase;
-      }
-
-      .price-box-diy-pbox .price-txt{
-          padding-right: 25px;
-          margin-right: 25px;
-          display: flex;
-          position: relative;
-          font-size: 19px;
-      }
-      .price-box-diy-pbox .price-txt::after{
-        position: absolute;
-        content: '';
-        display: block;
-        width: 2px;
-        height: 50%;
-        top: 50%;
-        right: -1px;
-        transform: translateY(-50%);
-        background:#4b4b4b;
-      }
-
-      .price-box-diy-pbox .price-txt .n-price{
-          color: #e7004c;
-          display: block;
-      }
-
-      .price-box-diy-pbox .price-txt .d-price{
-          color: #606060;
-          display: block;
-          margin-left:10px;
-          text-decoration: line-through;
-      }
-
-      .price-box-diy-pbox .product-form__add-button{
-          color: transparent;
-      }
-      .product-diy .original-price{
-        font-family: var(--text-font-family);
-        font-size: 25px;
-        display: flex;
-        align-items: center;
-      }
-     .product-diy .product-form__description{
-        margin-bottom:0;
-      }
-      @media screen and (min-width: 1400px){
-        [dir=ltr] .product-diy .product__media {
-            padding-left: 0;
-        }
-      }
-      @media screen and (min-width: 1200px){
-        .product-diy.product {
-            margin-left: 0;
-            margin-right: 0;
-        }
-        .product-diy.product--thumbnails-bottom .product__info {
-            --product-info-width: 44%;
-        }
-      }
-      @media screen and (min-width: 1000px){
-        .product-diy.product:not(.product--featured) {
-            margin-top: var(--container-gutter);
-            margin-bottom: 0px;
-        }
-        .product-diy.product--thumbnails-bottom .product__media{
-        --product-media-width:50.5%;
-        }
-        .description-cont-flex .coupon-img-box-diy{
-          margin-top:15px;
-        }
-      }
-
-    @media screen and (max-width: 740px){
-      .product-diy .coupon-box .coupon-cont-item{
-        font-size: 16px;
-      }
-      .product-diy .coupon-box .coupon-left{
-        font-size: 20px;
-      }
-      .product-diy .coupon-box .coupon-left .span{
-        font-size: 14px;
-        margin-top: 8px;
-      }
-      .product-diy .product-form-flex .product-form__variants {
-        min-width: 160px;
-        /* margin-right: 25px; */
-    }
-      .product-diy .product-form__option-selector:first-child {
-          margin-right: 20px;
-          padding-right: 20px;
-      }
-       .product-diy .product-form__option-selector{
-          zoom:0.9;
-       }
-      .product:not(.product--featured) {
-        margin-bottom: 0;
-      }
-      .product-diy .price{
-        font-size:18px;
-      }
-      .product-diy .original-price{
-        font-size:18px;
-        margin-left: 10px;
-      }
-      .product-diy .loox-rating{
-        font-size:14px !important;
-      }
-      .shopify-section--main-product .product-form {
-        /* margin-top: 9px; */
-      }
-      .product-diy a[href="#looxReviews"]{
-        top: -21px;
-        top: -50px;
-        /* left: 0px; */
-      }
-      .description-cont-flex .coupon-img-box-diy{
-        margin-top: 20px;
-      }
-      .product-diy .coupon-box .coupon-cont{
-        /* margin-top: 25px; */
-      }
-    .product-diy .product-badge-custom .product-subinfo .product-subinfo-list{
-        font-size: 14px;
-      }
-    }
-      @media screen and (max-width: 640px){
-        .product-diy square-placement {
-            bottom: 225px;
-            z-index: 2;
-            zoom: .75;
-          white-space: nowrap;
-        }
-        .product__media-diy .PwzrGrid-item,.product__media-diy .pwzrjss5{
-          width:85px !important;
-          height:64px !important;
-        }
-        .product-diy .product-slider-btn-model{
-          bottom: 85px;
-          width:60px;
-        }
-        .product-diy .product-meta__price-list-container{
-          margin-top:0;
-        }
-        .product-diy .product-meta__vendor{
-          margin-bottom: 3px;
-        }
-        .description-cont-flex{
-          display: flex;
-          flex-direction: column-reverse;
-        }
-        .product-sticky-form{
-          z-index:9;
-        }
-      .description-cont-flex .coupon-img-box-diy .bg-img{
-        max-width:100%;
-      }
-      }
+    {%- endif -%}
   </style>
 
-  <section>
+  <section data-main-product data-skip-product-name-tracking>
     {%- if section.settings.show_sticky_add_to_cart and product.available -%}
-      {%- render 'product-sticky-form', product: product -%}
+      {%- render 'main-product-sticky-form', product: product -%}
     {%- endif -%}
 
-    <div class="container">
-      {% comment %}
-        <nav aria-label="{{ 'general.breadcrumb.title' | t }}" class="breadcrumb text--xsmall text--subdued hidden-phone">
-          <ol class="breadcrumb__list" role="list">
-            <li class="breadcrumb__item">
-              <a class="breadcrumb__link" href="{{ routes.root_url }}">{{ 'general.breadcrumb.home' | t }}</a>
-            </li>
-
-            {%- if collection -%}
-              <li class="breadcrumb__item">
-                <a class="breadcrumb__link" href="{{ collection.url }}">{{- collection.title -}}</a>
-              </li>
-            {%- endif -%}
-
-            <li class="breadcrumb__item">
-              <span class="breadcrumb__link" aria-current="page">{{ product.title }}</span>
-            </li>
-          </ol>
-        </nav>
-      {% endcomment %}
-
-      <!-- PRODUCT TOP PART -->
+    <div class="container main-product__container">
+      {%- comment -%}图集复用 Swiper 和 product-new.js，购买区由当前商品表单渲染。{%- endcomment -%}
       <div class="product product--thumbnails-{{ section.settings.desktop_thumbnails_position }} product-diy">
-        {%- render 'product-media', product: product -%}
-        {% if se_stts.is_levitate == true %}
-          {%- render 'product-tagg', se_bks: se_bks, se_stts: se_stts -%}
-        {%- endif -%}
-        {%- render 'product-info', product: product, update_url: true -%}
+        {%- render 'product-media-new', product: product, gallery_only: true -%}
+        {%- render 'product-info', product: product, update_url: true, main_product_layout: true -%}
       </div>
     </div>
   </section>
+
+  {%- if product.media.size > 0 -%}
+    {%- render 'model-code-new' -%}
+  {%- endif -%}
 {%- else -%}
   {%- comment -%}
     The quick shop HTML being very different, we render it here. On mobile and tablet/desktop, the product renders also
@@ -703,7 +109,6 @@
               {%- if product.selected_or_first_available_variant.compare_at_price > product.selected_or_first_available_variant.price -%}
                 <span class="price price--highlight">
                   <span class="visually-hidden">{{ 'product.general.sale_price' | t }}</span>
-
                   {%- if settings.currency_code_enabled -%}
                     {{- product.selected_or_first_available_variant.price | money_with_currency -}}
                   {%- else -%}
@@ -713,7 +118,6 @@
 
                 <span class="price price--compare">
                   <span class="visually-hidden">{{ 'product.general.regular_price' | t }}</span>
-
                   {%- if settings.currency_code_enabled -%}
                     {{- product.selected_or_first_available_variant.compare_at_price | money_with_currency -}}
                   {%- else -%}
@@ -758,7 +162,7 @@
   {%- endcapture -%}
 
   {%- if template.suffix == 'quick-buy-drawer' -%}
-    <quick-buy-drawer class="drawer drawer--large drawer--quick-buy">
+    <quick-buy-drawer class="drawer drawer--large drawer--quick-buy" data-skip-product-name-tracking>
       <cart-notification hidden class="cart-notification cart-notification--drawer"></cart-notification>
 
       <span class="drawer__overlay"></span>
@@ -782,7 +186,7 @@
       </div>
     </quick-buy-drawer>
   {%- elsif template.suffix == 'quick-buy-popover' -%}
-    <quick-buy-popover class="popover popover--quick-buy">
+    <quick-buy-popover class="popover popover--quick-buy" data-skip-product-name-tracking>
       <span class="popover__overlay"></span>
 
       <header class="popover__header">
@@ -804,98 +208,254 @@
     </quick-buy-popover>
   {%- endif -%}
 {%- endunless -%}
-{%- if section.settings.link_model != blank -%}
-  {% render 'model-code' %}
-{%- endif -%}
-{%- if section.settings.click_btn_msg -%}
-  <script>
-    window.addEventListener('load', function () {
-      let colorSwatchTimer = null;
-      $('html').on('click', '.color-swatch', function () {
-        clearTimeout(colorSwatchTimer);
-        if ($(this).hasClass('color-swatch--white')) {
-          $('.product-tips-span').remove();
-          // if($('.product-tips-span').length) return
-          $(
-            '<div class="product-tips-span" style="color: #e0004d;font-size: 12px;margin-bottom: 6px;">{{section.settings.msg_text}}</div>'
-          ).insertAfter('.product-form-flex');
-        } else {
-          $('.product-tips-span').remove();
-          // if($('.product-tips-span').length) return
-          $(
-            '<div class="product-tips-span" style="color: #e0004d;font-size: 12px;margin-bottom: 6px;">{{section.settings.msg_text1}}</div>'
-          ).insertAfter('.product-form-flex');
-        }
-        colorSwatchTimer = setTimeout(() => {
-          if ($('.product-tips-span').length) {
-            $('.product-tips-span').remove();
-          }
-        }, 3000);
-      });
-    });
-  </script>
-{%- endif -%}
-{%- if section.settings.sold_out_bol -%}
-  <style>
-    #AddToCart.disabled-btn {
-      cursor: pointer;
-    }
-    #AddToCart.disabled-btn .loader-button__text {
-      color: transparent;
-    }
-    #AddToCart.disabled-btn:before {
-      cursor: pointer;
-      position: absolute;
-      content: '{{ section.settings.sold_out_text }}';
-      width: 100%;
-      height: 100%;
-      left: 0;
-      top: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #fff;
-      z-index: 2;
-    }
-    #AddToCart.disabled-btn:hover:before {
-      color: #000;
-    }
-  </style>
-
-  <script>
-    window.addEventListener('load', function () {
-      setTimeout(function () {
-        if ($('#AddToCart .loader-button__text').text().trim() != $('#AddToCart').attr('data-button-content').trim()) {
-          $('#AddToCart').addClass('disabled-btn');
-        }
-      }, 50);
-      $('html').on('click', '.color-swatch .color-swatch__item,.block-swatch .block-swatch__item', function () {
-        $('#AddToCart').removeClass('disabled-btn');
-        setTimeout(function () {
-          if ($('#AddToCart').attr('disabled') == 'disabled' || $('#AddToCart').hasClass('disabled-btn')) {
-            $('#AddToCart').removeAttr('disabled');
-            $('#AddToCart').addClass('disabled-btn');
-          } else {
-            $('#AddToCart').removeClass('disabled-btn');
-          }
-        }, 50);
-      });
-
-      $('html').on('click', '#AddToCart', function (e) {
-        if ($(this).hasClass('disabled-btn')) {
-          window.location.href = '{{ section.settings.sold_out_link }}';
-          return false;
-        }
-      });
-    });
-  </script>
-{%- endif -%}
-
 {% schema %}
 {
   "name": "Product page",
   "class": "shopify-section--main-product",
   "blocks": [
+    {
+      "type": "sale_tag",
+      "name": "商品标签",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "标签文案"
+        }
+      ]
+    },
+    {
+      "type": "product_title",
+      "name": "商品标题",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "自定义标题"
+        }
+      ]
+    },
+    {
+      "type": "product_subtitle",
+      "name": "商品副标题",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "自定义副标题"
+        }
+      ]
+    },
+    {
+      "type": "badge",
+      "name": "商品卖点标签",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "icon",
+          "label": "图片或图标"
+        },
+        {
+          "type": "select",
+          "id": "default_icon",
+          "label": "默认图标",
+          "options": [
+            { "value": "none", "label": "无" },
+            { "value": "clinical", "label": "临床验证" },
+            { "value": "ce", "label": "CE 认证" },
+            { "value": "skin", "label": "皮肤适用" },
+            { "value": "warranty", "label": "延长保修" },
+            { "value": "guarantee", "label": "退款保障" }
+          ],
+          "default": "none"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "正文"
+        },
+        {
+          "type": "text",
+          "id": "detail_title",
+          "label": "保障详情标题"
+        },
+        {
+          "type": "richtext",
+          "id": "detail",
+          "label": "保障详情正文"
+        }
+      ]
+    },
+    {
+      "type": "price_area",
+      "name": "价格与分期",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "price_tag",
+          "label": "默认价格标签",
+          "info": "变体扩展字段 custom.price_tag 和 custom.variant_price_tag 均为空时显示"
+        },
+        {
+          "type": "html",
+          "id": "installment_text",
+          "label": "分期说明 HTML",
+          "info": "留空时显示 Shopify 分期信息"
+        },
+        {
+          "type": "text",
+          "id": "tva_text",
+          "label": "TVA 文案",
+          "info": "留空时隐藏",
+          "default": "VAT included"
+        }
+      ]
+    },
+    {
+      "type": "gift_offer",
+      "name": "赠品",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "icon",
+          "label": "图片或图标"
+        },
+        {
+          "type": "select",
+          "id": "image_display",
+          "label": "赠品图片显示位置",
+          "options": [
+            {
+              "value": "inside",
+              "label": "背景内显示"
+            },
+            {
+              "value": "overflow",
+              "label": "向上超出背景"
+            }
+          ],
+          "default": "inside"
+        },
+        {
+          "type": "range",
+          "id": "overflow_image_width",
+          "label": "桌面端上浮图片宽度",
+          "info": "在「向上超出背景」模式下生效",
+          "min": 64,
+          "max": 264,
+          "step": 4,
+          "unit": "px",
+          "default": 184
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "标题"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "正文"
+        },
+        {
+          "type": "image_picker",
+          "id": "background_image",
+          "label": "背景图片"
+        },
+        {
+          "type": "color",
+          "id": "background_color",
+          "label": "背景颜色"
+        },
+        {
+          "type": "color",
+          "id": "text_color",
+          "label": "文字颜色"
+        }
+      ]
+    },
+    {
+      "type": "accreditation",
+      "name": "SHA 认证",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "icon",
+          "label": "图片或图标"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "标题",
+          "default": "Accredited by Skin Health Alliance (SHA)"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "正文",
+          "default": "<p>Independently reviewed by dermatologists for skin compatibility and gentle IPL treatment.</p>"
+        }
+      ]
+    },
+    {
+      "type": "early_bird_shipping",
+      "name": "预购发货",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "icon",
+          "label": "图片或图标"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "标题",
+          "default": "Limited pre-order availability."
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "预计发货文案",
+          "default": "<p>Ships according to the announced pre-order schedule.</p>"
+        }
+      ]
+    },
+    {
+      "type": "service_item",
+      "name": "服务保障",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "icon",
+          "label": "图片或图标"
+        },
+        {
+          "type": "select",
+          "id": "default_icon",
+          "label": "默认图标",
+          "options": [
+            { "value": "none", "label": "无" },
+            { "value": "shipping", "label": "免费配送" },
+            { "value": "warranty", "label": "延长保修" },
+            { "value": "refund", "label": "退款保障" },
+            { "value": "support", "label": "客户服务" }
+          ],
+          "default": "none"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "正文"
+        }
+      ]
+    },
     {
       "type": "@app"
     },
@@ -977,6 +537,28 @@
           "default": true
         },
         {
+          "type": "range",
+          "id": "checkout_button_radius",
+          "label": "快捷支付按钮圆角",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "unit": "px",
+          "default": 32
+        },
+        {
+          "type": "checkbox",
+          "id": "show_payment_buy",
+          "label": "显示直接购买按钮",
+          "default": false
+        },
+        {
+          "type": "text",
+          "id": "buy_now_text",
+          "label": "直接购买按钮文案",
+          "default": "Buy now"
+        },
+        {
           "type": "color",
           "id": "atc_button_background",
           "label": "Add to cart background",
@@ -999,6 +581,16 @@
           "id": "buy_now_button_text_color",
           "label": "Buy now color",
           "default": "rgba(0,0,0,0)"
+        },
+        {
+          "type": "text",
+          "id": "add_to_cart_text",
+          "label": "加购按钮文案"
+        },
+        {
+          "type": "text",
+          "id": "sold_out_text",
+          "label": "售罄按钮文案"
         }
       ]
     },
@@ -1112,12 +704,130 @@
     },
     {
       "type": "coupon",
-      "name": "Coupon",
+      "name": "优惠券与倒计时",
       "settings": [
         {
           "type": "image_picker",
           "id": "image",
-          "label": "Image"
+          "label": "独立优惠横幅"
+        },
+        {
+          "type": "text",
+          "id": "offer",
+          "label": "优惠文案"
+        },
+        {
+          "type": "text",
+          "id": "offer_highlight",
+          "label": "优惠文案加粗部分"
+        },
+        {
+          "type": "text",
+          "id": "code",
+          "label": "优惠码"
+        },
+        {
+          "type": "text",
+          "id": "copy_label",
+          "label": "复制按钮文案",
+          "default": "Copy"
+        },
+        {
+          "type": "text",
+          "id": "copied_label",
+          "label": "复制成功文案",
+          "default": "Copied"
+        },
+        {
+          "type": "text",
+          "id": "caption",
+          "label": "优惠说明"
+        },
+        {
+          "type": "image_picker",
+          "id": "background_image",
+          "label": "背景图片",
+          "info": "留空时使用默认红色格纹背景"
+        },
+        {
+          "type": "text",
+          "id": "countdown_end",
+          "label": "倒计时结束时间",
+          "info": "输入带时区的 ISO 日期，例如 2026-12-20T23:59:59+01:00。"
+        },
+        {
+          "type": "text",
+          "id": "countdown_label",
+          "label": "倒计时文案",
+          "default": "Offer ends in:"
+        },
+        {
+          "type": "text",
+          "id": "countdown_days_label",
+          "label": "天",
+          "default": "Days"
+        },
+        {
+          "type": "text",
+          "id": "countdown_hours_label",
+          "label": "小时",
+          "default": "Hours"
+        },
+        {
+          "type": "text",
+          "id": "countdown_minutes_label",
+          "label": "分钟",
+          "default": "Minutes"
+        },
+        {
+          "type": "text",
+          "id": "countdown_seconds_label",
+          "label": "秒",
+          "default": "Seconds"
+        }
+      ]
+    },
+    {
+      "type": "coupon_card",
+      "name": "优惠券卡片",
+      "settings": [
+        {
+          "type": "text",
+          "id": "offer",
+          "label": "优惠文案"
+        },
+        {
+          "type": "text",
+          "id": "offer_highlight",
+          "label": "优惠文案加粗部分"
+        },
+        {
+          "type": "text",
+          "id": "caption",
+          "label": "优惠说明"
+        },
+        {
+          "type": "text",
+          "id": "code_label",
+          "label": "优惠码前缀",
+          "default": "Code:"
+        },
+        {
+          "type": "text",
+          "id": "code",
+          "label": "优惠码"
+        },
+        {
+          "type": "text",
+          "id": "copy_label",
+          "label": "复制按钮文案",
+          "default": "Copy"
+        },
+        {
+          "type": "text",
+          "id": "copied_label",
+          "label": "复制成功文案",
+          "default": "Copied"
         }
       ]
     },
@@ -1443,22 +1153,6 @@
           "default": "No"
         }
       ]
-    },
-    {
-      "name": "levitate-item",
-      "type": "levitate-item",
-      "settings": [
-        {
-          "type": "image_picker",
-          "id": "image",
-          "label": "Logo"
-        },
-        {
-          "type": "textarea",
-          "id": "title",
-          "label": "标题"
-        }
-      ]
     }
   ],
   "settings": [
@@ -1466,7 +1160,7 @@
       "type": "checkbox",
       "id": "show_vendor",
       "label": "Show vendor",
-      "default": true
+      "default": false
     },
     {
       "type": "checkbox",
@@ -1490,15 +1184,15 @@
     {
       "type": "checkbox",
       "id": "show_sticky_add_to_cart",
-      "label": "Show sticky add to cart",
-      "info": "Will be hidden if no Buy buttons block is added onto the page.",
+      "label": "显示移动端底部购买条",
+      "info": "滚过商品区后显示，需要添加购买按钮区块。",
       "default": true
     },
     {
       "type": "checkbox",
       "id": "show_share_buttons",
       "label": "Show share buttons",
-      "default": true
+      "default": false
     },
     {
       "type": "page",
@@ -1604,83 +1298,211 @@
       "id": "show_product_afterpay",
       "label": "显示分期支付 Afterpay",
       "default": true
-    },
-    {
-      "type": "text",
-      "id": "delay",
-      "label": "延迟多少秒",
-      "default": "800"
-    },
-    {
-      "type": "text",
-      "id": "continued",
-      "label": "动画持续时间",
-      "default": "4000"
-    },
+    }
+    ,
     {
       "type": "checkbox",
-      "id": "is_levitate",
-      "label": "是否文案悬浮",
+      "id": "show_product_pay_type",
+      "label": "显示支付方式",
       "default": false
     },
+    
     {
-      "type": "checkbox",
-      "id": "click_btn_msg",
-      "label": "点击按钮添加提示",
-      "default": false
+      "type": "text",
+      "id": "nav_price",
+      "label": "Nav Price",
+       "default": "Save €80"
+    },
+    
+     {
+      "type": "text",
+      "id": "price_code",
+      "label": "Code Price"
     },
     {
       "type": "text",
-      "id": "msg_text1",
-      "label": "紫色按钮提示内容"
+      "id": "copy_txt",
+      "label": "Copy Text",
+      "default": "Copy"
     },
-    {
+     {
       "type": "text",
-      "id": "msg_text",
-      "label": "白色按钮提示内容"
-    },
-    {
-      "type": "checkbox",
-      "id": "sold_out_bol",
-      "label": "售罄跳转",
-      "default": false
-    },
-    {
-      "type": "text",
-      "id": "sold_out_text",
-      "label": "按钮文字"
-    },
-    {
-      "type": "url",
-      "id": "sold_out_link",
-      "label": "跳转链接"
-    },
-    {
-      "type": "text",
-      "id": "diy_btn_text",
-      "label": "自定义按钮文字"
-    },
-    {
-      "type": "url",
-      "id": "diy_btn_link",
-      "label": "自定义按钮跳转链接"
-    },
-    {
-      "type": "text",
-      "id": "code_price",
-      "label": "Code Price",
-      "default": "£140"
+      "id": "copyie_txt",
+      "label": "Copié Text",
+       "default": "Copied"
     },
     {
       "type": "text",
       "id": "code",
-      "label": "Code",
-      "default": "ULIKEOFAT"
+      "label": "Code"
     },
+
+     {
+      "type": "text",
+      "id": "code_num",
+      "label": "Code Num",
+        "default": "8000"
+    }
+  ],
+  "presets": [
     {
-      "type": "html",
-      "id": "subscribe_button_name",
-      "label": "订阅发券按钮名称"
+      "name": "通用产品组件",
+      "settings": {
+        "show_thumbnails_on_mobile": true,
+        "show_product_gift": false
+      },
+      "blocks": [
+        {
+          "type": "sale_tag",
+          "settings": {
+            "heading": "Christmas Sale"
+          }
+        },
+        {
+          "type": "product_title"
+        },
+        {
+          "type": "product_subtitle",
+          "settings": {
+            "text": "Your complete beauty and wellness routine in one set."
+          }
+        },
+        {
+          "type": "badge",
+          "settings": {
+            "default_icon": "clinical",
+            "text": "<p>Clinically proven</p>"
+          }
+        },
+        {
+          "type": "badge",
+          "settings": {
+            "default_icon": "ce",
+            "text": "<p>CE-certified medical device</p>"
+          }
+        },
+        {
+          "type": "badge",
+          "settings": {
+            "default_icon": "skin",
+            "text": "<p>Skin-friendly for all skin tones</p>"
+          }
+        },
+        {
+          "type": "badge",
+          "settings": {
+            "default_icon": "warranty",
+            "text": "<p>5-year extended warranty</p>",
+            "detail_title": "5-year extended warranty",
+            "detail": "<p>The 5-year extended warranty applies only to selected products and must be registered after purchase in accordance with the promotional terms.</p>"
+          }
+        },
+        {
+          "type": "badge",
+          "settings": {
+            "default_icon": "guarantee",
+            "text": "<p>100-day money-back guarantee</p>"
+          }
+        },
+        {
+          "type": "description"
+        },
+        {
+          "type": "variant_picker"
+        },
+        {
+          "type": "price_area",
+          "settings": {
+            "price_tag": "Pre-order offer",
+            "installment_text": "From €16.63 per month with Klarna. Pay in 24 interest-free monthly instalments.*"
+          }
+        },
+        {
+          "type": "coupon",
+          "settings": {
+            "offer": "€280 off",
+            "caption": "Limited-time offer",
+            "code": "XMA10GUAP280",
+            "copy_label": "Copy",
+            "copied_label": "Copied",
+            "countdown_end": "2026-12-20T23:59:59+01:00",
+            "countdown_label": "Limited stock. Offer ends in:",
+            "countdown_days_label": "Days",
+            "countdown_hours_label": "Hours",
+            "countdown_minutes_label": "Minutes",
+            "countdown_seconds_label": "Seconds"
+          }
+        },
+        {
+          "type": "coupon_card",
+          "settings": {
+            "offer": "New subscribers get",
+            "offer_highlight": "an extra €10 off!",
+            "code": "FIRST10",
+            "copy_label": "COPY CODE",
+            "copied_label": "COPIED"
+          }
+        },
+        {
+          "type": "quantity_selector"
+        },
+        {
+          "type": "buy_buttons",
+          "settings": {
+            "show_payment_button": true,
+            "atc_button_background": "#190a0a",
+            "atc_button_text_color": "#ffffff",
+            "add_to_cart_text": "ADD TO CART",
+            "sold_out_text": "SOLD OUT"
+          }
+        },
+        {
+          "type": "gift_offer",
+          "settings": {
+            "icon": "shopify://shop_images/Frame_2147224112.png",
+            "image_display": "overflow",
+            "heading": "Buy 1 device and get 7 gifts",
+            "text": "<p>Sleep mask × 1, facial gua sha tool × 1, massage roller × 1, aloe vera gel × 2, razor × 1, IPL protective goggles × 1.</p>",
+            "background_image": "shopify://shop_images/Frame_2147223682.png",
+            "background_color": "#e7f0ff",
+            "text_color": "#FFFFFF"
+          }
+        },
+        {
+          "type": "accreditation"
+        },
+        {
+          "type": "early_bird_shipping"
+        },
+        {
+          "type": "service_item",
+          "settings": {
+            "default_icon": "shipping",
+            "text": "<p>Free 2-day shipping</p>"
+          }
+        },
+        {
+          "type": "service_item",
+          "settings": {
+            "default_icon": "warranty",
+            "text": "<p>5-year extended warranty</p>"
+          }
+        },
+        {
+          "type": "service_item",
+          "settings": {
+            "default_icon": "refund",
+            "text": "<p>100-day money-back guarantee</p>"
+          }
+        },
+        {
+          "type": "service_item",
+          "settings": {
+            "default_icon": "support",
+            "text": "<p>24/7 customer service</p>"
+          }
+        }
+      ]
     }
   ]
 }

@@ -27,10 +27,28 @@ var ProductNewPage = (() => {
     clearTimeout(state.paymentTimer);
   }
 
+  function galleryFormId() {
+    return document.querySelector('.product-media-new[data-gallery-form]')?.dataset.galleryForm;
+  }
+
   function bindEvents() {
     $(document)
       .off('.productNew')
-      .on('variant:changed.productNew', onVariantChanged)
+      .on('variant:changed.productNew', onVariantChanged);
+
+    // 通用产品组件复用图集，但不绑定旧产品页的结账和优惠逻辑。
+    if (document.querySelector('[data-main-product]')) {
+      $(document)
+        .on('click.productNew', '[data-main-product-quantity] [data-quantity-step]', onMainProductQuantityStep)
+        .on('change.productNew', '[data-main-product-quantity] input', onMainProductQuantityChanged)
+        .on('shopify:section:load.productNew', (event) => {
+          if (event.target.querySelector('[data-main-product]')) initializeMainProductPayment();
+        });
+      initializeMainProductPayment();
+      return;
+    }
+
+    $(document)
       .on('product:discount-code-changed.productNew', (event) => {
         if (state.discountCode) state.discountCode = event.detail.code;
       })
@@ -53,14 +71,92 @@ var ProductNewPage = (() => {
   }
 
   function onVariantChanged(event) {
-    const variant = event.detail?.variant;
+    const variant = (event.originalEvent?.detail || event.detail)?.variant;
+    const mainProduct = event.target.closest('[data-main-product]');
+    if (mainProduct) {
+      updateMainProductPrice(mainProduct, variant);
+      updateMainProductPurchase(mainProduct, variant);
+    }
+
+    const formId = galleryFormId();
+    if (mainProduct && !formId) return;
+    if (formId && event.target.id !== formId) return;
+
     if (!variant) {
       cancelPendingSelection();
       return;
     }
     $('.main-image-swiper .close-three-btn').click();
     renderVariant(variant.id);
-    updateRecommendations(variant);
+    if (!formId) updateRecommendations(variant);
+  }
+
+  // 主题编辑器重新渲染组件时，重新初始化 Shopify 快捷支付。
+  function initializeMainProductPayment() {
+    if (window.Shopify?.designMode) window.Shopify.PaymentButton?.init();
+  }
+
+  // 使用原生数字输入和步进按钮，避免触发旧主题数量组件的埋点。
+  function onMainProductQuantityStep(event) {
+    const control = event.currentTarget;
+    const input = control.closest('[data-main-product-quantity]').querySelector('input');
+    if (control.dataset.quantityStep === '-1') input.stepDown();
+    else input.stepUp();
+  }
+
+  function onMainProductQuantityChanged(event) {
+    const input = event.currentTarget;
+    input.value = Math.max(Number(input.min), Math.floor(input.valueAsNumber || 1));
+  }
+
+  // 规格切换沿用 Liquid 计算的价格与店铺货币格式。
+  function updateMainProductPrice(section, variant) {
+    const priceList = section.querySelector('[data-main-product-price-list]');
+    if (!priceList) return;
+
+    const template = variant && section.querySelector(`template[data-main-product-variant-price="${variant.id}"]`);
+    priceList.replaceChildren();
+    if (template) priceList.append(template.content.cloneNode(true));
+
+    const priceTag = section.querySelector('[data-main-product-price-tag]');
+    if (priceTag) {
+      const variantTag = variant && section.querySelector(`template[data-variant-price-tag="${variant.id}"]`);
+      priceTag.textContent = variant ? variantTag?.content.textContent || priceTag.dataset.mainProductPriceTag : '';
+      priceTag.hidden = !priceTag.textContent;
+    }
+
+    const stickyPrice = section.querySelector('[data-main-product-sticky-price]');
+    if (!stickyPrice) return;
+
+    const price = priceList.querySelector('[data-main-product-price-value]');
+    stickyPrice.innerHTML = price?.innerHTML ?? '';
+    const stickyDiscount = section.querySelector('[data-main-product-sticky-discount]');
+    const savings = price?.dataset.savings;
+    stickyDiscount.textContent = savings
+      ? stickyDiscount.dataset.mainProductStickyDiscount.replace('__savings__', savings)
+      : '';
+    stickyDiscount.hidden = !savings;
+  }
+
+  // 缺货由 fieldset 禁用，避免共享表单在加购请求结束时重新启用缺货按钮。
+  function updateMainProductPurchase(section, variant) {
+    const available = Boolean(variant?.available);
+
+    section.querySelectorAll('[data-main-product-purchase]').forEach((container) => {
+      container.dataset.available = String(available);
+      const button = container.querySelector('[data-product-add-to-cart-button]');
+      const label = button.querySelector('.loader-button__text') || button;
+      button.type = available ? 'submit' : 'button';
+      container.querySelector('[data-main-product-stock-control]').disabled = !available;
+      label.textContent = available
+        ? button.dataset.buttonContent
+        : variant
+          ? button.dataset.soldOutContent
+          : window.themeVariables.strings.productFormUnavailable;
+
+      const buyNow = container.querySelector('[data-product-buy-now-button]');
+      if (buyNow) buyNow.disabled = !available;
+    });
   }
 
   function updateRecommendations(variant) {
@@ -217,14 +313,22 @@ var ProductNewPage = (() => {
 
   function onBuyNow() {
     const $button = $(this);
-    const originalText = $button.text();
-    const pid = $(".product-form__buy-buttons [name='id']").val();
+    const $label = $button.children('span').length ? $button.children('span').first() : $button;
+    const originalText = $label.text();
+    const pid = $button.closest('.product-form__buy-buttons').find("[name='id']").val()
+      || $(".product-form__buy-buttons [name='id']").val();
+    if (!pid || typeof buyProduct !== 'function') return;
+
     const code = $('.p-box-discount-code').attr('auto-code');
-    $button.text('').attr('aria-busy', 'true');
+    $label.text('');
+    $button.attr('aria-busy', 'true');
     try {
       buyProduct(pid, {}, code);
     } finally {
-      setTimeout(() => $button.text(originalText).attr('aria-busy', 'false'), 2000);
+      setTimeout(() => {
+        $label.text(originalText);
+        $button.attr('aria-busy', 'false');
+      }, 2000);
     }
   }
 
@@ -373,10 +477,14 @@ var ProductNewPage = (() => {
     variantId = variant.vid;
     const slides = buildMediaSlides(variant);
     state.mediaTimer = setTimeout(() => {
-      $('.swiper_main .swiper-wrapper').html(slides.main);
-      $('.swiper_nav .swiper-wrapper').html(slides.thumbnails);
+      const gallery = document.querySelector('.product-media-new[data-gallery-form]') || document;
+      destroyImages();
+      $('.swiper_main .swiper-wrapper', gallery).html(slides.main);
+      $('.swiper_nav .swiper-wrapper', gallery).html(slides.thumbnails);
       initImages();
-      $('.product-slider-btn-model').attr('attr-model-url', variant.url || '').toggle(Boolean(variant.url));
+      $('.product-slider-btn-model', gallery).attr('attr-model-url', variant.url || '').toggle(Boolean(variant.url));
+      if (galleryFormId()) return;
+
       updatePrice(variant);
       updateTitle(variant.variantTitle || variant.title);
       updateAddToCartText(variant);
@@ -386,20 +494,35 @@ var ProductNewPage = (() => {
     }, 10);
   }
 
-  function initImages() {
-    if (typeof Swiper === 'undefined' || !document.querySelector('.product-media-new .swiper_main')) return;
+  function destroyImages() {
     swiperMain?.destroy(true, true);
     swiperproductNav?.destroy(true, true);
-    swiperproductNav = new Swiper('.product-media-new .swiper_nav', {
-      slidesPerView: 'auto', spaceBetween: 10, freeMode: true,
+    swiperMain = null;
+    swiperproductNav = null;
+  }
+
+  function initImages() {
+    if (typeof Swiper === 'undefined' || !document.querySelector('.product-media-new .swiper_main')) return;
+    const gallery = document.querySelector('.product-media-new[data-gallery-form]');
+    const main = gallery?.querySelector('.swiper_main');
+    const thumbs = gallery?.querySelector('.swiper_nav');
+    destroyImages();
+    swiperproductNav = new Swiper(thumbs || '.product-media-new .swiper_nav', {
+      slidesPerView: 'auto', spaceBetween: thumbs ? 8 : 10, freeMode: true,
       simulateTouch: true, mousewheel: true,
       watchSlidesVisibility: true, watchSlidesProgress: true,
-      breakpoints: { 640: { direction: 'horizontal' }, 1024: { direction: 'vertical' } },
+      breakpoints: { 769: { direction: 'horizontal', spaceBetween: 10 }, 1024: { direction: 'vertical', spaceBetween: 10 } },
     });
-    swiperMain = new Swiper('.product-media-new .swiper_main', {
-      spaceBetween: 0, lazy: { loadPrevNext: true }, loop: true,
-      pagination: { el: '.swiper-pagination', clickable: true },
-      navigation: { nextEl: '.swiper_main .swiper-button-next', prevEl: '.swiper_main .swiper-button-prev' },
+    swiperMain = new Swiper(main || '.product-media-new .swiper_main', {
+      spaceBetween: main ? 10 : 0,
+      ...(main ? { breakpoints: { 769: { spaceBetween: 0 } } } : {}),
+      lazy: { loadPrevNext: true },
+      loop: main ? main.querySelectorAll('.swiper-wrapper > .swiper-slide').length > 1 : true,
+      pagination: { el: main?.querySelector('.swiper-pagination') || '.swiper-pagination', clickable: true },
+      navigation: {
+        nextEl: main?.querySelector('.swiper-button-next') || '.swiper_main .swiper-button-next',
+        prevEl: main?.querySelector('.swiper-button-prev') || '.swiper_main .swiper-button-prev',
+      },
       thumbs: { swiper: swiperproductNav },
     });
   }
@@ -540,3 +663,93 @@ if (!customElements.get('ulike-variant-discounts')) {
     }
   });
 }
+
+// 活动券倒计时读取配置，区块移除时清理定时器。
+if (!customElements.get('ulike-coupon-countdown')) {
+  customElements.define('ulike-coupon-countdown', class extends HTMLElement {
+    connectedCallback() {
+      const end = this.dataset.end?.trim().replace(/^(\d{4}-\d{2}-\d{2})\s+/, '$1T');
+      const endTime = Date.parse(end);
+      if (!Number.isFinite(endTime)) return;
+
+      const parts = [
+        ['days', 86400],
+        ['hours', 3600],
+        ['minutes', 60],
+        ['seconds', 1]
+      ].map(([unit, seconds]) => [this.querySelector(`[data-countdown-part="${unit}"]`), seconds]);
+
+      const update = () => {
+        const remaining = Math.max(0, Math.ceil((endTime - Date.now()) / 1000));
+        let seconds = remaining;
+
+        for (const [part, unitSeconds] of parts) {
+          part.textContent = String(Math.floor(seconds / unitSeconds)).padStart(2, '0');
+          seconds %= unitSeconds;
+        }
+
+        return remaining;
+      };
+
+      const remaining = update();
+      this.hidden = false;
+      if (remaining > 0) {
+        this.timer = window.setInterval(() => {
+          if (update() === 0) window.clearInterval(this.timer);
+        }, 1000);
+      }
+    }
+
+    disconnectedCallback() {
+      window.clearInterval(this.timer);
+    }
+  });
+}
+
+// 优惠券复制共用一个委托监听，主题编辑器重新渲染区块后仍可使用。
+const mainProductCouponCopyTimers = new WeakMap();
+
+document.addEventListener('click', async (event) => {
+  const button = event.target.closest?.('[data-main-product-copy]');
+  const code = button?.dataset.mainProductCopy.trim();
+  if (!code) return;
+
+  try {
+    await navigator.clipboard.writeText(code);
+  } catch {
+    // 剪贴板权限受限时回退到选中文本复制，并恢复原来的焦点。
+    const activeElement = document.activeElement;
+    const input = document.createElement('textarea');
+    input.value = code;
+    input.readOnly = true;
+    input.style.position = 'fixed';
+    input.style.opacity = '0';
+    document.body.append(input);
+    input.select();
+
+    try {
+      if (!document.execCommand('copy')) return;
+    } catch {
+      return;
+    } finally {
+      input.remove();
+      activeElement?.focus({ preventScroll: true });
+    }
+  }
+
+  const label = button.querySelector('[data-main-product-copy-label]');
+  const status = button.closest('.main-product__coupon').querySelector('[data-copy-status]');
+  const copiedLabel = status.dataset.copyStatus;
+  const previous = mainProductCouponCopyTimers.get(button);
+  const defaultLabel = previous?.label ?? label.textContent;
+
+  window.clearTimeout(previous?.timer);
+  label.textContent = copiedLabel;
+  status.textContent = copiedLabel;
+  const timer = window.setTimeout(() => {
+    label.textContent = defaultLabel;
+    status.textContent = '';
+    mainProductCouponCopyTimers.delete(button);
+  }, 1800);
+  mainProductCouponCopyTimers.set(button, { timer, label: defaultLabel });
+});
