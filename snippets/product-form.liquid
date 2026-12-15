@@ -959,14 +959,17 @@
           {%- assign gift_variant_id = block.settings.variant_id | strip -%}
           {%- assign gift_image = block.settings.icon -%}
           {%- assign gift_background = block.settings.background_image -%}
-          {%- assign gift_overflow_width = block.settings.overflow_image_width | default: 264 -%}
+          {%- if gift_image != blank and block.settings.image_display == 'overflow' -%}
+            {%- assign gift_overflow_height = block.settings.overflow_image_height | default: 91 -%}
+            {%- assign gift_overflow_width = gift_image.aspect_ratio | times: gift_overflow_height | round -%}
+          {%- endif -%}
           {%- assign gift_title = block.settings.heading -%}
           {%- assign gift_text = block.settings.text -%}
           {%- if gift_image != blank or gift_title != blank or gift_text != blank -%}
             <div
               class="main-product__gift{% if block.settings.image_display == 'overflow' %} main-product__gift--overflow{% endif %}"
               style="
-                {%- if block.settings.image_display == 'overflow' -%}
+                {%- if gift_image != blank and block.settings.image_display == 'overflow' -%}
                   --main-product-gift-overflow-width: {{ gift_overflow_width }}px;
                 {%- endif -%}
                 {%- if gift_background != blank -%}
@@ -985,7 +988,7 @@
               {{ block.shopify_attributes }}
             >
               {%- if gift_image != blank and block.settings.image_display == 'overflow' -%}
-                {%- capture gift_image_sizes -%}(min-width: 1024px) {{ gift_image.aspect_ratio | times: 91 | ceil | at_most: gift_overflow_width }}px, 100px{%- endcapture -%}
+                {%- capture gift_image_sizes -%}(min-width: 1024px) {{ gift_overflow_width }}px, 100px{%- endcapture -%}
                 {{- gift_image | image_url: width: 528 | image_tag: loading: 'lazy', widths: '120, 240, 368, 480, 528', sizes: gift_image_sizes, alt: '' -}}
               {%- elsif gift_image != blank -%}
                 {{- gift_image | image_url: width: 240 | image_tag: loading: 'lazy', widths: '120, 240', alt: '' -}}
