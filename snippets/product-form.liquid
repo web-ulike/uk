@@ -2,299 +2,63 @@
 {%- assign color_white_label = 'general.label.white' | t | downcase -%}
 {%- assign size_label_list = 'general.label.size' | t | replace: ', ', ',' | downcase | split: ',' -%}
 {%- assign product_form_id = 'product-form-' | append: section.id | append: '-' | append: product.id -%}
-<script
-  src="https://www.paypal.com/sdk/js?client-id=AftujuxwA7Dh1XhsMvpuCuEIVnMK6N4iqRGezy_5oojdqjKwxQvRCNxkJVUsnn8IqDR5WDjn2ZOxx8C8&components=messages"
-  data-namespace="PayPalSDK"
-></script>
-
-<style>
-    .color-shipping {
-      display: none;
-      width: max-content;
-      line-height: 40px;
-      font-weight: 600;
-    }
-    .shipping_show {
-      display: block;
-    }
-    .product-form-countdown {
-      /* font-weight: bold; */
-      font-family: var(--heading-font-family);
-    }
-  .product-form-countdown-tip{
-    display: flex;
-    justify-content: space-between;
-  }
-    .product-popup-img-diy {
-      position: fixed;
-      width: 100%;
-      height: 100%;
-      top: 0;
-      left: 0;
-      background: rgba(0, 0, 0, 0.6);
-      z-index: 9;
-      display: none;
-    }
-
-    .product-popup-img-diy .product-popup-img-cont {
-      position: absolute;
-      width: calc(100% - 30px);
-      max-width: 600px;
-      left: 50%;
-      top: 50%;
-      transform: translate(-50%, -50%);
-    }
-
-    .product-popup-img-diy .product-popup-img {
-      display: block;
-      width: 100%;
-      position: relative;
-      z-index: 1;
-    }
-
-    .product-popup-img-diy .mb-box {
-      display: none;
-    }
-
-    .product-popup-img-diy .product-popup-img-close {
-      position: absolute;
-      width: 40px;
-      height: 40px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      top: 15px;
-      right: 15px;
-      z-index: 2;
-      cursor: pointer;
-    }
-    .product-popup-img-diy .product-popup-img-close svg {
-      display: block;
-      width: 18px;
-    }
-
-    .coupon-img-box-diy .coupon-img-box-btn {
-      cursor: pointer;
-    }
-    .gift-set-tips {
-      margin-top: 4px;
-      display: none;
-      margin-bottom: -40px;
-      font-weight: bold;
-      color: #e7004c;
-    }
-
-    .gift-set-desc {
-      display: none;
-      font-size: 16px;
-      color: #797979;
-      line-height: 1.8;
-      font-style: italic;
-    }
-
-    .product-form__payment-container{
-      margin-top:0;
-    }
-
-    .product-form .product-diy-gift {
-      padding: 5px 0;
-      display: flex;
-      align-items: center;
-      margin-top: 68px;
-      cursor: pointer;
-      justify-content: center;
-    }
-
-    .product-form .product-diy-gift label {
-      position: relative;
-    }
-
-    .product-form .product-gift-input {
-      position: absolute;
-      top: 0;
-      left: 0;
-      opacity: 0;
-      /* pointer-events: none; */
-    }
-    .product-form .checkbox-span {
-      width: 18px;
-      height: 18px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border: 1px solid #000;
-      border-radius: 2px;
-    }
-
-    .product-form .checkbox-span svg {
-      display: block;
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    .product-form .product-gift-input:checked + .checkbox-span svg {
-      opacity: 1;
-    }
-
-    .product-form .product-diy-gift-text {
-      /* flex: 1; */
-      margin-left: 10px;
-    }
-
-    .product-form .gift-icon {
-      display: block;
-      width: 22px;
-      margin-left: 10px;
-    }
+{%- assign quantity_block = section.blocks | where: 'type', 'quantity_selector' | first -%}
+{%- assign buy_buttons_block = section.blocks | where: 'type', 'buy_buttons' | first -%}
+{%- unless main_product_layout -%}
+  <style>
     .form__add-button {
       background: #000;
       color: #fff;
       border: 1px solid #000;
     }
-    {% comment %} .form__add-button:hover {
-      background: #fff;
-      color: #000;
-    } {% endcomment %}
 
     .button-buy-now {
-      /* background: #f8f8f8; */
-      background: #000;
-      color: #fff;
+      color: #000;
       display: flex;
       align-items: center;
       cursor: pointer;
       justify-content: center;
       border: 1px solid #000;
     }
-    .button-buy-now.btn-diy:after{
-      background: #fff;
-      color: #000;
+    .button-buy-now.btn-diy:after {
+      background: #000;
     }
     .button-buy-now:hover {
-      color: #000;
+      color: #fff;
     }
-    .button-buy-now span{
+    .button-buy-now span,
+    .btn-diy .loader-button__text {
       position: relative;
       z-index: 3;
     }
-
-    .btn-diy .loader-button__text{
-      position: relative;
-      z-index: 3;
-    }
-    .btn-diy:hover .loader-button__text{
+    .btn-diy:hover .loader-button__text {
       color: #000;
     }
 
     .product-form .p-btn-hide {
       display: none;
     }
-  .diy-btn-link{
-    font-family: var(--heading-font-family);
-    font-size: calc(var(--base-font-size) - 2px);
-    height: 53px;
-    margin-top: 20px;
-    border: 2px solid #000;
-  }
-  .diy-btn-link .btn-txt:before{
-    color:#fff;
-  }
-  .diy-btn-link:after{
-    background:#000;
-  }
-    @media (min-width: 768px) {
-      .product-form-countdown-tip{
-          margin-bottom:10px;
-      }
-    }
+  </style>
+{%- endunless -%}
+{%- if buy_buttons_block != blank and request.page_type != 'password' -%}
+  <script
+    src="https://www.paypal.com/sdk/js?client-id=AftujuxwA7Dh1XhsMvpuCuEIVnMK6N4iqRGezy_5oojdqjKwxQvRCNxkJVUsnn8IqDR5WDjn2ZOxx8C8&components=messages&currency=EUR"
+    data-namespace="PayPalSDK"
+    defer
+  ></script>
+{%- endif -%}
+{%- if quantity_block != blank -%}
+  {%- capture quantity_selector_info -%}
+    {%- render 'product-form-quantity', block: quantity_block, product: product, product_form_id: product_form_id, main_product_layout: main_product_layout -%}
+  {%- endcapture -%}
+{%- endif -%}
+{%- assign combine_quantity_and_cart = false -%}
+{%- if main_product_layout and quantity_selector_info != blank and buy_buttons_block != blank -%}
+  {%- assign combine_quantity_and_cart = true -%}
+{%- endif -%}
+{%- assign badge_items = '' -%}
 
-    @media (max-width: 640px) {
-      .product-popup-img-diy .mb-box {
-        display: block;
-      }
-      .product-popup-img-diy .pc-box {
-        display: none;
-      }
-      .diy-btn-link{
-        height:49px;
-      }
-    }
-</style>
-<script
-  type="text/javascript"
->
-  
-  function Countdownbar(endDate) {
-    // 获取当前时间和结束时间
-    let serverTimestamp = {{ 'now' | date: '%s' }};
-    let currentServerTime = new Date(serverTimestamp * 1000); // 将秒转换为毫秒
-    let currentTime = currentServerTime.getTime();
-    
-    let distance = endDate - currentTime <=0 ? 0: endDate - currentTime;
-
-    function updateCountdownbar() {
-      // 计算天、时、分、秒
-      let days = Math.floor(distance / (1000 * 60 * 60 * 24));
-      let hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-      let minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
-      let seconds = Math.floor((distance % (1000 * 60)) / 1000);
-      document.querySelector('#product-form-countdown').innerHTML = `Ends in ${days} Days ${hours}: ${minutes}: ${seconds}`;
-      // 减去一秒，更新距离
-      distance -= 1000;
-      // 当倒计时结束时，清除计时器
-      if (distance < 0) {
-        clearInterval(countdownInterval);
-        document.querySelector('#product-form-countdown').style.display = 'none'
-        // 可以在倒计时结束后执行相应的操作
-      }
-    }
-     // 每秒更新一次倒计时
-    let countdownInterval = setInterval(updateCountdownbar, 1000);
-  
-    // 页面加载时初始化倒计时
-    updateCountdownbar();
-  }
- 
-
-  let variantId = "{{ product.selected_or_first_available_variant.id }}";
-  window.addEventListener('load',function(){
-     let ediftendDate = ('{{section.settings.end_date }}');
-    // 使用示例
-    let endDate = new Date(`${ediftendDate}`).getTime(); // 设置结束时间
-    let countdown = new Countdownbar(endDate);
-    
-    if(variantId == 48076053676319 ) {
-      $('.color-shipping').show()
-    } else {
-      $('.color-shipping').hide()
-    }
-    document.addEventListener('variant:changed', function (event) {
-      const variant = event.detail.variant; // 假设事件传递了 variant 详细信息
-      if(variant.id == 48076053676319 ) {
-        $('.color-shipping').show()
-      } else {
-        $('.color-shipping').hide()
-      }
-    });
-
-    var pDiscount = getUrlParameter("add-discount");
-    if(pDiscount) {
-        addToCart(variantId);
-        setTimeout(function(){
-           // 应用优惠劵
-          var codeArr = window.discountOnCartProApp.codes;
-          if(codeArr.length > 0){
-            window.discountOnCartProApp.removeCode(codeArr[0]);
-          }
-          setTimeout(function(){
-             window.discountOnCartProApp.applyCode(pDiscount);
-          }, 1200)
-        }, 6000)
-    }
-  })
-</script>
-<div class="product-form">
+<div class="product-form{% if main_product_layout %} product-form--main-layout{% endif %}">
   {%- for block in section.blocks -%}
     {%- case block.type -%}
         {%- comment -%}
@@ -304,6 +68,61 @@
         {%- endcomment -%}
       {%- when '@app' -%}
         {%- render block -%}
+
+      {%- when 'badge' -%}
+        {%- if main_product_layout -%}
+          {%- if block.settings.text != blank or block.settings.icon != blank -%}
+            {%- capture badge_icon -%}
+              {%- if block.settings.icon != blank -%}
+                {{- block.settings.icon | image_url: width: 64 | image_tag: loading: 'lazy', alt: '' -}}
+              {%- else -%}
+                {%- assign icon_scope = section.id | append: '-' | append: block.id -%}
+                {%- render 'product-2027-icon', icon: block.settings.default_icon, scope: icon_scope -%}
+              {%- endif -%}
+            {%- endcapture -%}
+            {%- capture badge_item -%}
+              {%- if block.settings.detail != blank -%}
+                {%- assign badge_text = block.settings.text | strip_html | strip | default: block.settings.detail_title | default: 'En savoir plus' -%}
+                {%- assign badge_title = block.settings.detail_title | default: badge_text -%}
+                {%- assign badge_popover_id = 'product-badge-' | append: section.id | append: '-' | append: block.id -%}
+                <div class="main-product__badge-disclosure" {{ block.shopify_attributes }}>
+                  <button type="button" class="main-product__badge main-product__badge-trigger" popovertarget="{{ badge_popover_id }}">
+                    {{- badge_icon -}}
+                    <span>{{ badge_text | escape }}</span>
+                  </button>
+                  <div id="{{ badge_popover_id }}" class="main-product__badge-description" popover="auto" role="dialog" aria-labelledby="{{ badge_popover_id }}-title">
+                    <button
+                      type="button"
+                      class="main-product__badge-close"
+                      popovertarget="{{ badge_popover_id }}"
+                      popovertargetaction="hide"
+                      aria-label="{{ 'general.accessibility.close' | t | escape }}"
+                    >
+                      {%- render 'icon' with 'close', width: 12, height: 12 -%}
+                    </button>
+                    <p id="{{ badge_popover_id }}-title" class="main-product__detail-heading">{{ badge_title | escape }}</p>
+                    {{- block.settings.detail -}}
+                  </div>
+                </div>
+              {%- else -%}
+                <div class="main-product__badge" {{ block.shopify_attributes }}>
+                  {{- badge_icon -}}
+                  {%- if block.settings.text != blank -%}
+                    <div class="main-product__detail-copy">{{ block.settings.text }}</div>
+                  {%- endif -%}
+                </div>
+              {%- endif -%}
+            {%- endcapture -%}
+            {%- assign badge_items = badge_items | append: badge_item -%}
+          {%- endif -%}
+          {%- assign next_index = forloop.index -%}
+          {%- if forloop.last or section.blocks[next_index].type != 'badge' -%}
+            {%- if badge_items != blank -%}
+              <div class="main-product__details main-product__details--badge">{{ badge_items }}</div>
+              {%- assign badge_items = '' -%}
+            {%- endif -%}
+          {%- endif -%}
+        {%- endif -%}
 
         {%- comment -%}
           ----------------------------------------------------------------------------------------------------------------
@@ -419,7 +238,7 @@
                                     | image_tag:
                                       loading: 'lazy',
                                       sizes: '(max-width: 740px) 64px, 72px',
-                                      sizes: '64,72,128,144,192,216',
+                                      widths: '64,72,128,144,192,216',
                                       class: 'variant-swatch__image'
                                   -}}
                                 </label>
@@ -462,9 +281,6 @@
                             </label>
                           </div>
                         {%- endfor -%}
-                        <div class="color-shipping">
-                          Ships in 5 business days.
-                        </div>
                       </div>
   
                     {%- when 'block' -%}
@@ -484,7 +300,7 @@
                               data-bind-value="{{ option_id }}-value"
                             >
                             <label class="block-swatch__item" for="{{ option_id }}-{{ forloop.index }}">
-                              {{- value -}}
+                              {{- value | escape -}}
                             </label>
                           </div>
                         {%- endfor -%}
@@ -588,7 +404,7 @@
                         value="{{ variant.id }}"
                         data-sku="{{ variant.sku }}"
                       >
-                        {{ variant.title }} - {{ variant.price | money }}
+                        {{ variant.title | escape }} - {{ variant.price | money }}
                       </option>
                     {%- endfor -%}
                   </select>
@@ -731,18 +547,28 @@
           coupon
           ----------------------------------------------------------------------------------------------------------------
         {%- endcomment -%}
-      {%- when 'coupon' -%}
-        {%- if block.settings.image != blank -%}
-          <div class="coupon-img-box-diy">
-            <img
-              loading="lazy"
-              class="bg-img pc-box"
-              width="{{ block.settings.image.width }}"
-              height="{{ block.settings.image.height }}"
-              {% render 'image-attributes', image: block.settings.image %}
-              alt="{{ block.settings.image.alt | escape }}"
-            >
-          </div>
+      {%- when 'coupon', 'coupon_card' -%}
+        {%- capture coupon_image -%}
+          {%- if block.settings.image != blank -%}
+            <div class="coupon-img-box-diy"{% unless main_product_layout and block.settings.code != blank %} {{ block.shopify_attributes }}{% endunless %}>
+              <img
+                loading="lazy"
+                class="bg-img pc-box"
+                width="{{ block.settings.image.width }}"
+                height="{{ block.settings.image.height }}"
+                {% render 'image-attributes', image: block.settings.image %}
+                alt="{{ block.settings.image.alt | escape }}"
+              >
+            </div>
+          {%- endif -%}
+          {%- if main_product_layout and block.settings.code != blank -%}
+            {%- render 'main-product-coupon', block: block -%}
+          {%- endif -%}
+        {%- endcapture -%}
+        {%- if main_product_layout -%}
+          {%- assign coupon_images = coupon_images | append: coupon_image -%}
+        {%- else -%}
+          {{- coupon_image -}}
         {%- endif -%}
         {%- comment -%}
           ----------------------------------------------------------------------------------------------------------------
@@ -827,73 +653,16 @@
 
         {%- comment -%}
           ----------------------------------------------------------------------------------------------------------------
-          QUANTITY SELECTOR
-          ----------------------------------------------------------------------------------------------------------------
-        {%- endcomment -%}
-      {%- when 'quantity_selector' -%}
-        {%- capture quantity_selector_info -%}
-          {%- if request.page_type != 'password' and product.available -%}
-            <div class="product-form__quantity" {{ block.shopify_attributes }}>
-              <span class="product-form__quantity-label">{{ 'product.form.quantity' | t }}:</span>
-  
-              <quantity-selector class="quantity-selector">
-                <button type="button" class="quantity-selector__button">
-                  <span class="visually-hidden">{{ 'cart.general.decrease_quantity' | t }}</span>
-                  {%- render 'icon' with 'minus-big' -%}
-                </button>
-  
-                <input
-                  type="text"
-                  form="{{ product_form_id }}"
-                  is="input-number"
-                  class="quantity-selector__input"
-                  inputmode="numeric"
-                  name="quantity"
-                  autocomplete="off"
-                  min="1"
-                  value="1"
-                  size="2"
-                  aria-label="{{ 'product.form.quantity' | t | escape }}"
-                >
-  
-                <button type="button" class="quantity-selector__button">
-                  <span class="visually-hidden">{{ 'cart.general.increase_quantity' | t }}</span>
-                  {%- render 'icon' with 'plus-big' -%}
-                </button>
-              </quantity-selector>
-              {%- if product.id == 7914926145777 -%}
-                <span class="coupon-txt">Buy 2, get extra $70 off</span>
-              {%- elsif product.id == 7778910372081 -%}
-                <span class="coupon-txt">Buy 2, get extra $70 off</span>
-              {%- endif -%}
-              <!-- <span class="coupon-txt">Use code to get $60 OFF</span> -->
-            </div>
-          {%- endif -%}
-        {%- endcapture -%}
-        {%- comment -%}
-          ----------------------------------------------------------------------------------------------------------------
           PRODUCT DESCRIPTION
           ----------------------------------------------------------------------------------------------------------------
         {%- endcomment -%}
- 
       {%- when 'description' -%}
-        <div class="description-cont-flex">
-          <div>
-            {%- if product.description != blank -%}
-              <div class="product-form__description rte" {{ block.shopify_attributes }}>
-                {{- product.description -}}
-              </div>
-            {%- endif -%}
-            <div class="product-form-countdown-tip">
-              <div class="product-form-countdown" id="product-form-countdown"></div>
-              {% render 'tip-custom' %}
-            </div>
-          </div>
+        {%- capture description_coupon -%}
           {%- if block.settings.image != blank -%}
             <div class="coupon-img-box-diy">
               <img
                 loading="lazy"
-                class="bg-img pc-box coupon-img-box-btn"
+                class="bg-img pc-box"
                 width="{{ block.settings.image.width }}"
                 height="{{ block.settings.image.height }}"
                 {% render 'image-attributes', image: block.settings.image %}
@@ -901,41 +670,27 @@
               >
             </div>
           {%- endif -%}
-          {% if block.settings.liquid != blank %}
-            <div class="product-form__custom-liquid" {{ block.shopify_attributes }}>
-              {{- block.settings.liquid -}}
-            </div>
-          {%- endif -%}
-        </div>
-        {%- capture description_popup_box -%}
-          {%- if block.settings.image1 != blank and block.settings.image2 != blank -%}
-            <div class="product-popup-img-diy">
-              <div class="product-popup-img-cont">
-                <div class="product-popup-img-close">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 18 18" fill="none">
-                    <path d="M0.565016 15.4064C-0.172644 16.0826 -0.188012 16.7742 0.518913 17.4811C1.22584 18.188 1.91738 18.1726 2.59357 17.435L9 11.1208L15.4064 17.435C16.0826 18.1726 16.7742 18.188 17.4811 17.4811C18.188 16.7742 18.1726 16.0826 17.435 15.4064L11.1208 9L17.435 2.59357C18.1726 1.91738 18.188 1.22584 17.4811 0.518904C16.7742 -0.188015 16.0826 -0.172638 15.4064 0.565018L9 6.87924L2.59357 0.565018C1.91738 -0.172638 1.22584 -0.188015 0.518913 0.518904C-0.188012 1.22584 -0.172644 1.91738 0.565016 2.59357L6.87924 9L0.565016 15.4064Z" fill="white"/>
-                  </svg>
-                </div>
-                {%- if block.settings.image1 != blank -%}
-                   <img loading="lazy" class="product-popup-img pc-box" width="{{ block.settings.image1.width }}" height="{{ block.settings.image1.height }}" {% render 'image-attributes', image: block.settings.image1 %} alt="{{ block.settings.image1.alt | escape }}" >
-                {%- endif -%}
-                {%- if block.settings.image2 != blank -%}
-                   <img loading="lazy" class="product-popup-img mb-box" width="{{ block.settings.image2.width }}" height="{{ block.settings.image2.height }}" {% render 'image-attributes', image: block.settings.image2 %} alt="{{ block.settings.image2.alt | escape }}" >
-                {%- endif -%}
-              </div>
-            </div>
-            <script>
-              window.addEventListener('load',function(){
-                $('.coupon-img-box-diy .coupon-img-box-btn').click(function(){
-                  $('.product-popup-img-diy').fadeIn()
-                })
-                $('.product-popup-img-diy .product-popup-img-close').click(function(){
-                  $('.product-popup-img-diy').fadeOut()
-                })
-              })
-            </script>
-          {%- endif -%}
         {%- endcapture -%}
+        {%- if main_product_layout -%}
+          {%- assign coupon_images = coupon_images | append: description_coupon -%}
+        {%- endif -%}
+        {%- if product.description != blank or block.settings.liquid != blank or main_product_layout != true and description_coupon != blank -%}
+          <div class="description-cont-flex" {{ block.shopify_attributes }}>
+            {%- if product.description != blank -%}
+              <div class="product-form__description rte">
+                {{- product.description -}}
+              </div>
+            {%- endif -%}
+            {%- unless main_product_layout -%}
+              {{- description_coupon -}}
+            {%- endunless -%}
+            {%- if block.settings.liquid != blank -%}
+              <div class="product-form__custom-liquid">
+                {{- block.settings.liquid -}}
+              </div>
+            {%- endif -%}
+          </div>
+        {%- endif -%}
         {%- comment -%}
           ----------------------------------------------------------------------------------------------------------------
           INVENTORY
@@ -1041,74 +796,78 @@
           ----------------------------------------------------------------------------------------------------------------
         {%- endcomment -%}
       {%- when 'buy_buttons' -%}
+        {%- liquid
+          assign add_to_cart_text = 'product.form.add_to_cart' | t
+          assign sold_out_text = 'product.form.sold_out' | t
+          assign payment_container_tag = 'product-payment-container'
+          if product.template_suffix == 'pre-order'
+            assign add_to_cart_text = 'product.form.pre_order' | t
+          endif
+          if main_product_layout
+            assign payment_container_tag = 'div'
+            assign add_to_cart_text = block.settings.add_to_cart_text | default: add_to_cart_text
+            assign sold_out_text = block.settings.sold_out_text | default: sold_out_text
+          endif
+        -%}
         {%- capture buy_buttons_info -%}
           {%- if request.page_type != 'password' -%}
             <div class="product-form__buy-buttons" {{ block.shopify_attributes }}>
               {%- form 'product', product, is: 'product-form', id: product_form_id -%}
                 <input type="hidden" disabled name="id" value="{{ product.selected_or_first_available_variant.id }}">
-                <input type="hidden" class="product_gift" name="properties[_gift]" disabled value="true">
   
-                <product-payment-container
-                  form-id="{{ product_form_id }}"
+                <{{ payment_container_tag }}
+                  {% unless main_product_layout %}form-id="{{ product_form_id }}"{% endunless %}
                   {% if update_url %}
                     id="MainPaymentContainer"
                   {% endif %}
                   class="product-form__payment-container"
-                  {{ block.shopify_attributes }}
+                  data-available="{{ product.selected_or_first_available_variant.available }}"
+                  {% if main_product_layout %}
+                    data-main-product-purchase
+                    style="--main-product-checkout-radius: {{ block.settings.checkout_button_radius | default: 32 }}px;"
+                  {% endif %}
                 >
-                  {% comment %} 判断是否显示分期按钮 {% endcomment %}
-                  {%- if block.settings.jump_settlement != true -%}
+                  {%- capture add_to_cart_button -%}
+                    {%- if main_product_layout -%}
+                      <fieldset data-main-product-stock-control{% unless product.selected_or_first_available_variant.available %} disabled{% endunless %}>
+                    {%- endif -%}
                     <button
                       id="AddToCart"
-                      type="{% if product.selected_or_first_available_variant.available %}submit{%- else -%}button{%- endif -%}"
+                      type="{% if product.selected_or_first_available_variant.available %}submit{% else %}button{% endif %}"
                       is="loader-button"
                       {% unless block.settings.show_payment_button and template.suffix != 'quick-buy-popover' %}
                         data-use-primary
                       {% endunless %}
                       data-product-add-to-cart-button
-                      data-button-content="{% if product.template_suffix == 'pre-order' %}
-                        {{ 'product.form.pre_order' | t | escape }}
-                        {% else %}
-                          {% if block.settings.text != blank %}  
-                              {{ block.settings.text }}
-                          {%- else -%}
-                            {{ 'product.form.add_to_cart' | t | escape }}
-                          {%- endif -%}
-                      {% endif %}"
+                      data-button-content="{{ add_to_cart_text | escape }}"
+                      {% if main_product_layout %}data-sold-out-content="{{ sold_out_text | escape }}"{% endif %}
                       class="button form__add-button btn-diy {% unless product.selected_or_first_available_variant.available %}
                         button--ternary
                       {%- endunless -%}"
-                      {% comment %} product-form__add-button button button--animate 
-                      {% unless product.selected_or_first_available_variant.available %}
-                        button--ternary{% else %}
-                        {% if block.settings.show_payment_button and template.suffix != 'quick-buy-popover' %}button--secondary{% else %}button--primary{% endif %}{% endunless %}
-                        button--full" {% endcomment %}
-                      {% comment %} {% unless product.selected_or_first_available_variant.available %}
-                        disabled
-                      {% endunless %} {% endcomment %}
                     >
                       {%- if product.selected_or_first_available_variant.available -%}
-                        {%- if product.template_suffix == 'pre-order' -%}
-                          {{- 'product.form.pre_order' | t -}}
-                        {%- else -%}
-                          {% if block.settings.text != blank %}  
-                              {{ block.settings.text }}
-                          {%- else -%}
-                            {{- 'product.form.add_to_cart' | t -}}
-                          {%- endif -%}
-                        {%- endif -%}
+                        {{- add_to_cart_text | escape -}}
                       {%- else -%}
-                        {{- 'product.form.sold_out' | t -}}
+                        {{- sold_out_text | escape -}}
                       {%- endif -%}
                     </button>
+                    {%- if main_product_layout -%}
+                      </fieldset>
+                    {%- endif -%}
+                  {%- endcapture -%}
+                  {%- if combine_quantity_and_cart -%}
+                    <div class="main-product__cart-action">
+                      {{- quantity_selector_info -}}
+                      {{- add_to_cart_button -}}
+                    </div>
+                  {%- else -%}
+                    {{- add_to_cart_button -}}
                   {%- endif -%}
 
-
-  
                   {%- if block.settings.show_payment_button and template.suffix != 'quick-buy-popover' -%}
                     {{ form | payment_button }}
-  
-                    {%- unless product.selected_or_first_available_variant.available -%}
+
+                    {%- unless main_product_layout or product.selected_or_first_available_variant.available -%}
                       <style>
                         #shopify-section-{{ section.id }} .shopify-payment-button {
                           display: none;
@@ -1117,45 +876,34 @@
                     {%- endunless -%}
                   {%- endif -%}
 
-                  {%- if block.settings.jump_settlement == true -%}
-                   {% comment %} 增加直接购买按钮 {% endcomment %}
-                   <div class="button button-buy-now btn-diy  {% if product.selected_or_first_available_variant.available == false -%} p-btn-hide {%- endif -%} ">
-                        <span>{{ block.settings.text }}</span>
-                    </div> 
+                  {%- if block.settings.show_payment_buy -%}
+                    {%- if main_product_layout -%}
+                      <button
+                        type="button"
+                        class="button button-buy-now btn-diy"
+                        data-product-buy-now-button
+                        {% unless product.selected_or_first_available_variant.available %}disabled{% endunless %}
+                      >
+                        <span>{{ block.settings.buy_now_text | strip | default: 'Acheter' | escape }}</span>
+                      </button>
+                    {%- else -%}
+                      <div class="button button-buy-now btn-diy{% unless product.selected_or_first_available_variant.available %} p-btn-hide{% endunless %}">
+                        <span>Acheter</span>
+                      </div>
+                    {%- endif -%}
                   {%- endif -%}
-                  {% comment %} pp 快捷支付文案 {% endcomment %}
-                  <div data-pp-message style="margin-top: 10px" data-pp-placement="product"
-                    data-pp-amount="{{ product.selected_or_first_available_variant.price }}"
-                    data-pp-buyercountry="GB"
-                    {% comment %} data-pp-buyercountry="FRA" {% endcomment %}
-                    data-pp-currency="GBP"
-                    data-pp-style-layout="text" />
 
-                </product-payment-container>
-                   {% comment %} 增加礼物选项 {% endcomment %}
-                {%- if section.settings.show_product_gift -%}
-                  <div class="product-diy-gift XShop-Gifting">
-                    <label>
-                      <input type="checkbox" class="product-gift-input">
-                      <span class="checkbox-span">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="11" viewBox="0 0 12 11" fill="none">
-                          <path d="M1.50024 6.5L5.00024 9.5L10.5002 1" stroke="black" stroke-width="1.5" stroke-linecap="round"></path>
-                        </svg>
-                      </span>
-                    </label><img loading="lazy" class="gift-icon" width="42" height="41" alt="" src="//uk.ulike.com/cdn/shop/files/b2_72e02bdd-d759-404e-bddf-da0dd1e16cc6_42x.svg?v=1699271438" srcset="//uk.ulike.com/cdn/shop/files/b2_72e02bdd-d759-404e-bddf-da0dd1e16cc6_42x.svg?v=1699271438 42w">
-                    <div class="product-diy-gift-text">
-                      {% comment %} <div class="product-diy-gift-t">Gifting this item?</div> {% endcomment %}
-                      <div class="product-diy-gift-p">Try our customized E-gifting card for free.</div>
-                    </div>
-                  </div>
-               {%- endif -%}
+                </{{ payment_container_tag }}>
+                {% comment %} 分期提示信息 {% endcomment %}
+                <div data-pp-message style="margin-top: 10px" data-pp-placement="product"
+                  data-pp-amount="{{ product.selected_or_first_available_variant.price }}"
+                  data-pp-buyercountry="FR"
+                  data-pp-currency="EUR"
+                  data-pp-style-layout="text">
+                </div>
+
               {%- endform -%}
             </div>
-            {% comment %} 缺货 {% endcomment %}
-          <div style="display: none;">
-            <div id="omnisend-embedded-v2-646ddfe7e54adad5ac57541b" style="display: none;"></div>
-          </div>
-            {% comment %} <div class="gift-set-tips">* Estimated Delivery Time: Dec 19-22.</div> {% endcomment %}
           {%- endif -%}
   
           {%- if template.suffix != 'quick-buy-popover' -%}
@@ -1164,28 +912,114 @@
             </store-pickup>
           {%- endif -%}
         {%- endcapture -%}
-        <div class="product-form-flex">
-          {{- variant_picker_info -}}
-          {{- quantity_selector_info -}}
-        </div>
-        {{- buy_buttons_info -}}
-        {%- if section.settings.diy_btn_text != blank -%}
-          <a href="{{ section.settings.diy_btn_link }}" class="diy-btn-link btn-diy">
-            <div class="btn-txt" text="{{ section.settings.diy_btn_text }}">
-              <span>{{ section.settings.diy_btn_text }}</span>
-            </div>
-          </a>
-        {%- endif -%}
     {%- endcase -%}
   {%- endfor -%}
+  {%- comment -%}按移动端设计依次渲染规格、价格与分期、优惠和购买区。{%- endcomment -%}
+  {%- if main_product_layout -%}
+    {%- if variant_picker_info != blank or quantity_selector_info != blank and combine_quantity_and_cart == false -%}
+      <div class="product-form-flex main-product__options">
+        {{- variant_picker_info -}}
+        {%- unless combine_quantity_and_cart -%}{{- quantity_selector_info -}}{%- endunless -%}
+      </div>
+    {%- endif -%}
+    {{- product_price -}}
+    {{- coupon_images -}}
+  {%- else -%}
+    <div class="product-form-flex">
+      {{- variant_picker_info -}}
+      {{- quantity_selector_info -}}
+    </div>
+  {%- endif -%}
+  {{- buy_buttons_info -}}
+  {%- if main_product_layout -%}
+    {%- assign gift_block = section.blocks | where: 'type', 'gift_offer' | first -%}
+    {%- assign gift_image = gift_block.settings.icon -%}
+    {%- assign gift_background = gift_block.settings.background_image -%}
+    {%- assign gift_overflow_width = gift_block.settings.overflow_image_width | default: 184 -%}
+    {%- assign gift_title = gift_block.settings.heading -%}
+    {%- assign gift_text = gift_block.settings.text -%}
+    {%- if gift_image != blank or gift_title != blank or gift_text != blank -%}
+      <div
+        class="main-product__gift{% if gift_block.settings.image_display == 'overflow' %} main-product__gift--overflow{% endif %}"
+        style="
+          {%- if gift_block.settings.image_display == 'overflow' -%}
+            --main-product-gift-overflow-width: {{ gift_overflow_width }}px;
+          {%- endif -%}
+          {%- if gift_background != blank -%}
+            --main-product-gift-background: url('{{ gift_background | image_url: width: gift_background.width | escape }}');
+          {%- endif -%}
+          {%- if gift_block.settings.background_color != blank -%}
+            --main-product-gift-color: {{ gift_block.settings.background_color }};
+          {%- endif -%}
+          {%- if gift_block.settings.text_color != blank -%}
+            --main-product-gift-text: {{ gift_block.settings.text_color }};
+          {%- endif -%}
+        "
+        {{ gift_block.shopify_attributes }}
+      >
+        {%- if gift_image != blank and gift_block.settings.image_display == 'overflow' -%}
+          {%- capture gift_image_sizes -%}(min-width: 1024px) {{ gift_overflow_width }}px, 100px{%- endcapture -%}
+          {{- gift_image | image_url: width: 528 | image_tag: loading: 'lazy', widths: '120, 240, 368, 480, 528', sizes: gift_image_sizes, alt: '' -}}
+        {%- elsif gift_image != blank -%}
+          {{- gift_image | image_url: width: 240 | image_tag: loading: 'lazy', widths: '120, 240', alt: '' -}}
+        {%- endif -%}
+        <div class="main-product__detail-copy">
+          {%- if gift_title != blank -%}
+            <p class="main-product__detail-heading">{{ gift_title | escape }}</p>
+          {%- endif -%}
+          {{- gift_text -}}
+        </div>
+      </div>
+    {%- endif -%}
 
+    {%- assign info_card_types = 'accreditation,early_bird_shipping' | split: ',' -%}
+    {%- for card_type in info_card_types -%}
+      {%- assign info_card = section.blocks | where: 'type', card_type | first -%}
+      {%- if info_card.settings.icon != blank or info_card.settings.heading != blank or info_card.settings.text != blank -%}
+        <div class="main-product__details main-product__details--{{ card_type | replace: '_', '-' }}" {{ info_card.shopify_attributes }}>
+          {%- if info_card.settings.icon != blank -%}
+            {{- info_card.settings.icon | image_url: width: 240 | image_tag: loading: 'lazy', widths: '52, 100, 150, 200, 240', alt: '' -}}
+          {%- elsif card_type == 'accreditation' -%}
+            <img src="{{ 'main-product-sha.png' | asset_url }}" width="100" height="100" loading="lazy" alt="">
+          {%- else -%}
+            {%- assign icon_scope = section.id | append: '-' | append: info_card.id -%}
+            {%- render 'product-2027-icon', icon: 'dispatch', scope: icon_scope -%}
+          {%- endif -%}
+          <div class="main-product__detail-copy">
+            {%- if info_card.settings.heading != blank -%}
+              <p class="main-product__detail-heading">{{ info_card.settings.heading | escape }}</p>
+            {%- endif -%}
+            {{- info_card.settings.text -}}
+          </div>
+        </div>
+      {%- endif -%}
+    {%- endfor -%}
+
+    {%- assign service_blocks = section.blocks | where: 'type', 'service_item' -%}
+    {%- capture service_items -%}
+      {%- for service in service_blocks -%}
+        {%- if service.settings.icon != blank or service.settings.text != blank -%}
+          <div class="main-product__service" {{ service.shopify_attributes }}>
+            {%- if service.settings.icon != blank -%}
+              {{- service.settings.icon | image_url: width: 64 | image_tag: loading: 'lazy', alt: '' -}}
+            {%- else -%}
+              {%- assign icon_scope = section.id | append: '-' | append: service.id -%}
+              {%- render 'product-2027-icon', icon: service.settings.default_icon, scope: icon_scope -%}
+            {%- endif -%}
+            <div class="main-product__detail-copy">{{ service.settings.text }}</div>
+          </div>
+        {%- endif -%}
+      {%- endfor -%}
+    {%- endcapture -%}
+    {%- if service_items != blank -%}
+      <div class="main-product__details main-product__details--service-item">{{ service_items }}</div>
+    {%- endif -%}
+  {%- endif -%}
   {{- match_info -}}
   {%- comment -%}
     IMPLEMENTATION NOTE: under rare circumstances, merchant may want to show selectors but hide the add to cart button. This
     is however problematic as elements changed based on this. So if we detect there is no buy buttons block, we add an empty one
   {%- endcomment -%}
-
-  {%- assign buy_buttons_block = section.blocks | where: 'type', 'buy_buttons' | first -%}
 
   {%- if buy_buttons_block == blank -%}
     {%- form 'product', product, is: 'product-form', id: product_form_id -%}
@@ -1193,14 +1027,15 @@
     {%- endform -%}
   {%- endif -%}
 </div>
-{% render 'product-slidebar-info' %}
 
 {%- if template.suffix == 'quick-buy-drawer' -%}
   <div class="product-form__view-details">
     <a href="{{ product.url }}" class="link text--subdued">{{ 'product.general.view_details' | t }}</a>
   </div>
 {%- endif -%}
-
+{%- if main_product_layout != true and section.settings.show_product_pay_type -%}
+  {% render 'product-slidebar-info' %}
+{%- endif -%}
 {%- comment -%}
   IMPLEMENTATION NOTE: if during the iteration of the options we have found an option matching a size chart, we add it here
 {%- endcomment -%}
@@ -1257,5 +1092,3 @@
     </div>
   </popover-content>
 {%- endif -%}
-
-{{- description_popup_box -}}

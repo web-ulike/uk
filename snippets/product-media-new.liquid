@@ -1,18 +1,21 @@
 {%- if product.media.size > 0 -%}
-  <script src="{{ 'product-new.js' | asset_url }}"></script>
+  {%- assign initial_media_image = product.selected_or_first_available_variant.featured_image | default: product.featured_image -%}
+  {%- unless gallery_only -%}
+    <script src="{{ 'product-new.js' | asset_url }}" defer></script>
+  {%- endunless -%}
   <script>
     var variantArr = [];
     {% for variant in product.variants %}
         variantArr.push({
           vid: {{ variant.id }},
-          position: {{ variant.featured_media.position | default: 1 }},
-          url: '{{ variant.metafields.custom["3d_url"] }}',
-          page_price: '{{ variant.metafields.custom["page_price"] }}',
-          isOriginalPrice: '{{ variant.metafields.custom["isOriginalPrice"] }}',
-          original_price: '{{ variant.compare_at_price | money }}',
-          price: '{{ variant.price | money }}',
-          variantTitle: '{{ variant.metafields.custom["variant_title"] }}',
-          title: '{{ product.title }}'
+          position: {{ variant.featured_media.position | default: 1 | json }},
+          url: {{ variant.metafields.custom['3d_url'] | default: '' | append: '' | json }},
+          page_price: {{ variant.metafields.custom['page_price'] | append: '' | json }},
+          isOriginalPrice: {{ variant.metafields.custom['isOriginalPrice'] | append: '' | json }},
+          original_price: {{ variant.compare_at_price | money | json }},
+          price: {{ variant.price | money | json }},
+          variantTitle: {{ variant.metafields.custom['variant_title'] | append: '' | json }},
+          title: {{ product.title | escape | json }}
         });
     {% endfor %}
 
@@ -54,14 +57,23 @@
       productMediaArr.push({{ media | json }});
     {% endfor %}
     // 初始化数据
-    generateHtmlForVariant();
+    document.addEventListener('DOMContentLoaded', function() {
+      generateHtmlForVariant({% if gallery_only %}{{ product.selected_or_first_available_variant.id | json }}{% endif %});
+    });
   </script>
 
-  <div class="product-media-new">
-    <!-- 左侧轮播 -->
+  <div class="product-media-new"{% if gallery_only %} data-gallery-form="product-form-{{ section.id }}-{{ product.id }}"{% endif %}>
+    <!-- 左侧轮播  -->
     <div class="thumbs-swiper">
       <div class="swiper swiper_nav">
-        <div class="swiper-wrapper"></div>
+        <div class="swiper-wrapper">
+          <div class="swiper-slide">
+            <picture>
+                <source media="(max-width: 768px)" srcset="{{ initial_media_image | img_url: '80x'  }}">
+                <img class="product__media-image" fetchpriority="high" src="{{ initial_media_image | img_url: '80x'  }}" alt="Ulike Product Image" media_type="image">
+            </picture>
+          </div>
+        </div>
       </div>
     </div>
     <div class="main-image-swiper" id="product-images">
@@ -69,13 +81,19 @@
       <div class="swiper swiper_main">
         <div class="swiper-wrapper">
           <!-- 主图 -->
+          <div class="swiper-slide">
+            <picture>
+                <source media="(max-width: 768px)" srcset="{{ initial_media_image | img_url: '870x'  }}">
+                <img class="product__media-image" fetchpriority="high" src="{{ initial_media_image | img_url: '870x'  }}" alt="Ulike Product Image" media_type="image">
+            </picture>
+          </div>
         </div>
         <div class="swiper-pagination"></div>
         <div class="swiper-button-prev">
           <svg width="71" height="71" viewBox="0 0 71 71" fill="none" xmlns="http://www.w3.org/2000/svg">
             <g clip-path="url(#clip0_1903_14476)">
               <g filter="url(#filter0_d_1903_14476)">
-                <circle cx="35.377" cy="36.2051" r="28" transform="rotate(-180 35.377 36.2051)" fill="#FBFAF4" fill-opacity="0.5" />
+                <circle cx="35.377" cy="36.2051" r="28" transform="rotate(-180 35.377 36.2051)" fill="white" />
               </g>
               <path fill-rule="evenodd" clip-rule="evenodd" d="M30.9606 17.9981L30.2535 17.291L28.8393 18.7052L29.5464 19.4123L36.0021 25.8681L42.0873 31.9533C42.8684 32.7343 44.1347 32.7343 44.9157 31.9533L37.4163 24.4538L30.9606 17.9981ZM48.4606 36.9123C48.8511 36.5218 48.8511 35.8886 48.4606 35.4981C48.3291 35.3666 48.1701 35.2794 48.0021 35.2365V35.2052H47.7557H47.7513H47.0021H36.7515H26.501H24.0009C22.8963 35.2052 22.0009 36.1007 22.0009 37.2052H26.501H45.3393L29.5464 52.9981L28.8393 53.7052L30.2535 55.1194L30.9606 54.4123L48.4606 36.9123Z" fill="black" />
             </g>
@@ -100,7 +118,7 @@
           <svg width="71" height="71" viewBox="0 0 71 71" fill="none" xmlns="http://www.w3.org/2000/svg">
             <g clip-path="url(#clip0_1903_14476)">
               <g filter="url(#filter0_d_1903_14476)">
-                <circle cx="35.377" cy="36.2051" r="28" transform="rotate(-180 35.377 36.2051)" fill="#FBFAF4" fill-opacity="0.5" />
+                <circle cx="35.377" cy="36.2051" r="28" transform="rotate(-180 35.377 36.2051)" fill="white" />
               </g>
               <path fill-rule="evenodd" clip-rule="evenodd" d="M30.9606 17.9981L30.2535 17.291L28.8393 18.7052L29.5464 19.4123L36.0021 25.8681L42.0873 31.9533C42.8684 32.7343 44.1347 32.7343 44.9157 31.9533L37.4163 24.4538L30.9606 17.9981ZM48.4606 36.9123C48.8511 36.5218 48.8511 35.8886 48.4606 35.4981C48.3291 35.3666 48.1701 35.2794 48.0021 35.2365V35.2052H47.7557H47.7513H47.0021H36.7515H26.501H24.0009C22.8963 35.2052 22.0009 36.1007 22.0009 37.2052H26.501H45.3393L29.5464 52.9981L28.8393 53.7052L30.2535 55.1194L30.9606 54.4123L48.4606 36.9123Z" fill="black" />
             </g>
@@ -123,7 +141,7 @@
         </div>
       </div>
       {% comment %} 分享按钮 {% endcomment %}
-      {% if section.settings.show_share_buttons %}
+      {% if section.settings.show_share_buttons and gallery_only != true %}
         <div class="box-share">
           <div class="main-share-icon">
             <img
