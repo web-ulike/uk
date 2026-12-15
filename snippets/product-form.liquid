@@ -960,11 +960,15 @@
           {%- assign gift_image = block.settings.icon -%}
           {%- assign gift_background = block.settings.background_image -%}
           {%- assign gift_overflow_width = block.settings.overflow_image_width | default: 184 -%}
+          {%- assign gift_display_height = 0 -%}
+          {%- if gift_image != blank -%}
+            {%- assign gift_display_height = gift_overflow_width | divided_by: gift_image.aspect_ratio | round -%}
+          {%- endif -%}
           {%- assign gift_title = block.settings.heading -%}
           {%- assign gift_text = block.settings.text -%}
           {%- if gift_image != blank or gift_title != blank or gift_text != blank -%}
             <div
-              class="main-product__gift{% if block.settings.image_display == 'overflow' %} main-product__gift--overflow{% endif %}"
+              class="main-product__gift{% if block.settings.image_display == 'overflow' %} main-product__gift--overflow{% if gift_display_height > 106 %} main-product__gift--contained{% endif %}{% endif %}"
               style="
                 {%- if block.settings.image_display == 'overflow' -%}
                   --main-product-gift-overflow-width: {{ gift_overflow_width }}px;
