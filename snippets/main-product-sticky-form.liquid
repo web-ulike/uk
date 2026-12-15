@@ -15,6 +15,12 @@
   <product-sticky-form form-id="{{ product_form_id }}" class="product-sticky-form main-product__sticky" hidden>
     <div class="container">
       <div class="product-sticky-form__inner">
+        {%- assign sticky_image = variant.featured_image | default: product.featured_image -%}
+        {%- if sticky_image -%}
+          <img class="main-product__sticky-image" width="40" height="40" alt=""
+            src="{{ sticky_image | image_url: width: 120 }}"
+            data-fallback="{{ product.featured_image | default: sticky_image | image_url: width: 120 }}">
+        {%- endif -%}
         <div class="main-product__sticky-info">
           <span class="main-product__sticky-title">{{ title_block.settings.text | default: product.title | escape }}</span>
           <div class="main-product__sticky-prices">

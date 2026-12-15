@@ -40,6 +40,7 @@ var ProductNewPage = (() => {
     if (document.querySelector('[data-main-product]')) {
       $(document)
         .on('submit.productNew', '[data-main-product] .product-form__buy-buttons form[is="product-form"]', applyMainProductCoupon)
+        .on('click.productNew', '[data-main-product] [data-product-buy-now-button]', buyMainProduct)
         .on('click.productNew', '[data-main-product-quantity] [data-quantity-step]', onMainProductQuantityStep)
         .on('change.productNew', '[data-main-product-quantity] input', onMainProductQuantityChanged)
         .on('shopify:section:load.productNew', (event) => {
@@ -71,10 +72,29 @@ var ProductNewPage = (() => {
     setTimeout(initializeDiscount, 1000);
   }
 
-  function applyMainProductCoupon(event) {
-    const layout = event.target.closest('.product-form--main-layout');
+  function mainProductCode(form) {
+    const layout = form.closest('.product-form--main-layout');
     const coupon = layout?.querySelector('.main-product__coupon:not([hidden]) [data-main-product-auto-apply]');
-    const code = coupon?.dataset.mainProductCopy.trim();
+    return coupon?.dataset.mainProductCopy.trim();
+  }
+
+  // 沿用 UK 的购物车链接直购方式。
+  function buyMainProduct(event) {
+    const button = event.currentTarget;
+    const form = button.form;
+    if (button.disabled || !form?.reportValidity()) return;
+    const id = form.elements.namedItem('id')?.value;
+    if (!id) return;
+    const quantity = Math.max(1, parseInt(form.elements.namedItem('quantity')?.value, 10) || 1);
+    const cart = button.closest('[data-main-product]').dataset.cartUrl;
+    const url = new URL(`${cart}/${id}:${quantity}`, location.origin);
+    const code = mainProductCode(form);
+    if (code) url.searchParams.set('discount', code);
+    location.assign(url.href);
+  }
+
+  function applyMainProductCoupon(event) {
+    const code = mainProductCode(event.target);
     if (code && typeof autoDiscountCode === 'function') autoDiscountCode(code);
   }
 
@@ -85,6 +105,8 @@ var ProductNewPage = (() => {
       mainProduct.querySelectorAll('[data-offer-variant-id]').forEach((offer) => {
         offer.hidden = offer.dataset.offerVariantId !== String(variant?.id);
       });
+      const image = mainProduct.querySelector('.main-product__sticky-image');
+      if (image) image.src = variant?.featured_media?.preview_image?.src || variant?.featured_image?.src || image.dataset.fallback;
       updateMainProductPrice(mainProduct, variant);
       updateMainProductPurchase(mainProduct, variant);
     }
@@ -536,6 +558,18 @@ var ProductNewPage = (() => {
       },
       thumbs: { swiper: swiperproductNav },
     });
+    if (gallery) {
+      // Swiper 也把只露出一部分的缩略图算作可见，补齐被边缘裁切的选中图。
+      swiperMain.on('slideChange resize', (slider) => {
+        const nav = slider.thumbs.swiper;
+        if (!nav.isVertical()) return;
+        const index = slider.realIndex;
+        const top = nav.slidesGrid[index] + nav.translate;
+        if (top < 0 || top + nav.slidesSizesGrid[index] > nav.height) {
+          nav.slideTo(index);
+        }
+      });
+    }
   }
 
   $(bindEvents);
@@ -703,10 +737,13 @@ if (!customElements.get('ulike-coupon-countdown')) {
       };
 
       const remaining = update();
-      this.hidden = false;
+      this.hidden = remaining === 0;
       if (remaining > 0) {
         this.timer = window.setInterval(() => {
-          if (update() === 0) window.clearInterval(this.timer);
+          if (update() === 0) {
+            this.hidden = true;
+            window.clearInterval(this.timer);
+          }
         }, 1000);
       }
     }
