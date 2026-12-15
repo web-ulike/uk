@@ -39,6 +39,7 @@ var ProductNewPage = (() => {
     // 通用产品组件复用图集，但不绑定旧产品页的结账和优惠逻辑。
     if (document.querySelector('[data-main-product]')) {
       $(document)
+        .on('submit.productNew', '[data-main-product] .product-form__buy-buttons form[is="product-form"]', applyMainProductCoupon)
         .on('click.productNew', '[data-main-product-quantity] [data-quantity-step]', onMainProductQuantityStep)
         .on('change.productNew', '[data-main-product-quantity] input', onMainProductQuantityChanged)
         .on('shopify:section:load.productNew', (event) => {
@@ -70,10 +71,20 @@ var ProductNewPage = (() => {
     setTimeout(initializeDiscount, 1000);
   }
 
+  function applyMainProductCoupon(event) {
+    const layout = event.target.closest('.product-form--main-layout');
+    const coupon = layout?.querySelector('.main-product__coupon:not([hidden]) [data-main-product-auto-apply]');
+    const code = coupon?.dataset.mainProductCopy.trim();
+    if (code && typeof autoDiscountCode === 'function') autoDiscountCode(code);
+  }
+
   function onVariantChanged(event) {
     const variant = (event.originalEvent?.detail || event.detail)?.variant;
     const mainProduct = event.target.closest('[data-main-product]');
     if (mainProduct) {
+      mainProduct.querySelectorAll('[data-offer-variant-id]').forEach((offer) => {
+        offer.hidden = offer.dataset.offerVariantId !== String(variant?.id);
+      });
       updateMainProductPrice(mainProduct, variant);
       updateMainProductPurchase(mainProduct, variant);
     }

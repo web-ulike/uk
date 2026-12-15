@@ -53,10 +53,13 @@
   {%- endcapture -%}
 {%- endif -%}
 {%- assign combine_quantity_and_cart = false -%}
-{%- if main_product_layout and quantity_selector_info != blank and buy_buttons_block != blank -%}
-  {%- assign combine_quantity_and_cart = true -%}
+{%- if main_product_layout -%}
+  {%- comment -%}旧模板没有价格区块时，在规格后或购买按钮前补一次价格。{%- endcomment -%}
+  {%- assign price_block = section.blocks | where: 'type', 'price_area' | first -%}
+  {%- assign service_items = '' -%}
 {%- endif -%}
 {%- assign badge_items = '' -%}
+{%- assign selected_variant_id = product.selected_or_first_available_variant.id | append: '' -%}
 
 <div class="product-form{% if main_product_layout %} product-form--main-layout{% endif %}">
   {%- for block in section.blocks -%}
@@ -415,6 +418,29 @@
             </product-variants>
           {%- endunless -%}
         {%- endcapture -%}
+        {%- if main_product_layout -%}
+          {%- if variant_picker_info != blank -%}
+            <div class="product-form-flex main-product__options">{{- variant_picker_info -}}</div>
+          {%- endif -%}
+          {%- if price_block == blank -%}
+            {{- product_price -}}
+            {%- assign product_price = '' -%}
+          {%- endif -%}
+        {%- endif -%}
+
+      {%- when 'price_area' -%}
+        {%- if main_product_layout -%}{{- product_price -}}{%- endif -%}
+
+      {%- when 'quantity_selector' -%}
+        {%- if main_product_layout and quantity_selector_info != blank -%}
+          {%- comment -%}数量紧挨购买按钮时合并为一行，拖开后按各自的区块位置显示。{%- endcomment -%}
+          {%- assign next_index = forloop.index -%}
+          {%- if section.blocks[next_index].type == 'buy_buttons' -%}
+            {%- assign combine_quantity_and_cart = true -%}
+          {%- else -%}
+            {{- quantity_selector_info -}}
+          {%- endif -%}
+        {%- endif -%}
         {%- comment -%}
           ----------------------------------------------------------------------------------------------------------------
           LINE ITEM PROPERTY
@@ -542,15 +568,22 @@
             </a>
           {%- endif -%}
         {%- endcapture -%}
+        {%- if main_product_layout -%}{{- match_info -}}{%- endif -%}
         {%- comment -%}
           ----------------------------------------------------------------------------------------------------------------
           coupon
           ----------------------------------------------------------------------------------------------------------------
         {%- endcomment -%}
       {%- when 'coupon', 'coupon_card' -%}
+        {%- capture coupon_attributes -%}
+          {%- assign coupon_variant_id = block.settings.variant_id | strip -%}
+          {%- if main_product_layout and coupon_variant_id != blank -%}
+            data-offer-variant-id="{{ coupon_variant_id | escape }}"{% if coupon_variant_id != selected_variant_id %} hidden{% endif %}
+          {%- endif -%}
+        {%- endcapture -%}
         {%- capture coupon_image -%}
           {%- if block.settings.image != blank -%}
-            <div class="coupon-img-box-diy"{% unless main_product_layout and block.settings.code != blank %} {{ block.shopify_attributes }}{% endunless %}>
+            <div class="coupon-img-box-diy" {{ coupon_attributes }}{% unless main_product_layout and block.settings.code != blank %} {{ block.shopify_attributes }}{% endunless %}>
               <img
                 loading="lazy"
                 class="bg-img pc-box"
@@ -562,14 +595,10 @@
             </div>
           {%- endif -%}
           {%- if main_product_layout and block.settings.code != blank -%}
-            {%- render 'main-product-coupon', block: block -%}
+            {%- render 'main-product-coupon', block: block, coupon_attributes: coupon_attributes -%}
           {%- endif -%}
         {%- endcapture -%}
-        {%- if main_product_layout -%}
-          {%- assign coupon_images = coupon_images | append: coupon_image -%}
-        {%- else -%}
-          {{- coupon_image -}}
-        {%- endif -%}
+        {{- coupon_image -}}
         {%- comment -%}
           ----------------------------------------------------------------------------------------------------------------
           BUTTON
@@ -672,7 +701,7 @@
           {%- endif -%}
         {%- endcapture -%}
         {%- if main_product_layout -%}
-          {%- assign coupon_images = coupon_images | append: description_coupon -%}
+          {{- description_coupon -}}
         {%- endif -%}
         {%- if product.description != blank or block.settings.liquid != blank or main_product_layout != true and description_coupon != blank -%}
           <div class="description-cont-flex" {{ block.shopify_attributes }}>
@@ -912,110 +941,120 @@
             </store-pickup>
           {%- endif -%}
         {%- endcapture -%}
+        {%- if main_product_layout -%}
+          {%- if price_block == blank -%}
+            {{- product_price -}}
+            {%- assign product_price = '' -%}
+          {%- endif -%}
+          {{- buy_buttons_info -}}
+        {%- endif -%}
+
+      {%- when 'gift_offer' -%}
+        {%- if main_product_layout -%}
+          {%- assign gift_variant_id = block.settings.variant_id | strip -%}
+          {%- assign gift_image = block.settings.icon -%}
+          {%- assign gift_background = block.settings.background_image -%}
+          {%- assign gift_overflow_width = block.settings.overflow_image_width | default: 184 -%}
+          {%- assign gift_title = block.settings.heading -%}
+          {%- assign gift_text = block.settings.text -%}
+          {%- if gift_image != blank or gift_title != blank or gift_text != blank -%}
+            <div
+              class="main-product__gift{% if block.settings.image_display == 'overflow' %} main-product__gift--overflow{% endif %}"
+              style="
+                {%- if block.settings.image_display == 'overflow' -%}
+                  --main-product-gift-overflow-width: {{ gift_overflow_width }}px;
+                {%- endif -%}
+                {%- if gift_background != blank -%}
+                  --main-product-gift-background: url('{{ gift_background | image_url: width: gift_background.width | escape }}');
+                {%- endif -%}
+                {%- if block.settings.background_color != blank -%}
+                  --main-product-gift-color: {{ block.settings.background_color }};
+                {%- endif -%}
+                {%- if block.settings.text_color != blank -%}
+                  --main-product-gift-text: {{ block.settings.text_color }};
+                {%- endif -%}
+              "
+              {% if gift_variant_id != blank %}
+                data-offer-variant-id="{{ gift_variant_id | escape }}"
+                {% if gift_variant_id != selected_variant_id %}hidden{% endif %}
+              {% endif %}
+              {{ block.shopify_attributes }}
+            >
+              {%- if gift_image != blank and block.settings.image_display == 'overflow' -%}
+                {%- capture gift_image_sizes -%}(min-width: 1024px) {{ gift_overflow_width }}px, 100px{%- endcapture -%}
+                {{- gift_image | image_url: width: 528 | image_tag: loading: 'lazy', widths: '120, 240, 368, 480, 528', sizes: gift_image_sizes, alt: '' -}}
+              {%- elsif gift_image != blank -%}
+                {{- gift_image | image_url: width: 240 | image_tag: loading: 'lazy', widths: '120, 240', alt: '' -}}
+              {%- endif -%}
+              <div class="main-product__detail-copy">
+                {%- if gift_title != blank -%}
+                  <p class="main-product__detail-heading">{{ gift_title | escape }}</p>
+                {%- endif -%}
+                {{- gift_text -}}
+              </div>
+            </div>
+          {%- endif -%}
+        {%- endif -%}
+
+      {%- when 'accreditation', 'early_bird_shipping', 'in_stock_shipping' -%}
+        {%- if main_product_layout -%}
+          {%- if block.settings.icon != blank or block.settings.heading != blank or block.settings.text != blank -%}
+            <div class="main-product__details main-product__details--{{ block.type | replace: '_', '-' }}" {{ block.shopify_attributes }}>
+              {%- if block.settings.icon != blank -%}
+                {{- block.settings.icon | image_url: width: 240 | image_tag: loading: 'lazy', widths: '52, 100, 150, 200, 240', alt: '' -}}
+              {%- elsif block.type == 'accreditation' -%}
+                {%- render 'product-2027-icon', icon: 'sha' -%}
+              {%- else -%}
+                {%- assign icon_scope = section.id | append: '-' | append: block.id -%}
+                {%- render 'product-2027-icon', icon: 'dispatch', scope: icon_scope -%}
+              {%- endif -%}
+              <div class="main-product__detail-copy">
+                {%- if block.settings.heading != blank -%}
+                  <p class="main-product__detail-heading">{{ block.settings.heading | escape }}</p>
+                {%- endif -%}
+                {{- block.settings.text -}}
+              </div>
+            </div>
+          {%- endif -%}
+        {%- endif -%}
+
+      {%- when 'service_item' -%}
+        {%- if main_product_layout -%}
+          {%- capture service_item -%}
+            {%- if block.settings.icon != blank or block.settings.text != blank -%}
+              <div class="main-product__service" {{ block.shopify_attributes }}>
+                {%- if block.settings.icon != blank -%}
+                  {{- block.settings.icon | image_url: width: 64 | image_tag: loading: 'lazy', alt: '' -}}
+                {%- else -%}
+                  {%- assign icon_scope = section.id | append: '-' | append: block.id -%}
+                  {%- render 'product-2027-icon', icon: block.settings.default_icon, scope: icon_scope -%}
+                {%- endif -%}
+                <div class="main-product__detail-copy">{{ block.settings.text }}</div>
+              </div>
+            {%- endif -%}
+          {%- endcapture -%}
+          {%- assign service_items = service_items | append: service_item -%}
+          {%- assign next_index = forloop.index -%}
+          {%- if forloop.last or section.blocks[next_index].type != 'service_item' -%}
+            {%- if service_items != blank -%}
+              <div class="main-product__details main-product__details--service-item">{{ service_items }}</div>
+              {%- assign service_items = '' -%}
+            {%- endif -%}
+          {%- endif -%}
+        {%- endif -%}
     {%- endcase -%}
   {%- endfor -%}
-  {%- comment -%}按移动端设计依次渲染规格、价格与分期、优惠和购买区。{%- endcomment -%}
+
   {%- if main_product_layout -%}
-    {%- if variant_picker_info != blank or quantity_selector_info != blank and combine_quantity_and_cart == false -%}
-      <div class="product-form-flex main-product__options">
-        {{- variant_picker_info -}}
-        {%- unless combine_quantity_and_cart -%}{{- quantity_selector_info -}}{%- endunless -%}
-      </div>
-    {%- endif -%}
-    {{- product_price -}}
-    {{- coupon_images -}}
+    {%- if price_block == blank -%}{{- product_price -}}{%- endif -%}
   {%- else -%}
     <div class="product-form-flex">
       {{- variant_picker_info -}}
       {{- quantity_selector_info -}}
     </div>
+    {{- buy_buttons_info -}}
+    {{- match_info -}}
   {%- endif -%}
-  {{- buy_buttons_info -}}
-  {%- if main_product_layout -%}
-    {%- assign gift_block = section.blocks | where: 'type', 'gift_offer' | first -%}
-    {%- assign gift_image = gift_block.settings.icon -%}
-    {%- assign gift_background = gift_block.settings.background_image -%}
-    {%- assign gift_overflow_width = gift_block.settings.overflow_image_width | default: 184 -%}
-    {%- assign gift_title = gift_block.settings.heading -%}
-    {%- assign gift_text = gift_block.settings.text -%}
-    {%- if gift_image != blank or gift_title != blank or gift_text != blank -%}
-      <div
-        class="main-product__gift{% if gift_block.settings.image_display == 'overflow' %} main-product__gift--overflow{% endif %}"
-        style="
-          {%- if gift_block.settings.image_display == 'overflow' -%}
-            --main-product-gift-overflow-width: {{ gift_overflow_width }}px;
-          {%- endif -%}
-          {%- if gift_background != blank -%}
-            --main-product-gift-background: url('{{ gift_background | image_url: width: gift_background.width | escape }}');
-          {%- endif -%}
-          {%- if gift_block.settings.background_color != blank -%}
-            --main-product-gift-color: {{ gift_block.settings.background_color }};
-          {%- endif -%}
-          {%- if gift_block.settings.text_color != blank -%}
-            --main-product-gift-text: {{ gift_block.settings.text_color }};
-          {%- endif -%}
-        "
-        {{ gift_block.shopify_attributes }}
-      >
-        {%- if gift_image != blank and gift_block.settings.image_display == 'overflow' -%}
-          {%- capture gift_image_sizes -%}(min-width: 1024px) {{ gift_overflow_width }}px, 100px{%- endcapture -%}
-          {{- gift_image | image_url: width: 528 | image_tag: loading: 'lazy', widths: '120, 240, 368, 480, 528', sizes: gift_image_sizes, alt: '' -}}
-        {%- elsif gift_image != blank -%}
-          {{- gift_image | image_url: width: 240 | image_tag: loading: 'lazy', widths: '120, 240', alt: '' -}}
-        {%- endif -%}
-        <div class="main-product__detail-copy">
-          {%- if gift_title != blank -%}
-            <p class="main-product__detail-heading">{{ gift_title | escape }}</p>
-          {%- endif -%}
-          {{- gift_text -}}
-        </div>
-      </div>
-    {%- endif -%}
-
-    {%- assign info_card_types = 'accreditation,early_bird_shipping' | split: ',' -%}
-    {%- for card_type in info_card_types -%}
-      {%- assign info_card = section.blocks | where: 'type', card_type | first -%}
-      {%- if info_card.settings.icon != blank or info_card.settings.heading != blank or info_card.settings.text != blank -%}
-        <div class="main-product__details main-product__details--{{ card_type | replace: '_', '-' }}" {{ info_card.shopify_attributes }}>
-          {%- if info_card.settings.icon != blank -%}
-            {{- info_card.settings.icon | image_url: width: 240 | image_tag: loading: 'lazy', widths: '52, 100, 150, 200, 240', alt: '' -}}
-          {%- elsif card_type == 'accreditation' -%}
-            <img src="{{ 'main-product-sha.png' | asset_url }}" width="100" height="100" loading="lazy" alt="">
-          {%- else -%}
-            {%- assign icon_scope = section.id | append: '-' | append: info_card.id -%}
-            {%- render 'product-2027-icon', icon: 'dispatch', scope: icon_scope -%}
-          {%- endif -%}
-          <div class="main-product__detail-copy">
-            {%- if info_card.settings.heading != blank -%}
-              <p class="main-product__detail-heading">{{ info_card.settings.heading | escape }}</p>
-            {%- endif -%}
-            {{- info_card.settings.text -}}
-          </div>
-        </div>
-      {%- endif -%}
-    {%- endfor -%}
-
-    {%- assign service_blocks = section.blocks | where: 'type', 'service_item' -%}
-    {%- capture service_items -%}
-      {%- for service in service_blocks -%}
-        {%- if service.settings.icon != blank or service.settings.text != blank -%}
-          <div class="main-product__service" {{ service.shopify_attributes }}>
-            {%- if service.settings.icon != blank -%}
-              {{- service.settings.icon | image_url: width: 64 | image_tag: loading: 'lazy', alt: '' -}}
-            {%- else -%}
-              {%- assign icon_scope = section.id | append: '-' | append: service.id -%}
-              {%- render 'product-2027-icon', icon: service.settings.default_icon, scope: icon_scope -%}
-            {%- endif -%}
-            <div class="main-product__detail-copy">{{ service.settings.text }}</div>
-          </div>
-        {%- endif -%}
-      {%- endfor -%}
-    {%- endcapture -%}
-    {%- if service_items != blank -%}
-      <div class="main-product__details main-product__details--service-item">{{ service_items }}</div>
-    {%- endif -%}
-  {%- endif -%}
-  {{- match_info -}}
   {%- comment -%}
     IMPLEMENTATION NOTE: under rare circumstances, merchant may want to show selectors but hide the add to cart button. This
     is however problematic as elements changed based on this. So if we detect there is no buy buttons block, we add an empty one
