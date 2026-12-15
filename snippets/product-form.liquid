@@ -54,8 +54,9 @@
 {%- endif -%}
 {%- assign combine_quantity_and_cart = false -%}
 {%- if main_product_layout -%}
-  {%- comment -%}旧模板没有价格区块时，在规格后或购买按钮前补一次价格。{%- endcomment -%}
+  {%- comment -%}旧模板没有独立价格区块时，让紧跟规格的 App 排在默认价格之前。{%- endcomment -%}
   {%- assign price_block = section.blocks | where: 'type', 'price_area' | first -%}
+  {%- assign pending_variant_price = false -%}
   {%- assign service_items = '' -%}
 {%- endif -%}
 {%- assign badge_items = '' -%}
@@ -63,6 +64,11 @@
 
 <div class="product-form{% if main_product_layout %} product-form--main-layout{% endif %}">
   {%- for block in section.blocks -%}
+    {%- if pending_variant_price and block.type != '@app' -%}
+      {{- product_price -}}
+      {%- assign product_price = '' -%}
+      {%- assign pending_variant_price = false -%}
+    {%- endif -%}
     {%- case block.type -%}
         {%- comment -%}
           ----------------------------------------------------------------------------------------------------------------
@@ -423,8 +429,7 @@
             <div class="product-form-flex main-product__options">{{- variant_picker_info -}}</div>
           {%- endif -%}
           {%- if price_block == blank -%}
-            {{- product_price -}}
-            {%- assign product_price = '' -%}
+            {%- assign pending_variant_price = true -%}
           {%- endif -%}
         {%- endif -%}
 
