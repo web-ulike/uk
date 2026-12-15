@@ -113,7 +113,7 @@ var ProductNewPage = (() => {
 
     const formId = galleryFormId();
     if (mainProduct && !formId) return;
-    if (formId && event.target.id !== formId) return;
+    if (formId && event.target.getAttribute('id') !== formId) return;
 
     if (!variant) {
       cancelPendingSelection();
