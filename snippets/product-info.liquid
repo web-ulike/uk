@@ -122,12 +122,15 @@
             <span class="tva">{{ tva_text | escape }}</span>
           {%- endif -%}
           {%- assign fallback_price_tag = price_block.settings.price_tag | strip -%}
-          {%- assign selected_price_tag = fallback_price_tag -%}
+          {%- assign selected_price_tag = fallback_price_tag | escape -%}
           {%- capture variant_price_tags -%}
             {%- for variant in product.variants -%}
-              {%- assign variant_price_tag = variant.metafields.custom.price_tag.value | strip -%}
+              {%- assign variant_price_tag = variant.metafields.custom.price_tag.value | strip | escape -%}
+              {%- if variant_price_tag == blank -%}
+                {%- assign variant_price_tag = variant.metafields.custom.discount_information.value | strip -%}
+              {%- endif -%}
               {%- if variant_price_tag != blank -%}
-                <template data-variant-price-tag="{{ variant.id }}">{{- variant_price_tag | escape -}}</template>
+                <template data-variant-price-tag="{{ variant.id }}">{{- variant_price_tag -}}</template>
                 {%- if variant.id == current_variant.id -%}
                   {%- assign selected_price_tag = variant_price_tag -%}
                 {%- endif -%}
@@ -138,7 +141,7 @@
             class="main-product__price-tag"
             data-main-product-price-tag="{{ fallback_price_tag | escape }}"
             {% if selected_price_tag == blank %}hidden{% endif %}
-          >{{- selected_price_tag | escape -}}</span>
+          >{{- selected_price_tag -}}</span>
           {{- variant_price_tags -}}
         {%- endif -%}
       </div>

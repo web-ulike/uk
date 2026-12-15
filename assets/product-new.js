@@ -154,8 +154,12 @@ var ProductNewPage = (() => {
     const priceTag = section.querySelector('[data-main-product-price-tag]');
     if (priceTag) {
       const variantTag = variant && section.querySelector(`template[data-variant-price-tag="${variant.id}"]`);
-      priceTag.textContent = variant ? variantTag?.content.textContent || priceTag.dataset.mainProductPriceTag : '';
-      priceTag.hidden = !priceTag.textContent;
+      if (variantTag) {
+        priceTag.replaceChildren(variantTag.content.cloneNode(true));
+      } else {
+        priceTag.textContent = variant ? priceTag.dataset.mainProductPriceTag : '';
+      }
+      priceTag.hidden = !priceTag.hasChildNodes();
     }
 
     const stickyPrice = section.querySelector('[data-main-product-sticky-price]');
