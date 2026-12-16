@@ -1,23 +1,468 @@
 {%- if section.settings.enable -%}
-  {%- if section.settings.image != blank -%}
+  {%- assign mobile_image = section.settings.mobile_image -%}
+  {%- assign image = section.settings.image | default: mobile_image -%}
+  {%- assign newsletter_id = 'newsletter-popup-form-' | append: section.id -%}
+  {%- if image != blank -%}
     <style>
       @media screen and (max-width: 999px) {
         .modal__close-button {
           color: rgb(255, 255, 255);
         }
       }
+      @media screen and (min-width: 741px) {
+      .modal__content{
+          border-radius: 8px;
+          background: #FBFAF4;
+          margin: 20px;
+      }
+          .newsletter-modal__content {
+        padding: 80px 40px;
+    }
+    .newsletter-modal__content h2{
+    font-size: 40px;
+    font-family: var(--text-font-family);
+    font-weight: var(--text-font-weight);
+    margin-bottom:8px;
+    }
+     .newsletter-modal__content h2 p{
+    margin:0 !important;
+    }
+     .newsletter-modal__content .cnt_dialog_tx{
+    margin:0;
+    font-size: 18px;
+line-height: 1.5;
+    }
+      .newsletter-modal__content .cnt_dialog_tx p{
+      margin:0;
+      }
+       .newsletter-modal__content .newsletter-modal__form{
+      margin-top:37px;
+      --form-input-field-height:60px;
+      --form-input-field-height:60px;
+      --button-border-radius:4px;
+      --form-input-color:#190A0A;
+      --form-input-gap:14px;
+      --base-font-size:20px;
+      --button-height:60px;
+      }
+     .newsletter-modal__content .input__field{
+          padding: 0 18px;
+          border-color: var(--form-input-color);
+      }
+      .newsletter-modal__content .input__label {
+                background: transparent;
+}
+  .newsletter-modal__content .input{
+  
+  }
+  .newsletter-modal__content .button{
+      font-family: var(--heading-font-family);
+    font-weight: var(--heading-font-weight);
+  }
+   .newsletter-modal__content .note_dialog_txt{
+  color: #7F8185;
+text-align: center;
+font-size: 14px;
+line-height: 150%; 
+letter-spacing: -0.196px;
+  margin-top:8px;
+  }
+      }
+       @media screen and (min-width: 1200px) {
+       .modal__content{
+          margin: 30px 80px;
+      }
+      }
+       @media screen and (max-width: 740px){
+      .newsletter-modal__content {
+    padding: 47px 17px 36px;
+}
+ .newsletter-modal__content h2{
+    font-size: 26px;
+    font-family: var(--text-font-family);
+    font-weight: var(--text-font-weight);
+    margin-bottom:10px;
+    }
+    .newsletter-modal__content h2 p{
+      margin:0 !important;
+    }
+         .newsletter-modal__content .cnt_dialog_txt{
+    margin:0;
+    font-size: 12px;
+line-height: 1.5;
+max-width: 280px;
+margin:0 auto;
+margin-bottom:20px;
+    }
+
+ .modal__content{
+          background: #FBFAF4;
+        border-radius: 8px;
+        margin: 20px;
+      }
+
+
+
+     .newsletter-modal__content .newsletter-modal__form{
+      --form-input-field-height:50px;
+      --form-input-field-height:50px;
+      --button-border-radius:4px;
+      --form-input-color:#190A0A;
+      --form-input-gap:8px;
+      --base-font-size:17px;
+      --button-height:50px;
+      }
+     .newsletter-modal__content .input__field{
+          padding: 0 18px;
+          border-color: var(--form-input-color);
+          background: #FFF;
+      }
+      .newsletter-modal__content .input__label {
+                background: transparent;
+}
+  .newsletter-modal__content .input{
+  
+  }
+  .newsletter-modal__content .button{
+      font-family: var(--heading-font-family);
+    font-weight: var(--heading-font-weight);
+  }
+   .newsletter-modal__content .note_dialog_txt{
+  color: #7F8185;
+text-align: center;
+font-size: 9px;
+line-height: 150%; 
+letter-spacing: -0.196px;
+max-width: 280px;
+margin:0 auto;
+  margin-top:8px;
+  }
+    .modal {
+        display: flex;
+        top: 0;
+        justify-content: center;
+        align-items: center;
+        width: 100%;
+        height: 100%;
+        transform: none;
+        bottom: auto;
+    }
+        .modal__overlay {
+        position: fixed;
+        top: 0;
+        bottom: auto;
+    }
+        .modal__close-button {
+        color: #3F3636;
+        top: 186px;
+    }
+        .newsletter-modal__image {
+        max-height: 170px;
+    }
+      }
     </style>
   {%- endif -%}
 
-  {%- assign should_appear_automatically = false -%}
+
+  <style>
+    #newsletter-popup .modal__content:has(.newsletter-modal__success) {
+      width: min(600px, calc(100% - 40px));
+      max-width: none;
+      max-height: calc(100vh - 40px);
+      max-height: calc(100dvh - 40px);
+      overflow: auto;
+      margin: 20px;
+      border-radius: 8px;
+      background: #fbfaf4;
+    }
+
+    #newsletter-popup .modal__content:has(.newsletter-modal__success) .modal__close-button {
+      top: 16px;
+      right: 16px;
+      z-index: 2;
+      color: #141414;
+    }
+
+    #newsletter-popup .newsletter-modal:has(.newsletter-modal__success) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      width: 100%;
+      max-width: none;
+    }
+
+    #newsletter-popup .newsletter-modal__content:has(.newsletter-modal__success) {
+      display: grid;
+      align-items: center;
+      width: 100%;
+      max-width: none;
+      min-width: 0;
+      padding: clamp(52px, 6vw, 80px) 8%;
+      background: #fbfaf4;
+    }
+
+    #newsletter-popup .newsletter-modal__panel {
+      width: 100%;
+      margin: 0;
+      min-width: 0;
+    }
+
+    #newsletter-popup .newsletter-modal__success {
+      display: grid;
+      gap: clamp(15px, 1.5vw, 20px);
+      text-align: center;
+      color: #111;
+      overflow-wrap: anywhere;
+      font-family: var(--text-font-family, inherit);
+    }
+
+    #newsletter-popup .newsletter-modal__success-title {
+      margin: 0;
+      font-family: inherit;
+      font-size: clamp(28px, 3.4vw, 40px);
+      font-weight: 500;
+      letter-spacing: normal;
+      line-height: 1.15;
+      text-transform: none;
+    }
+
+    #newsletter-popup .newsletter-modal__success-message {
+      margin: 0;
+         font-size: clamp(18px, 2vw, 28px);
+      line-height: 1.3;
+    }
+
+    #newsletter-popup .newsletter-modal__copy {
+         appearance: none;
+    position: relative;
+    display: block;
+    width: 100%;
+    min-height: clamp(45px, 5vw, 60px);
+    padding: 10px 46px;
+    border: 1px solid #d5d5d5;
+    border-radius: 0;
+    background: #f5f5f4;
+    color: inherit;
+    font: inherit;
+    font-size: clamp(16px, 2vw, 25px);
+    line-height: 1.25;
+    text-align: center;
+    letter-spacing: normal;
+    text-transform: none;
+    cursor: pointer;
+    }
+
+    #newsletter-popup .newsletter-modal__code {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    #newsletter-popup .newsletter-modal__copy svg {
+      position: absolute;
+      right: clamp(12px, 2vw, 24px);
+      top: 50%;
+      transform: translateY(-50%);
+      width: clamp(18px, 2.1vw, 24px);
+      height: auto;
+    }
+
+    #newsletter-popup .newsletter-modal__copy:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: 3px;
+    }
+
+    #newsletter-popup .newsletter-modal__copy-status {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.4;
+    }
+
+    #newsletter-popup .newsletter-modal__copy-status:not(:empty) {
+      margin-top: 8px;
+    }
+
+    #newsletter-popup .newsletter-modal:has(.newsletter-modal__success) .newsletter-modal__picture {
+      display: block;
+      position: relative;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    #newsletter-popup .newsletter-modal:has(.newsletter-modal__success) .newsletter-modal__image {
+      display: block;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      max-width: none;
+      max-height: none;
+      object-fit: cover;
+    }
+
+    @media (min-width: 741px) {
+      #newsletter-popup .modal__content:has(.newsletter-modal__picture):has(.newsletter-modal__success) {
+        width: min(1000px, calc(100% - 40px));
+      }
+
+      #newsletter-popup .newsletter-modal:has(.newsletter-modal__picture):has(.newsletter-modal__success) {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      }
+
+      #newsletter-popup .newsletter-modal:has(.newsletter-modal__success) .newsletter-modal__picture {
+        aspect-ratio: 500 / 580;
+        align-self: stretch;
+      }
+
+      #newsletter-popup .newsletter-modal--reverse:has(.newsletter-modal__success) .newsletter-modal__picture {
+        order: 1;
+      }
+    }
+
+    @media (max-width: 740px) {
+      #newsletter-popup .newsletter-modal:has(.newsletter-modal__success) .newsletter-modal__picture {
+        height: min(40vw, 170px);
+      }
+
+      #newsletter-popup .newsletter-modal__content:has(.newsletter-modal__success) {
+        padding: 46px 20px 36px;
+      }
+
+      #newsletter-popup .modal__content:has(.newsletter-modal__success) .modal__close-button {
+        top: 173px;
+        right: 12px;
+      }
+    }
+    #newsletter-popup .note_dialog_agreement {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+  cursor: pointer;
+}
+#newsletter-popup .newsletter-agreement {
+  margin-top: 12px;
+}
+
+#newsletter-popup .newsletter-agreement__label {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  cursor: pointer;
+}
+
+#newsletter-popup .newsletter-agreement__checkbox {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+  margin: 2px 0 0;
+  border: 1.5px solid #777;
+  border-radius: 4px;
+  background: #fff;
+  cursor: pointer;
+  position: relative;
+}
+
+#newsletter-popup .newsletter-agreement__checkbox:checked {
+  background: #190A0A;
+  border-color: #190A0A;
+}
+
+#newsletter-popup .newsletter-agreement__checkbox:checked::after {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: 2px;
+  width: 5px;
+  height: 10px;
+  border: solid white;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+#newsletter-popup .newsletter-agreement__checkbox:focus-visible {
+  outline: 2px solid #190A0A;
+  outline-offset: 3px;
+}
+
+#newsletter-popup .newsletter-agreement .note_dialog_txt {
+  flex: 1;
+  max-width: none;
+  margin: 0;
+  color: #7F8185;
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: left;
+}
+
+#newsletter-popup .newsletter-agreement .note_dialog_txt p {
+  margin: 0;
+}
+
+#newsletter-popup .newsletter-agreement .note_dialog_txt a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+#newsletter-popup .newsletter-agreement__error {
+  margin: 8px 0 0;
+  color: #b42318;
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: left;
+      position: absolute;
+}
+
+#newsletter-popup .newsletter-agreement__error[hidden] {
+  display: none;
+}
+
+@media (max-width: 740px) {
+  #newsletter-popup .newsletter-agreement__label {
+    gap: 6px;
+  }
+
+  #newsletter-popup .newsletter-agreement .note_dialog_txt {
+    font-size: 10px;
+    line-height: 1.5;
+  }
+
+  #newsletter-popup .newsletter-agreement__error {
+    font-size: 10px;
+  }
+  #newsletter-popup .newsletter-agreement__checkbox {
+    flex: 0 0 13px;
+    width: 13px;
+    height: 13px;
+    margin: 2px 0 0;
+    border: 1px solid #777;
+    border-radius: 2px;
+}
+#newsletter-popup .newsletter-agreement__checkbox:checked::after {
+    content: "";
+    position: absolute;
+    left: 3px;
+    top: 0px;
+    width: 5px;
+    height: 8px;
+    border: solid white;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+}
+  </style>
+
+  {%- assign popup_is_eligible = false -%}
 
   {%- unless section.settings.show_only_on_index and request.page_type != 'index' -%}
     {%- unless section.settings.show_only_for_visitors and customer -%}
-      {%- assign should_appear_automatically = true -%}
+      {%- assign popup_is_eligible = true -%}
     {%- endunless -%}
   {%- endunless -%}
 
-  <modal-content section="{{ section.id }}" {% if section.settings.show_only_once %}only-once{% endif %} {% if should_appear_automatically %}apparition-delay="{{ section.settings.apparition_delay }}"{% endif %} id="newsletter-popup" class="modal">
+  <modal-content section="{{ section.id }}" {% if section.settings.show_only_once %}only-once{% endif %} {% if popup_is_eligible and section.settings.auto_open %}apparition-delay="{{ section.settings.apparition_delay }}"{% endif %} id="newsletter-popup" class="modal">
     <div class="modal__overlay"></div>
 
     <div class="modal__content">
@@ -26,49 +471,192 @@
       </button>
 
       <div class="newsletter-modal {% if section.settings.image_position == 'right' %}newsletter-modal--reverse{% endif %}">
-        {%- if section.settings.image != blank -%}
-          {{- section.settings.image | image_url: width: section.settings.image.width | image_tag: loading: 'lazy', sizes: '(max-width: 740px) 100vw, 500px', widths: '300,400,500,600,700,800,900,1000', class: 'newsletter-modal__image' -}}
-        {%- endif -%}
-
-        <div class="newsletter-modal__content {% if section.settings.image != blank %}newsletter-modal__content--extra{% endif %} text-container text--center">
-          {%- if section.settings.title != blank -%}
-            <h2 class="heading h5">{{ section.settings.title | escape }}</h2>
-          {%- endif -%}
-
-          {%- if section.settings.content != blank -%}
-            {{- section.settings.content -}}
-          {%- endif -%}
-
-          {%- form 'customer', id: newsletter_id, class: 'form newsletter-modal__form' -%}
-            {%- if form.posted_successfully? -%}
-              <script>
-                window.addEventListener('DOMContentLoaded', () => {
-                  document.getElementById('newsletter-popup').open = true;
-                });
-              </script>
-
-              <div class="form__banner banner banner--success">
-                <span class="banner__ribbon">{% render 'icon' with 'form-success' %}</span>
-                <p class="banner__content">{{ 'general.newsletter.success' | t }}</p>
-              </div>
-            {%- else -%}
-            {%- if form.errors -%}
-              <div class="form__banner banner banner--error">
-                <span class="banner__ribbon">{% render 'icon' with 'form-error' %}</span>
-                <p class="banner__content">{{ form.errors.messages['email'] }}</p>
-              </div>
+        {%- if image != blank -%}
+          <picture class="newsletter-modal__picture">
+            {%- if mobile_image != blank -%}
+              <source
+                media="(max-width: 740px)"
+                srcset="{{ mobile_image | image_url: width: 1500 }}"
+                width="{{ mobile_image.width }}"
+                height="{{ mobile_image.height }}"
+              >
             {%- endif -%}
 
-            <input type="hidden" name="contact[tags]" value="newsletter">
-            <input type="hidden" name="contact[context]" value="{{ newsletter_id }}">
+            {{- image
+              | image_url: width: image.width
+              | image_tag:
+                loading: 'lazy',
+                sizes: '(max-width: 740px) 100vw, (max-width: 1184px) 50vw, 584px',
+                widths: '300,400,500,600,700,800,900,1000,1200',
+                class: 'newsletter-modal__image'
+            -}}
+          </picture>
+        {%- endif -%}
 
-              <div class="input">
-                <input type="email" id="newsletter[{{ section.id }}][contact][email]" name="contact[email]" class="input__field" required>
-                <label for="newsletter[{{ section.id }}][contact][email]" class="input__label">{{ 'general.newsletter.email' | t }}</label>
+        <div class="newsletter-modal__content{% if image != blank %} newsletter-modal__content--extra{% endif %} text--center">
+          {%- form 'customer', id: newsletter_id, class: 'newsletter-modal__panel' -%}
+            {%- if form.posted_successfully? -%}
+              <div class="newsletter-modal__success">
+                {%- if section.settings.success_title != blank -%}
+                  <h2 class="newsletter-modal__success-title">{{ section.settings.success_title | escape }}</h2>
+                {%- endif -%}
+                {%- if section.settings.success_message != blank -%}
+                  <p class="newsletter-modal__success-message">{{ section.settings.success_message | escape | newline_to_br }}</p>
+                {%- endif -%}
+
+                {%- assign discount_code = section.settings.success_discount_code | strip -%}
+                {%- if discount_code != blank -%}
+                  <div class="newsletter-modal__coupon">
+                    <button
+                      type="button"
+                      class="newsletter-modal__copy"
+                      aria-label="{{ section.settings.copy_label | escape }} {{ discount_code | escape }}"
+                    >
+                      <span class="newsletter-modal__code">{{ discount_code | escape }}</span>
+                      <svg aria-hidden="true" focusable="false" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
+                        <path d="M9 16v4a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V10a1 1 0 0 0-1-1h-4"/>
+                        <rect x="3" y="3" width="13" height="13" rx="1"/>
+                      </svg>
+                    </button>
+                    <p class="newsletter-modal__copy-status" role="status"
+                      data-copied="{{ section.settings.copy_success_text | escape }}"
+                      data-manual="{{ section.settings.copy_manual_text | escape }}"></p>
+                  </div>
+                {%- endif -%}
               </div>
 
-              <div class="input">
-                <button type="submit" is="loader-button" class="button button--primary button--full">{{ 'general.newsletter.subscribe' | t }}</button>
+              <script>
+                (() => {
+                  const panel = document.currentScript.closest('form');
+                  const popup = panel.closest('modal-content');
+                  const openPopup = () => {
+                    customElements.whenDefined('modal-content').then(() => { popup.open = true; });
+                  };
+                  if (document.readyState === 'loading') {
+                    document.addEventListener('DOMContentLoaded', openPopup, { once: true });
+                  } else {
+                    openPopup();
+                  }
+
+                  const button = panel.querySelector('.newsletter-modal__copy');
+                  if (!button) return;
+                  const code = button.querySelector('.newsletter-modal__code');
+                  const status = panel.querySelector('.newsletter-modal__copy-status');
+
+                  button.addEventListener('click', async () => {
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                      try {
+                        await navigator.clipboard.writeText(code.textContent);
+                        status.textContent = status.dataset.copied;
+                        return;
+                      } catch {
+                        // Embedded storefronts can restrict access to the Clipboard API.
+                      }
+                    }
+
+                    const range = document.createRange();
+                    range.selectNodeContents(code);
+                    const selection = window.getSelection();
+                    selection.removeAllRanges();
+                    selection.addRange(range);
+                    let copied = false;
+                    try {
+                      copied = document.execCommand('copy');
+                    } catch {
+                      // Leave the code selected for manual copying.
+                    }
+                    if (copied) selection.removeAllRanges();
+                    status.textContent = copied ? status.dataset.copied : status.dataset.manual;
+                  });
+                })();
+              </script>
+            {%- else -%}
+              <div class="text-container">
+                {%- if section.settings.title != blank -%}
+                  <h2 class="heading h5">{{ section.settings.title }}</h2>
+                {%- endif -%}
+
+                {%- if section.settings.content != blank -%}
+                  <div class="cnt_dialog_txt">{{- section.settings.content -}}</div>
+                {%- endif -%}
+
+                <div class="form newsletter-modal__form">
+                  {%- if form.errors -%}
+                    <div class="form__banner banner banner--error">
+                      <span class="banner__ribbon">{% render 'icon' with 'form-error' %}</span>
+                      <p class="banner__content">{{ form.errors.messages['email'] }}</p>
+                    </div>
+                  {%- endif -%}
+
+                  <input type="hidden" name="contact[tags]" value="newsletter">
+                  <input type="hidden" name="contact[context]" value="{{ newsletter_id }}">
+                  <div class="input">
+                    <input type="email" id="newsletter[{{ section.id }}][contact][email]" name="contact[email]" class="input__field" required>
+                    <label for="newsletter[{{ section.id }}][contact][email]" class="input__label">{{ 'general.newsletter.email' | t }}</label>
+                  </div>
+
+                  <div class="input">
+                    <button type="submit" is="loader-button" class="button button--primary button--full">
+                      {%- if section.settings.btn_txt != blank -%}
+                        {{ section.settings.btn_txt }}
+                      {%- else -%}
+                        {{ 'general.newsletter.subscribe' | t }}
+                      {%- endif -%}
+                    </button>
+                  </div>
+                </div>
+
+                {%- if section.settings.note_txt != blank -%}
+                  <div class="newsletter-agreement">
+                    <label class="newsletter-agreement__label">
+                      <input
+                        type="checkbox"
+                        class="newsletter-agreement__checkbox"
+                        checked
+                        required
+                        aria-describedby="agreement-error-{{ section.id }}"
+                      >
+
+                      <span class="newsletter-agreement__text note_dialog_txt">
+                        {{- section.settings.note_txt -}}
+                      </span>
+                    </label>
+
+                    <p
+                      class="newsletter-agreement__error"
+                      id="agreement-error-{{ section.id }}"
+                      role="alert"
+                      hidden
+                    >
+                      {{ section.settings.agreement_error_txt | escape }}
+                    </p>
+                  </div>
+                  <script>
+                    (() => {
+                      const form = document.currentScript.closest('form');
+                      const checkbox = form.querySelector('.newsletter-agreement__checkbox');
+                      const error = form.querySelector('.newsletter-agreement__error');
+                      const button = form.querySelector('button[type="submit"]');
+
+                      function syncAgreement() {
+                        button.disabled = !checkbox.checked;
+                        error.hidden = checkbox.checked;
+                      }
+
+                      syncAgreement();
+                      checkbox.addEventListener('change', syncAgreement);
+                      form.addEventListener('reset', () => queueMicrotask(syncAgreement));
+                      form.addEventListener('submit', (event) => {
+                        if (checkbox.checked) return;
+                        event.preventDefault();
+                        event.stopImmediatePropagation();
+                        syncAgreement();
+                        checkbox.focus();
+                      }, true);
+                    })();
+                  </script>
+                {%- endif -%}
+
               </div>
             {%- endif -%}
           {%- endform -%}
@@ -76,6 +664,33 @@
       </div>
     </div>
   </modal-content>
+  {%- if section.settings.launcher_image != blank and popup_is_eligible -%}
+    <style>
+      .newsletter-popup-launcher {
+        position: fixed;
+        right: max(16px, env(safe-area-inset-right));
+        bottom: max(130px, env(safe-area-inset-bottom));
+        z-index: 20;
+        width: 64px;
+        min-height: 44px;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        cursor: pointer;
+      }
+      .newsletter-popup-launcher img { display: block; width: 100%; height: auto; }
+      html:has(#newsletter-popup[open]) .newsletter-popup-launcher { display: none; }
+      @media (max-width: 749px) {
+        .newsletter-popup-launcher { width: 60px; }
+      }
+    </style>
+    <button type="button" class="newsletter-popup-launcher" aria-controls="newsletter-popup"
+      aria-haspopup="dialog" aria-label="{{ section.settings.launcher_label | default: 'Open newsletter popup' | escape }}"
+      onclick="customElements.whenDefined('modal-content').then(() => { const popup = document.getElementById(this.getAttribute('aria-controls')); if (popup) popup.open = true; });">
+      {{ section.settings.launcher_image | image_url: width: 192 | image_tag: alt: '' }}
+    </button>
+  {%- endif -%}
+
 {%- else -%}
   <style>
     [aria-controls="newsletter-popup"] {
@@ -98,6 +713,23 @@
       "id": "enable",
       "label": "Enable",
       "default": false
+    },
+    {
+      "type": "image_picker",
+      "id": "launcher_image",
+      "label": "Floating icon image"
+    },
+    {
+      "type": "text",
+      "id": "launcher_label",
+      "label": "Floating icon accessibility label",
+      "default": "Open newsletter popup"
+    },
+    {
+      "type": "checkbox",
+      "id": "auto_open",
+      "label": "Open automatically after delay",
+      "default": true
     },
     {
       "type": "range",
@@ -134,6 +766,11 @@
       "info": "1000 x 1000px .jpg recommended"
     },
     {
+      "type": "image_picker",
+      "id": "mobile_image",
+      "label": "Mobile Image"
+    },
+    {
       "type": "select",
       "id": "image_position",
       "label": "Image position",
@@ -150,16 +787,71 @@
       "default": "left"
     },
     {
-      "type": "text",
+      "type": "richtext",
       "id": "title",
-      "label": "Heading",
-      "default": "Get 10% off"
+      "label": "Heading"
     },
     {
       "type": "richtext",
       "id": "content",
       "label": "Text",
       "default": "<p>Promotions, new products and sales. Directly to your inbox.</p>"
+    },
+    {
+      "type": "text",
+      "id": "btn_txt",
+      "label": "Button Text"
+    },
+    {
+      "type": "richtext",
+      "id": "note_txt",
+      "label": "Note Text"
+    },
+    {
+  "type": "text",
+  "id": "agreement_error_txt",
+  "label": "Agreement Error Text",
+  "default": "Please agree to the Terms & Conditions and Privacy Policy."
+},
+    {
+      "type": "header",
+      "content": "Subscription success"
+    },
+    {
+      "type": "text",
+      "id": "success_title",
+      "label": "Success heading",
+      "default": "Success!"
+    },
+    {
+      "type": "textarea",
+      "id": "success_message",
+      "label": "Success message",
+      "default": "Thanks for your registration."
+    },
+    {
+      "type": "text",
+      "id": "success_discount_code",
+      "label": "Discount code",
+      "default": "FIRST10"
+    },
+    {
+      "type": "text",
+      "id": "copy_label",
+      "label": "Copy button label (accessibility)",
+      "default": "Copy discount code"
+    },
+    {
+      "type": "text",
+      "id": "copy_success_text",
+      "label": "Copied message",
+      "default": "Copied!"
+    },
+    {
+      "type": "text",
+      "id": "copy_manual_text",
+      "label": "Manual copy message",
+      "default": "Please copy the selected code manually."
     }
   ]
 }
