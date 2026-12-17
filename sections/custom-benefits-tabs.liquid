@@ -867,6 +867,42 @@ backdrop-filter: blur(6px);
               <div class="swiper-container">
                 <div class="swiper-wrapper">
                   {% for block in section.blocks %}
+
+                       {% liquid
+              assign product = block.settings.product
+              assign product_image = block.settings.image
+              if product_image == blank and product != blank
+                assign product_image = product.featured_image
+              endif
+              assign product_title = block.settings.custom_title
+              if product_title == blank and product != blank
+                assign product_title = product.title
+              endif
+              assign product_url = block.settings.custom_link
+              if product_url == blank and product != blank
+                assign product_url = product.url
+              endif
+            
+              assign variant = nil
+              if product != blank
+                if block.settings.variant_id != blank
+                  assign target_variant_id = block.settings.variant_id | plus: 0
+
+                  for product_variant in product.variants
+                    if product_variant.id == target_variant_id
+                      assign variant = product_variant
+                      break
+                    endif
+                  endfor
+                endif
+                if variant == nil
+                  assign variant = product.selected_or_first_available_variant
+                endif
+              endif
+
+
+            %}
+
                     {% if block.type == 'product_card' and block.settings.tab_category == tab_id %}
                       {% assign product = block.settings.product %}
                       {% assign card_title = block.settings.title | default: product.title | default: 'Product Name' %}
@@ -929,12 +965,48 @@ backdrop-filter: blur(6px);
                               {% endif %}
 
 
-                               {%  if  block.settings.button_text != blank %}
-                              <a href="{{ card_url }}" class="card-btn">
-                                {{ block.settings.button_text }}
-                              </a>
+                            
+                    {%  if  block.settings.add_button_text != blank %}
+                              {% assign product_form_id = 'routine-product-form-' | append: section.id | append: '-' | append: block.id %}
+                        <div data-block-type="buy-buttons" data-block-id="{{ block.id }}" class="product-form__buy-buttons routine-products__buy-buttons">
+                        {%- form 'product', product, is: 'product-form', id: product_form_id, class: 'routine-products__form' -%}
+                            <input type="hidden" name="id" value="{{ variant.id }}">
+                            <input type="hidden" name="quantity" value="1">
 
-                            {% endif %}
+                            <product-payment-container class="product-form__payment-container routine-products__payment-container">
+                            <button
+                                id="AddToCart-{{ section.id }}-{{ block.id }}"
+                                type="submit"
+                                is="loader-button"
+                                data-use-primary
+                                data-product-add-to-cart-button
+                                 data-discount-code="{{ block.settings.discount_code | escape }}"
+                                data-button-content="{% if product.template_suffix == 'pre-order' %}{{ 'product.form.pre_order' | t | escape }}{% else %}{{ 'product.form.add_to_cart' | t | escape }}{% endif %}"
+                                class="card-btn  product-form__add-button  {% unless variant.available %}button--ternary{% else %}button--primary{% endunless %}"
+                                {% unless variant.available %}disabled{% endunless %}
+                            >
+                                {%- if variant == nil -%}
+                                {{- 'product.form.unavailable' | t -}}
+                                {%- elsif variant.available -%}
+                                {%- if product.template_suffix == 'pre-order' -%}
+                                    {{- 'product.form.pre_order' | t -}}
+                                {%- else -%}
+                                    {{- block.settings.add_button_text -}}
+                                {%- endif -%}
+                                {%- else -%}
+                                {{- 'product.form.sold_out' | t -}}
+                                {%- endif -%}
+                            </button>
+                            </product-payment-container>
+                        {%- endform -%}
+                        </div>
+
+                      {%  else %}
+                         <a href="{{ card_url }}" class="card-btn">
+                    {{ block.settings.button_text }}
+                  </a>
+
+                          {% endif %}
 
                             </div>
                           </div>
