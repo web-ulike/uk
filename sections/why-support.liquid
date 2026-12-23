@@ -1,0 +1,260 @@
+<style>
+[data-why-section] { --why-ulike-journey-unit: min(1px, calc(100vw / 1920)); }
+/* why-sup start */
+    .why-sup {
+       --why-ulike-journey-unit: min(1px, calc(100vw / 1920));
+      padding: calc(85 * var(--why-ulike-journey-unit)) 0;
+      overflow: hidden;
+    }
+
+    .why-sup__header {
+      margin-bottom: calc(68 * var(--why-ulike-journey-unit));
+      color: #1A1A1A;
+    }
+
+    .why-sup__header h2 {
+      font-size: calc(40 * var(--why-ulike-journey-unit));
+      font-weight: 500;
+      line-height: 125%;
+      margin-bottom: calc(8 * var(--why-ulike-journey-unit));
+    }
+
+    .why-sup__header .why-sup__txt {
+      font-size: calc(20 * var(--why-ulike-journey-unit));
+      line-height: 1.5;
+      max-width: calc(900 * var(--why-ulike-journey-unit));
+    }
+
+    .why-sup__content {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: calc(24 * var(--why-ulike-journey-unit));
+    }
+
+    .why-sup__item {
+      border-radius: calc(8 * var(--why-ulike-journey-unit));
+      background: #F8F8F8;
+      padding:
+        calc(37 * var(--why-ulike-journey-unit)) calc(33 * var(--why-ulike-journey-unit)) calc(39 * var(--why-ulike-journey-unit)) calc(34 * var(--why-ulike-journey-unit));
+      display: flex;
+      flex-direction: column;
+      /* aspect-ratio: 361 / 460; */
+    }
+
+    .why-sup__item img {
+      height: calc(64 * var(--why-ulike-journey-unit));
+      width: calc(64 * var(--why-ulike-journey-unit));
+    }
+
+    .why-sup__item h3 {
+      margin: calc(24 * var(--why-ulike-journey-unit)) 0 calc(16 * var(--why-ulike-journey-unit));
+      font-size: calc(28 * var(--why-ulike-journey-unit));
+      line-height: normal;
+      font-weight: 500;
+    }
+
+    .why-sup__txt {
+      font-size: calc(20 * var(--why-ulike-journey-unit));
+      line-height: 1.5;
+      margin-bottom:  calc(14 * var(--why-ulike-journey-unit));
+    }
+
+    .why-sup__links {
+      display: flex;
+      flex-direction: column;
+      gap: calc(15 * var(--why-ulike-journey-unit));
+      margin-top: auto;
+    }
+
+    .why-sup__links a {
+      font-size: calc(16 * var(--why-ulike-journey-unit));
+      color: #E0004D;
+      line-height: 1.2;
+      text-decoration: underline;
+    }
+
+    @media (max-width: 767px) {
+      .why-sup {
+        padding: 50px 0;
+      }
+
+      .why-sup__header {
+        margin-bottom: 32px;
+        max-width: 100%;
+      }
+
+      .why-sup__header h2 {
+        font-size: 24px;
+        margin-bottom: 8px;
+      }
+
+      .why-sup__header .why-sup__txt {
+        font-size: 12px;
+        max-width: 100%;
+      }
+
+      .why-sup__content {
+        grid-template-columns: repeat(1, 1fr);
+        gap: 16px;
+      }
+
+      .why-sup__item {
+        border-radius: 4px;
+        padding: 22px 14px 22px 16px;
+        width: 100%;
+      }
+
+      .why-sup__item img {
+        width: 48px;
+        height: 48px;
+      }
+
+      .why-sup__item h3 {
+        margin: 16px 0 8px;
+        font-size: 18px;
+      }
+
+      .why-sup__txt {
+        font-size: 12px;
+        margin-bottom: 24px;
+      }
+
+      .why-sup__links {
+        gap: 8px;
+      }
+
+      .why-sup__links a {
+        font-size: 13px;
+      }
+    }
+
+
+</style>
+<section class="why-sup" data-why-section="" data-why-module="why-support" id="WhySection-{{ section.id }}">
+      <div class="container">
+        <header class="why-sup__header to-top">
+          <h2>{{ section.settings.heading }}</h2>
+          <p class="why-sup__txt">{{ section.settings.description }}</p>
+        </header>
+        <div class="why-sup__content to-top">
+          {% for block in section.blocks %}<div class="why-sup__item" style="" data-why-block-id="{{ block.id }}" {{ block.shopify_attributes }}>
+            {% assign why_image_alt = block.settings.image_alt | default: block.settings.image.alt %}{% if block.settings.image != blank %}<picture class="why-sup__item__ico">{{ block.settings.image | image_url: width: 600 | image_tag: loading: 'lazy', widths: '360,540,750,1000,1500,2000', sizes: '100vw', alt: why_image_alt }}</picture>{% endif %}<h3>{{ block.settings.title }}</h3>
+            <div class="why-sup__txt">{{ block.settings.description }}</div>
+            <div class="why-sup__links">{% if block.settings.link_url1 != blank and block.settings.link_label1 != blank %}<a class="why-sup__link" href="{{ block.settings.link_url1 | escape }}">{{ block.settings.link_label1 | escape }}</a>{% endif %}{% if block.settings.link_url2 != blank and block.settings.link_label2 != blank %}<a class="why-sup__link" href="{{ block.settings.link_url2 | escape }}">{{ block.settings.link_label2 | escape }}</a>{% endif %}</div>
+          </div>
+          {% endfor %}</div>
+      </div>
+
+    </section>
+{% schema %}
+{
+  "name": "Why Support",
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Here for the Routine, Not Just the Purchase"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "description",
+      "label": "Description",
+      "default": "From everyday experiences to community conversations, these are the people and moments that bring Ulike’s approach to personal care to life."
+    }
+  ],
+  "max_blocks": 50,
+  "blocks": [
+    {
+      "type": "item",
+      "name": "Item",
+      "settings": [
+        {
+          "type": "inline_richtext",
+          "id": "title",
+          "label": "Title",
+          "default": "Register for Added Support ⁷"
+        },
+        {
+          "type": "inline_richtext",
+          "id": "description",
+          "label": "Description",
+          "default": "Register an eligible Ulike device to activate available extended-warranty benefits and receive priority processing for qualifying claims."
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "text",
+          "id": "image_alt",
+          "label": "Image alternative text"
+        },
+        {
+          "type": "text",
+          "id": "link_label1",
+          "label": "Link 1 label",
+          "default": "Register Your Device"
+        },
+        {
+          "type": "url",
+          "id": "link_url1",
+          "label": "Link 1 URL"
+        },
+        {
+          "type": "text",
+          "id": "link_label2",
+          "label": "Link 2 label",
+          "default": "Register Your Device"
+        },
+        {
+          "type": "url",
+          "id": "link_url2",
+          "label": "Link 2 URL"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Why Support",
+      "blocks": [
+        {
+          "type": "item",
+          "settings": {
+            "title": "Register for Added Support ⁷",
+            "description": "Register an eligible Ulike device to activate available extended-warranty benefits and receive priority processing for qualifying claims.",
+            "link_label1": "Register Your Device"
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "title": "Register for Added Support ⁷",
+            "description": "Register an eligible Ulike device to activate available extended-warranty benefits and receive priority processing for qualifying claims.",
+            "link_label1": "Register Your Device"
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "title": "Register for Added Support ⁷",
+            "description": "Register an eligible Ulike device to activate available extended-warranty benefits and receive priority processing for qualifying claims.",
+            "link_label1": "Register Your Device"
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "title": "Register for Added Support ⁷",
+            "description": "Register an eligible Ulike device to activate available extended-warranty benefits and receive priority processing for qualifying claims.",
+            "link_label1": "Register Your Device",
+            "link_label2": "Register Your Device"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
