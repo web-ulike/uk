@@ -1,0 +1,213 @@
+<style>
+[data-why-section] { --why-ulike-journey-unit: min(1px, calc(100vw / 1920)); }
+/* why-evidence start */
+    .why-evidence {
+       --why-ulike-journey-unit: min(1px, calc(100vw / 1920));
+      padding: calc(85 * var(--why-ulike-journey-unit)) 0;
+    }
+
+    .why-evidence__header {
+      margin-bottom: calc(70 * var(--why-ulike-journey-unit));
+      color: #1A1A1A;
+      max-width: calc(900 * var(--why-ulike-journey-unit));
+    }
+
+    .why-evidence__header h2 {
+      font-size: calc(40 * var(--why-ulike-journey-unit));
+      font-weight: 500;
+      line-height: 1.25;
+      margin-bottom: calc(8 * var(--why-ulike-journey-unit));
+    }
+
+    .why-evidence__header .why-evidence__txt {
+      font-size: calc(20 * var(--why-ulike-journey-unit));
+      line-height: 150%;
+    }
+
+    .why-evidence__content {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: calc(24 * var(--why-ulike-journey-unit));
+    }
+
+    .why-evidence__content .why-evidence__item {
+      border-radius: calc(8 * var(--why-ulike-journey-unit));
+      padding:
+        calc(34 * var(--why-ulike-journey-unit)) calc(32 * var(--why-ulike-journey-unit)) calc(36 * var(--why-ulike-journey-unit)) calc(32 * var(--why-ulike-journey-unit));
+      color: #fff;
+    }
+
+    .why-evidence__item .why-evidence__ico img{
+      height: calc(84 * var(--why-ulike-journey-unit));
+      width: auto;
+    }
+
+    .why-evidence__item h3 {
+      font-size: calc(28 * var(--why-ulike-journey-unit));
+      font-weight: 500;
+      line-height: 1.5;
+      margin: calc(16 * var(--why-ulike-journey-unit)) 0 calc(8 * var(--why-ulike-journey-unit));
+    }
+
+    .why-evidence__content__txt {
+      font-size: calc(20 * var(--why-ulike-journey-unit));
+      line-height: 1.5;
+    }
+
+    .why-evidence__content .why-evidence__item:nth-child(1) {
+      background: #3378C3;
+    }
+
+    .why-evidence__content .why-evidence__item:nth-child(2) {
+      background: #2E2E2E;
+    }
+
+    .why-evidence__content .why-evidence__item:nth-child(3) {
+      background: #0A4533;
+    }
+
+    @media (max-width: 767px) {
+      .why-evidence {
+        padding: 40px 0;
+      }
+
+      .why-evidence__header {
+        margin-bottom: 24px;
+        max-width: 100%;
+      }
+
+      .why-evidence__header h2 {
+        font-size: 24px;
+        margin-bottom: 8px;
+      }
+
+      .why-evidence__header .why-evidence__txt {
+        font-size: 12px;
+      }
+
+      .why-evidence__content {
+        grid-template-columns: repeat(1, 1fr);
+        gap: 16px;
+      }
+
+      .why-evidence__content .why-evidence__item {
+        padding: 24px 29px 32px 16px;
+        border-radius: 6px;
+      }
+
+      .why-evidence__item .why-evidence__ico img{
+        height: 50px;
+      }
+
+      .why-evidence__item h3 {
+        font-size: 18px;
+        margin: 11px 0 6px;
+      }
+
+      .why-evidence__content__txt {
+        font-size: 12px;
+      }
+    }
+
+</style>
+<section class="why-evidence" data-why-section="" data-why-module="why-evidence" id="WhySection-{{ section.id }}">
+      <div class="container">
+        <header class="why-evidence__header to-top">
+          <h2>{{ section.settings.heading }}</h2>
+          <p class="why-evidence__txt">{{ section.settings.description }}</p>
+        </header>
+        <div class="why-evidence__content to-top">
+          {% for block in section.blocks %}<div class="why-evidence__item" style="background: {{ block.settings.background }};" data-why-block-id="{{ block.id }}" {{ block.shopify_attributes }}>
+            {% assign why_image_alt = block.settings.image_alt | default: block.settings.image.alt %}{% if block.settings.image != blank %}<picture class="why-evidence__ico">{{ block.settings.image | image_url: width: 600 | image_tag: loading: 'lazy', widths: '360,540,750,1000,1500,2000', sizes: '100vw', alt: why_image_alt }}</picture>{% endif %}<h3>{{ block.settings.title }}</h3>
+            <div class="why-evidence__content__txt">{{ block.settings.description }}</div>
+          </div>
+          {% endfor %}</div>
+      </div>
+    </section>
+{% schema %}
+{
+  "name": "Why Evidence",
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Trust, Backed by Evidence"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "description",
+      "label": "Description",
+      "default": "From regulatory clearance and dermatological accreditation to independent third-party testing, Ulike builds confidence through standards and evidence you can verify."
+    }
+  ],
+  "max_blocks": 50,
+  "blocks": [
+    {
+      "type": "item",
+      "name": "Item",
+      "settings": [
+        {
+          "type": "inline_richtext",
+          "id": "title",
+          "label": "Title",
+          "default": "FDA-Cleared Devices ⁴"
+        },
+        {
+          "type": "inline_richtext",
+          "id": "description",
+          "label": "Description",
+          "default": "Selected Ulike and JMOON by Ulike devices are FDA-cleared for their intended uses in the United States."
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "text",
+          "id": "image_alt",
+          "label": "Image alternative text"
+        },
+        {
+          "type": "color",
+          "id": "background",
+          "label": "Card background",
+          "default": "#3378C3"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Why Evidence",
+      "blocks": [
+        {
+          "type": "item",
+          "settings": {
+            "title": "FDA-Cleared Devices ⁴",
+            "description": "Selected Ulike and JMOON by Ulike devices are FDA-cleared for their intended uses in the United States.",
+            "background": "#3378C3"
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "title": "FDA-Cleared Devices ⁴",
+            "description": "Selected Ulike and JMOON by Ulike devices are FDA-cleared for their intended uses in the United States.",
+            "background": "#2E2E2E"
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "title": "FDA-Cleared Devices ⁴",
+            "description": "Selected Ulike and JMOON by Ulike devices are FDA-cleared for their intended uses in the United States.",
+            "background": "#0A4533"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
