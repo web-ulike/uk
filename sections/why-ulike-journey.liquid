@@ -1,0 +1,1366 @@
+<style>
+[data-why-section] { --why-ulike-journey-unit: min(1px, calc(100vw / 1920)); }
+    .why-ulike-journey {
+       --why-ulike-journey-unit: min(1px, calc(100vw / 1920));
+      --why-ulike-journey-pink: #ec0051;
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      background: #000;
+      color: #fff;
+      padding: calc(110 * var(--why-ulike-journey-unit)) 0 calc(76 * var(--why-ulike-journey-unit))
+    }
+
+    .why-ulike-journey__aurora {
+      position: absolute;
+      z-index: -2;
+      inset: 8% -10% -10%;
+      background: radial-gradient(ellipse 45% 64% at 50% 54%, #7c002c99, #43001d70 45%, transparent 82%);
+      animation: why-ulike-journey-aurora 14s ease-in-out infinite alternate;
+      pointer-events: none
+    }
+
+    .why-ulike-journey__particles {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      pointer-events: none;
+      opacity: .65
+    }
+
+    .why-ulike-journey__heading {
+      position: relative;
+      font-size: calc(40 * var(--why-ulike-journey-unit));
+      line-height: 1.25;
+      font-weight: 500;
+      max-width: 100%
+    }
+
+    .why-ulike-journey__heading-line {
+      position: absolute;
+      width: 45%;
+      height: 2px;
+      left: 0;
+      bottom: -16px;
+      background: linear-gradient(90deg, var(--why-ulike-journey-pink), transparent);
+      transform-origin: left;
+      animation: why-ulike-journey-line-reveal 1.6s cubic-bezier(.16, 1, .3, 1) both
+    }
+
+    .why-ulike-journey__timeline {
+      display: block;
+      position: relative;
+      margin-bottom: calc(88 * var(--why-ulike-journey-unit))
+    }
+
+    .why-ulike-journey__heading-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: calc(64 * var(--why-ulike-journey-unit))
+    }
+
+    .why-ulike-journey__arrows {
+      display: flex;
+      gap: calc(24 * var(--why-ulike-journey-unit))
+    }
+
+    .why-ulike-journey__arrow {
+      appearance: none;
+      border: 0;
+      padding: 4px;
+      color: white;
+      background: transparent;
+      width: calc(40 * var(--why-ulike-journey-unit));
+      height: calc(36 * var(--why-ulike-journey-unit));
+      cursor: pointer;
+      transition: color .25s, transform .25s, opacity .25s
+    }
+
+    .why-ulike-journey__arrow svg {
+      width: 100%;
+      height: 100%;
+      display: block
+    }
+
+    .why-ulike-journey__arrow:hover {
+    }
+
+    .why-ulike-journey__arrow:first-child:hover {
+      transform: translateX(-3px)
+    }
+
+    .why-ulike-journey__arrow:disabled,
+    .why-ulike-journey__arrow.swiper-button-disabled {
+      opacity: .5;
+      cursor: default
+    }
+
+    .why-ulike-journey button:focus-visible,
+    .why-ulike-journey__swiper:focus-visible {
+      outline: 2px solid #E0004D;
+      outline-offset: 5px
+    }
+
+
+    .why-ulike-journey__swiper .swiper-wrapper {
+      display: flex;
+      align-items: stretch
+    }
+
+    .why-ulike-journey__timeline[data-swiper-ready] .why-ulike-journey__swiper {
+      overflow: hidden
+    }
+
+    .why-ulike-journey__swiper .swiper-slide {
+    }
+
+    .why-ulike-journey__year {
+      font-size: calc(48 * var(--why-ulike-journey-unit));
+      line-height: 1.5;
+      font-weight: 500;
+      margin-bottom: calc(26 * var(--why-ulike-journey-unit)) !important;
+      transition: text-shadow .4s, color .4s
+    }
+
+    .why-ulike-journey__milestone {
+      position: relative;
+      padding-bottom: 28px
+    }
+
+    .why-ulike-journey__milestone:hover .why-ulike-journey__year {
+      color: #ff6898;
+      text-shadow: 0 0 35px #f0005270
+    }
+
+    .why-ulike-journey__event {
+      font-size: calc(24 * var(--why-ulike-journey-unit));
+      line-height: 1.5;
+      font-weight: 400;
+    }
+
+    .why-ulike-journey__timeline-dot {
+      display: block;
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 6px;
+      height: 6px;
+      background: #ff3d7e;
+      border-radius: 50%;
+      box-shadow: 0 0 15px #ec0051
+    }
+
+    .why-ulike-journey__timeline-dot:after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 14px;
+      width: calc(375 * var(--why-ulike-journey-unit));
+      height: 1px;
+      background: linear-gradient(90deg, #eb00515e, transparent)
+    }
+
+    .why-ulike-journey__intro {
+      position: relative;
+      z-index: 2;
+      pointer-events: none
+    }
+
+    .why-ulike-journey__description {
+      max-width: calc(920 * var(--why-ulike-journey-unit));
+      margin-top: calc(8 * var(--why-ulike-journey-unit)) !important;
+      font-size: calc(20 * var(--why-ulike-journey-unit));
+      line-height: 1.5;
+      color: #e9dfe3 !important
+    }
+
+    .why-ulike-journey__map-viewport {
+      position: relative;
+      margin-top: calc(-46 * var(--why-ulike-journey-unit))
+    }
+
+    .why-ulike-journey__map {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1534 / 854
+    }
+
+    .why-ulike-journey__map-image {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+      opacity: .92
+    }
+
+    .why-ulike-journey__routes {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      overflow: visible
+    }
+
+    .why-ulike-journey__routes path {
+      stroke: url(#why-ulike-journey-route-gradient);
+      fill: none;
+      stroke-width: .65;
+      stroke-dasharray: 3 10;
+      animation: why-ulike-journey-route 32s linear infinite;
+      opacity: .6
+    }
+
+    .why-ulike-journey__routes path:nth-of-type(2) {
+      animation-direction: reverse;
+      opacity: .4
+    }
+
+    .why-ulike-journey__routes path:nth-of-type(3) {
+      animation-duration: 21s
+    }
+
+    .why-ulike-journey__point {
+      position: absolute;
+      left: var(--why-ulike-journey-x);
+      top: var(--why-ulike-journey-y);
+      width: 0;
+      height: 0;
+      z-index: 3
+    }
+
+    .why-ulike-journey__pin {
+      position: relative;
+      display: block;
+      width: calc(40 * var(--why-ulike-journey-unit));
+      height: calc(56 * var(--why-ulike-journey-unit));
+      padding: calc(3 * var(--why-ulike-journey-unit));
+      border: 0;
+      border-radius: 5px;
+      background: transparent;
+      transform: translate(-50%, -34%);
+      cursor: pointer;
+      touch-action: manipulation
+    }
+
+    .why-ulike-journey__pin-icon {
+      position: relative;
+      z-index: 1;
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      transition: transform .3s cubic-bezier(.16, 1, .3, 1)
+    }
+
+    .why-ulike-journey__pin:hover .why-ulike-journey__pin-icon,
+    .why-ulike-journey__pin[aria-expanded=true] .why-ulike-journey__pin-icon {
+      transform: translateY(-4px) scale(1.15);
+    }
+
+    .why-ulike-journey__stats {
+      position: relative;
+      z-index: 4;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: calc(20 * var(--why-ulike-journey-unit));
+      margin-top: calc(-106 * var(--why-ulike-journey-unit))
+    }
+
+    .why-ulike-journey__stat {
+      --why-ulike-journey-rx: 0deg;
+      --why-ulike-journey-ry: 0deg;
+      position: relative;
+      min-width: 0;
+      min-height: calc(160 * var(--why-ulike-journey-unit));
+       padding: calc(28 * var(--why-ulike-journey-unit)) calc(15 * var(--why-ulike-journey-unit))  calc(28 * var(--why-ulike-journey-unit)) calc(24 * var(--why-ulike-journey-unit));
+      border-radius: 8px;
+      background: #fff;
+      color: #000;
+      overflow: hidden;
+      transform: perspective(700px) rotateX(var(--why-ulike-journey-rx)) rotateY(var(--why-ulike-journey-ry));
+      transition: box-shadow .35s, transform .35s
+    }
+
+    .why-ulike-journey__stat:hover {
+      box-shadow: 0 0 0 1px #ff5e9480, 0 14px 55px #e7004d40
+    }
+
+    .why-ulike-journey__value {
+      position: relative;
+      z-index: 1;
+      color: #E0004D;
+      font-size: calc(40 * var(--why-ulike-journey-unit));
+      line-height: 1.2;
+      white-space: nowrap;
+      font-weight: 500;
+      /* font-variant-numeric: tabular-nums */
+    }
+
+    .why-ulike-journey__label {
+      position: relative;
+      z-index: 1;
+      margin-top: calc(14 * var(--why-ulike-journey-unit)) !important;
+      font-size: calc(20 * var(--why-ulike-journey-unit));
+      line-height: 1.35;
+    }
+
+    .why-ulike-journey__label sup {
+      font-size: .55em;
+      margin-left: .2em;
+      vertical-align: super
+    }
+
+    .why-ulike-journey__stat-shine {
+      position: absolute;
+      inset: -80% -120%;
+      background: linear-gradient(115deg, transparent 40%, #ff1b6512 49%, #fff8 50%, transparent 60%);
+      transform: translateX(-35%);
+      transition: transform .9s cubic-bezier(.16, 1, .3, 1);
+      pointer-events: none
+    }
+
+    .why-ulike-journey__stat:hover .why-ulike-journey__stat-shine {
+      transform: translateX(35%)
+    }
+
+    .why-ulike-journey__card {
+      position: absolute;
+      z-index: 10;
+      width: 240px;
+      max-width: calc(100% - 24px);
+      border: 1px solid #ffffff80;
+      border-radius: 8px;
+      padding: 16px;
+      background: #fff;
+      color: #000;
+      box-shadow: 0 0 0 4px #ff00651a, 0 24px 80px #0008;
+      transform-origin: 50% 100%;
+      animation: why-ulike-journey-card-in .38s cubic-bezier(.16, 1, .3, 1) both
+    }
+
+    .why-ulike-journey__card[hidden] {
+      display: none !important
+    }
+
+    .why-ulike-journey__card-media {
+      position: relative;
+      overflow: hidden;
+      {% comment %} background: radial-gradient(ellipse at 60% 60%, #8d0036, #150008); {% endcomment %}
+      margin-bottom: 16px
+    }
+
+    .why-ulike-journey__card-media img {
+      display: block;
+      width: 100%;
+      height: 144px;
+      object-fit: contain;
+      transition: transform .7s
+    }
+
+    .why-ulike-journey__card:hover .why-ulike-journey__card-media img {
+      transform: scale(1.07)
+    }
+
+    .why-ulike-journey__card h3 {
+      font-size: 16px;
+      font-weight: 500;
+      line-height: 1.3;
+      margin-bottom: 6px
+    }
+
+    .why-ulike-journey__card p {
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .why-ulike-journey[data-motion] .why-ulike-journey__reveal {
+      opacity: 0;
+      translate: 0 28px;
+      filter: blur(5px);
+      transition: opacity 1s cubic-bezier(.16, 1, .3, 1), translate 1s cubic-bezier(.16, 1, .3, 1), filter 1s;
+      transition-delay: var(--why-ulike-journey-delay, 0ms)
+    }
+
+    .why-ulike-journey[data-motion] .why-ulike-journey__reveal.why-ulike-journey__reveal--visible {
+      opacity: 1;
+      translate: 0 0;
+      filter: blur(0)
+    }
+
+    .why-ulike-journey.why-ulike-journey--paused *,
+    .why-ulike-journey.why-ulike-journey--paused *:before,
+    .why-ulike-journey.why-ulike-journey--paused *:after {
+      animation-play-state: paused !important
+    }
+
+    .why-ulike-journey__card-body__date{
+    font-size: 11px;
+color: #929292;
+line-height: normal;
+margin-top:25px;
+    }
+    @keyframes why-ulike-journey-aurora {
+      from {
+        transform: translate(-2%, -2%) scale(.98);
+        opacity: .8
+      }
+
+      to {
+        transform: translate(2%, 1%) scale(1.09);
+        opacity: 1
+      }
+    }
+
+    @keyframes why-ulike-journey-line-reveal {
+      from {
+        scale: 0 1;
+        opacity: 0
+      }
+
+      to {
+        scale: 1 1;
+        opacity: 1
+      }
+    }
+
+
+
+    @keyframes why-ulike-journey-route {
+      to {
+        stroke-dashoffset: -220
+      }
+    }
+
+
+
+    @keyframes why-ulike-journey-card-in {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(.94);
+        filter: blur(5px)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0)
+      }
+    }
+
+    @media(min-width:768px) and (max-width:1100px) {
+      .why-ulike-journey__event {
+        font-size: 15px
+      }
+
+      .why-ulike-journey__description {
+        font-size: 14px
+      }
+
+      .why-ulike-journey__pin {
+        width: 28px;
+        height: 42px;
+        padding: 2px
+      }
+    }
+
+    @media(max-width:767px) {
+      .why-ulike-journey {
+        padding: 40px 0 44px
+      }
+
+      .why-ulike-journey__inner {
+        width: 100%;
+        padding: 0;
+      }
+
+      .why-ulike-journey__aurora {
+        inset: 18% -90% 3%;
+        background: radial-gradient(ellipse 43% 62% at 50% 47%, #7e002cc0, #41001680 54%, transparent 85%)
+      }
+
+      .why-ulike-journey__heading {
+        font-size: 24px;
+        line-height: 1.2;
+        margin-bottom: 22px;
+      }
+
+      .why-ulike-journey__heading-line {
+        bottom: -8px;
+        height: 1px
+      }
+
+      .why-ulike-journey__timeline {
+        margin: 0 0 40px 24px;
+        padding-bottom: 40px
+      }
+
+      .why-ulike-journey__heading-row {
+        margin-bottom: 26px;
+        display: contents;
+      }
+
+      .why-ulike-journey__arrows {
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        gap: 18px
+      }
+
+      .why-ulike-journey__arrow {
+        width: 24px;
+        height: 22px;
+        padding: 0
+      }
+
+      .why-ulike-journey__swiper {
+        width: 100%
+      }
+
+      .why-ulike-journey__swiper .swiper-slide {
+        /* width: 131px */
+      }
+
+      .why-ulike-journey__year {
+        font-size: 18px;
+        margin-bottom: 8px !important
+      }
+
+      .why-ulike-journey__event {
+        font-size: 12px;
+        line-height: 1.5;
+      }
+
+      .why-ulike-journey__milestone {
+        padding-bottom: 18px
+      }
+
+      .why-ulike-journey__timeline-dot:after {
+        width: 135px
+      }
+
+      .why-ulike-journey__intro {
+        padding-inline: 24px
+      }
+
+      .why-ulike-journey__intro .why-ulike-journey__heading {
+        max-width: 340px
+      }
+
+      .why-ulike-journey__description {
+        max-width: 100%;
+        margin-top: 8px !important;
+        font-size: 12px;
+        line-height: 1.5
+      }
+
+      .why-ulike-journey__map-viewport {
+        height: 561px;
+        overflow: hidden;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+
+      .why-ulike-journey__map {
+        width: 1133px;
+        max-width: none;
+        {% comment %} left: calc(50% - 855px) {% endcomment %}
+         left:0;
+      }
+
+      .why-ulike-journey__pin {
+        width: 30px;
+        height: 44px;
+        padding: 2px
+      }
+
+      .why-ulike-journey__routes {
+        opacity: .6
+      }
+
+      .why-ulike-journey__stats {
+        display: flex;
+        /* gap: 8px; */
+        margin: 0 0 0 20px;
+        overflow-x: auto;
+        scrollbar-width: none
+      }
+
+      .why-ulike-journey__stats::-webkit-scrollbar {
+        display: none
+      }
+
+      .why-ulike-journey__stat {
+        flex: 1 0 calc((100% - 16px) / 2.9);
+        min-width: 0;
+        min-height: 68px;
+        padding: 10px 8px;
+        border-radius: 3px;
+        margin-right: 8px;
+      }
+
+      .why-ulike-journey__stat--desktop {
+        display: none
+      }
+
+      .why-ulike-journey__value {
+        font-size: 18px;
+        line-height: 1.2
+      }
+
+      .why-ulike-journey__label {
+        margin-top: 7px !important;
+        font-size: 9px;
+        line-height: 1.3;
+      }
+
+      .why-ulike-journey__card {
+        width: 220px;
+        padding: 12px
+      }
+
+      .why-ulike-journey__card-media img {
+        height: 132px
+      }
+      
+    .why-ulike-journey__card-body__date{
+    font-size: 10px;
+margin-top:15px;
+    }
+    }
+
+    @media(prefers-reduced-motion:reduce) {
+
+      .why-ulike-journey *,
+      .why-ulike-journey *:before,
+      .why-ulike-journey *:after {
+        animation: none !important;
+        transition: none !important
+      }
+
+      .why-ulike-journey[data-motion] .why-ulike-journey__reveal {
+        opacity: 1;
+        translate: none;
+        filter: none
+      }
+
+      .why-ulike-journey__particles {
+        display: none
+      }
+
+      .why-ulike-journey__stat {
+        transform: none !important
+      }
+    }
+
+    .why-ulike-journey__pin::before,
+    .why-ulike-journey__pin::after {
+      content: none;
+    }
+
+
+    .why-ulike-journey__pin {
+      overflow: visible;
+    }
+
+    .why-ulike-journey__pin-icon {
+      position: relative;
+      z-index: 1;
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      overflow: visible !important;
+
+      animation:
+        why-ulike-pin-float 3s ease-in-out infinite,
+        why-ulike-pin-glow 2.4s ease-in-out infinite;
+
+      animation-delay:
+        calc(var(--why-ulike-journey-i, 0) * -0.23s);
+
+      transition:
+        transform 0.3s cubic-bezier(.16, 1, .3, 1);
+    }
+
+
+    .why-ulike-journey__pin-icon>ellipse:first-of-type {
+      transform-box: fill-box;
+      transform-origin: center;
+
+      animation:
+        why-ulike-pin-white-spread 2.6s ease-out infinite;
+
+      animation-delay:
+        calc(var(--why-ulike-journey-i, 0) * -0.23s);
+    }
+
+    .why-ulike-journey__pin:hover .why-ulike-journey__pin-icon,
+    .why-ulike-journey__pin:focus-visible .why-ulike-journey__pin-icon,
+    .why-ulike-journey__pin[aria-expanded="true"] .why-ulike-journey__pin-icon {
+      transform: translateY(-4px) scale(1.15);
+    }
+
+
+    @keyframes why-ulike-pin-float {
+
+      0%,
+      100% {
+        translate: 0 0;
+      }
+
+      50% {
+        translate: 0 -3px;
+      }
+    }
+
+
+    @keyframes why-ulike-pin-glow {
+
+      0%,
+      100% {
+        filter: drop-shadow(0 0 2px rgba(255, 111, 161, 0.25));
+      }
+
+      50% {
+        filter:
+          drop-shadow(0 0 5px rgba(255, 111, 161, 0.7)) drop-shadow(0 0 10px rgba(255, 111, 161, 0.35));
+      }
+    }
+
+    @keyframes why-ulike-pin-white-spread {
+      0% {
+        transform: scale(1);
+        opacity: 1;
+      }
+
+      20% {
+        transform: scale(1.08);
+        opacity: 0.85;
+      }
+
+      100% {
+        transform: scale(2);
+        opacity: 0;
+      }
+    }
+
+    .why-ulike-journey.why-ulike-journey--paused .why-ulike-journey__pin-icon,
+    .why-ulike-journey.why-ulike-journey--paused .why-ulike-journey__pin-icon>ellipse:first-of-type {
+      animation-play-state: paused !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .why-ulike-journey__pin-icon {
+        animation: none;
+        transition: none;
+        translate: none;
+        filter: none;
+      }
+
+      .why-ulike-journey__pin-icon>ellipse:first-of-type {
+        animation: none;
+        transform: none;
+        opacity: 1;
+      }
+
+      .why-ulike-journey__pin:hover .why-ulike-journey__pin-icon,
+      .why-ulike-journey__pin:focus-visible .why-ulike-journey__pin-icon,
+      .why-ulike-journey__pin[aria-expanded="true"] .why-ulike-journey__pin-icon {
+        transform: none;
+      }
+    }
+
+</style>
+<section class="why-ulike-journey" aria-label="{{ section.settings.section_label | escape }}" data-why-section="" data-why-module="why-ulike-journey" id="WhySection-{{ section.id }}">
+      <div class="why-ulike-journey__aurora" aria-hidden="true"></div><canvas class="why-ulike-journey__particles" aria-hidden="true"></canvas>
+      <div class="why-ulike-journey__inner container">
+        <custom-swiper class="why-ulike-journey__timeline" slides-per-view="2.2" space-between="12" loop="false" centered-slides="false" navigation="true" pagination="false" breakpoints='{"768":{"slidesPerView": 4,"spaceBetween": 40}}'>
+
+          <div class="why-ulike-journey__heading-row why-ulike-journey__reveal">
+            <h2 class="why-ulike-journey__heading">{{ section.settings.heading }}</h2>
+            <div class="why-ulike-journey__arrows"><button type="button" class="swiper-prev why-ulike-journey__arrow" aria-label="{{ section.settings.accessibility_0 | escape }}"><svg viewBox="0 0 40 28" fill="none">
+                  <path d="M38 14H2M14 2 2 14l12 12" stroke="currentColor"></path>
+                </svg></button><button type="button" class="swiper-next why-ulike-journey__arrow" aria-label="{{ section.settings.accessibility_1 | escape }}"><svg viewBox="0 0 40 28" fill="none">
+                  <path d="M2 14h36M26 2l12 12-12 12" stroke="currentColor"></path>
+                </svg></button></div>
+          </div>
+          <div class="swiper-container why-ulike-journey__swiper" tabindex="0" aria-label="{{ section.settings.accessibility_2 | escape }}">
+            <div class="swiper-wrapper">
+              {% assign why_milestone_blocks = section.blocks | where: 'type', 'milestone' %}{% for block in why_milestone_blocks %}<article class="swiper-slide why-ulike-journey__milestone why-ulike-journey__reveal" style="--why-ulike-journey-delay:{{ forloop.index0 | times: 110 }}ms" data-why-block-id="{{ block.id }}" {{ block.shopify_attributes }}>
+                <h3 class="why-ulike-journey__year">{{ block.settings.title }}</h3>
+                <div class="why-ulike-journey__event">{{ block.settings.description }}</div></article>
+              {% endfor %}</div>
+          </div>
+        </custom-swiper>
+        <div class="why-ulike-journey__intro why-ulike-journey__reveal">
+          <h2 class="why-ulike-journey__heading">{{ section.settings.map_heading }}</h2>
+          <p class="why-ulike-journey__description">{{ section.settings.description }}</p>
+        </div>
+        <div class="why-ulike-journey__map-viewport">
+          <div class="why-ulike-journey__map">
+            {% if section.settings.map_image != blank %}{{ section.settings.map_image | image_url: width: 3000 | image_tag: class: 'why-ulike-journey__map-image', loading: 'lazy', widths: '1000,1534,2000,3000', sizes: '(max-width: 767px) 1140px, 100vw', alt: section.settings.map_alt }}{% else %}{{ 'image' | placeholder_svg_tag: 'why-ulike-journey__map-image why-image-placeholder' }}{% endif %}{% assign why_location_blocks = section.blocks | where: 'type', 'location' %}{% for block in why_location_blocks %}<div class="why-ulike-journey__point" style="--why-ulike-journey-x:{{ block.settings.x | plus: 0 }}%;--why-ulike-journey-y:{{ block.settings.y | plus: 0 }}%;--why-ulike-journey-i:{{ forloop.index0 }};" {{ block.shopify_attributes }} data-why-block-id="{{ block.id }}"><button type="button" class="why-ulike-journey__pin" aria-label="{{ block.settings.title | escape }}" aria-controls="WhyCard-{{ section.id }}-{{ block.id }}" aria-expanded="false" data-card="WhyCard-{{ section.id }}-{{ block.id }}">{% if section.settings.pin_image != blank %}{{ section.settings.pin_image | image_url: width: 120 | image_tag: class: 'why-ulike-journey__pin-icon', loading: 'lazy', alt: '' }}{% else %}<svg class="why-ulike-journey__pin-icon" xmlns="http://www.w3.org/2000/svg" width="34" height="50" viewBox="0 0 34 50" fill="none" aria-hidden="true" focusable="false">
+                  <line x1="17.3086" y1="25" x2="17.3086" y2="47.9314" stroke-width="2.66286" stroke-linecap="round" stroke-linejoin="round" stroke="#FFCBDD"></line>
+                  <ellipse cx="16.6429" cy="16.6429" rx="16.6429" ry="16.6429" fill="white"></ellipse>
+                  <ellipse cx="16.6429" cy="16.6429" rx="12.6486" ry="12.6486" fill="#FFB8B8"></ellipse>
+                  <ellipse cx="16.6429" cy="16.6429" rx="12.6486" ry="12.6486" fill="#FFCBDD"></ellipse>
+                  <ellipse cx="16.6429" cy="16.6429" rx="8.65429" ry="8.65429" fill="#E0004D"></ellipse>
+                </svg>{% endif %}</button></div>
+            {% endfor %}</div>
+        </div>
+        <div class="why-ulike-journey__stats">
+          {% assign why_stat_blocks = section.blocks | where: 'type', 'stat' %}{% for block in why_stat_blocks %}<article class="why-ulike-journey__stat why-ulike-journey__reveal{% if block.settings.hide_mobile %} why-ulike-journey__stat--desktop{% endif %}" style="--why-ulike-journey-delay:{{ forloop.index0 | times: 90 }}ms" {{ block.shopify_attributes }} data-why-block-id="{{ block.id }}">
+            <div class="why-ulike-journey__value" data-number="{{ block.settings.number | escape }}" data-suffix="{{ block.settings.suffix | escape }}">{% if block.settings.display_value != blank %}{{ block.settings.display_value | escape }}{% else %}{{ block.settings.number }}{{ block.settings.suffix | escape }}{% endif %}</div>
+            <p class="why-ulike-journey__label">{{ block.settings.title }}{% if block.settings.footnote != blank %}<sup>{{ block.settings.footnote | escape }}</sup>{% endif %}</p><span class="why-ulike-journey__stat-shine" aria-hidden="true"></span>
+          </article>
+          {% endfor %}</div>
+      </div>
+      {% assign why_location_blocks = section.blocks | where: 'type', 'location' %}{% for block in why_location_blocks %}<aside class="why-ulike-journey__card" id="WhyCard-{{ section.id }}-{{ block.id }}" aria-label="{{ block.settings.title | escape }}" hidden data-why-card-block="{{ block.id }}">
+         {% if block.settings.image != blank %}
+        <div class="why-ulike-journey__card-media">
+          {% assign why_image_alt = block.settings.image_alt | default: block.settings.image.alt %}
+          {% if block.settings.image != blank %}
+            <picture>{{ block.settings.image | image_url: width: 800 | image_tag: loading: 'lazy', widths: '360,540,750,1000,1500,2000', sizes: '100vw', alt: why_image_alt }}</picture>
+        {% endif %}
+        </div>
+        {% endif %}
+        <div class="why-ulike-journey__card-body">
+          <h3>{{ block.settings.title }}</h3>
+          <p>{{ block.settings.description | escape }}</p>
+          {% if  block.settings.active_date != blank %}
+          <div class="why-ulike-journey__card-body__date">{{  block.settings.active_date }}</div>
+          {% endif %}
+        </div>
+      </aside>
+      {% endfor %}</section>
+
+{% javascript %}
+  
+
+(() => {
+  if (window.WhyUlikeModuleWhyUlikeJourney) { window.WhyUlikeModuleWhyUlikeJourney.scan(document); return; }
+  const instances = new Map();
+  function init(root) {
+    if (instances.has(root)) return;
+    const controller = new AbortController(), cleanups = [], frames = new Set(), observers = [];
+    const on = (target, type, listener, options = {}) => target.addEventListener(type, listener, { ...options, signal: controller.signal });
+    const frameRequest = callback => { const id = requestAnimationFrame(now => { frames.delete(id); if (!controller.signal.aborted) callback(now); }); frames.add(id); return id; };
+    const observe = (type, callback, options) => { const observer = type === 'resize' ? new ResizeObserver(callback) : new IntersectionObserver(callback, options); observers.push(observer); return observer; };
+    const dispose = () => { controller.abort(); cleanups.forEach(fn => fn()); observers.forEach(ob => ob.disconnect()); frames.forEach(cancelAnimationFrame); instances.delete(root); };
+    instances.set(root, { dispose });
+    if (!root.classList.contains('why-ulike-journey')) return;
+      const reduced = matchMedia('(prefers-reduced-motion:reduce)');
+
+      if (!reduced.matches && 'IntersectionObserver' in window) {
+        root.setAttribute('data-motion', '');
+        const io = observe('intersection', entries => entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('why-ulike-journey__reveal--visible'); io.unobserve(e.target); } }), { threshold: .08 });
+        root.querySelectorAll('.why-ulike-journey__reveal').forEach(el => io.observe(el));
+      }
+      let active = null, card = null, closeTimer; cleanups.push(() => clearTimeout(closeTimer));
+      const fine = matchMedia('(hover:hover) and (pointer:fine)');
+      on(root, 'why:select-location', event => { const point = [...root.querySelectorAll('[data-why-block-id]')].find(el => el.dataset.whyBlockId === event.detail); const button = point && point.querySelector('button'); if (button) open(button); });
+      function position() {
+        if (!active || !card) return;
+        const base = root.getBoundingClientRect(), pin = active.getBoundingClientRect();
+        const width = card.offsetWidth, height = card.offsetHeight;
+        const left = Math.max(12, Math.min(pin.left + pin.width / 2 - base.left - width / 2, base.width - width - 12));
+        let top = pin.top - base.top - height - 12;
+        if (top < 12) top = pin.bottom - base.top + 12;
+        card.style.left = left + 'px'; card.style.top = Math.max(12, Math.min(top, base.height - height - 12)) + 'px';
+      }
+      function close() { clearTimeout(closeTimer); if (active) active.setAttribute('aria-expanded', 'false'); if (card) card.hidden = true; active = card = null; }
+      function later() { clearTimeout(closeTimer); closeTimer = setTimeout(close, 200); }
+      function open(button) { clearTimeout(closeTimer); if (active !== button) close(); active = button; card = root.querySelector('[id="' + button.dataset.card + '"]'); if (!card) { active = null; return; } card.hidden = false; button.setAttribute('aria-expanded', 'true'); position(); }
+      root.querySelectorAll('.why-ulike-journey__pin').forEach(button => {
+        on(button, 'pointerenter', e => { if (e.pointerType !== 'touch') open(button); });
+        on(button, 'pointerleave', e => { if (e.pointerType !== 'touch') later(); });
+        on(button, 'focus', () => { if (button.matches(':focus-visible')) open(button); });
+        on(button, 'blur', later);
+        on(button, 'click', e => { if (e.detail > 0 && fine.matches) { open(button); return; } active === button ? close() : open(button); });
+      });
+      root.querySelectorAll('.why-ulike-journey__card').forEach(el => {
+        on(el, 'pointerenter', () => clearTimeout(closeTimer)); on(el, 'pointerleave', later);
+        el.querySelectorAll('img').forEach(img => on(img, 'load', position));
+      });
+      on(document, 'pointerdown', e => { if (!e.target.closest('.why-ulike-journey__pin,.why-ulike-journey__card')) close(); });
+      on(document, 'keydown', e => { if (e.key === 'Escape') close(); });
+      on(window, 'resize', position, { passive: true });
+      if ('ResizeObserver' in window) observe('resize', position).observe(root);
+      function count(el) {
+        if (el.dataset.counted) return; el.dataset.counted = 'true'; if (reduced.matches) return;
+        const original = el.textContent; const target = Number(el.dataset.number), suffix = el.dataset.suffix || '', start = performance.now(), duration = 1650;
+        const draw = now => { const t = Math.min((now - start) / duration, 1), n = Math.round(target * (1 - Math.pow(1 - t, 4))); el.textContent = n.toLocaleString('en-US') + suffix; if (t < 1) frameRequest(draw); else el.textContent = original; }; frameRequest(draw);
+      }
+      if ('IntersectionObserver' in window) { const statsIO = observe('intersection', es => es.forEach(e => { if (e.isIntersecting) { count(e.target); statsIO.unobserve(e.target); } }), { threshold: .65 }); root.querySelectorAll('[data-number]').forEach(el => statsIO.observe(el)); }
+      root.querySelectorAll('.why-ulike-journey__stat').forEach(el => {
+        on(el, 'pointermove', e => { if (!fine.matches || reduced.matches) return; const r = el.getBoundingClientRect(); el.style.setProperty('--why-ulike-journey-rx', ((.5 - (e.clientY - r.top) / r.height) * 8) + 'deg'); el.style.setProperty('--why-ulike-journey-ry', (((e.clientX - r.left) / r.width - .5) * 8) + 'deg'); });
+        on(el, 'pointerleave', () => { el.style.setProperty('--why-ulike-journey-rx', '0deg'); el.style.setProperty('--why-ulike-journey-ry', '0deg'); });
+      });
+      const canvas = root.querySelector('canvas'), ctx = canvas && canvas.getContext('2d'); if (!ctx) return;
+      let width = 0, height = 0, particles = [], raf = 0, last = 0, inView = true;
+      function resize() { const box = root.getBoundingClientRect(); width = box.width; height = box.height; const dpr = Math.min(devicePixelRatio || 1, 1.5); canvas.width = Math.round(width * dpr); canvas.height = Math.round(height * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); particles = Array.from({ length: width < 768 ? 18 : 42 }, () => ({ x: Math.random() * width, y: Math.random() * height, r: Math.random() * 1.1 + .3, s: Math.random() * 7 + 3, phase: Math.random() * 6.28 })); }
+      function frame(now) { if (reduced.matches || document.hidden || !inView) { raf = 0; return; } const dt = Math.min((now - (last || now)) / 1000, .05); last = now; ctx.clearRect(0, 0, width, height); particles.forEach(p => { p.y -= p.s * dt; if (p.y < 0) p.y = height; ctx.beginPath(); ctx.fillStyle = 'rgba(255,111,161,' + (.12 + (Math.sin(now * .0006 + p.phase) + 1) * .18) + ')'; ctx.arc(p.x + Math.sin(now * .00012 + p.phase) * 12, p.y, p.r, 0, Math.PI * 2); ctx.fill(); }); raf = frameRequest(frame); }
+      function sync() { const pause = reduced.matches || document.hidden || !inView; root.classList.toggle('why-ulike-journey--paused', pause); if (pause) { cancelAnimationFrame(raf); raf = 0; last = 0; if (reduced.matches) ctx.clearRect(0, 0, width, height); } else if (!raf) raf = frameRequest(frame); }
+      resize(); sync(); on(window, 'resize', resize, { passive: true }); on(document, 'visibilitychange', sync); on(reduced, 'change', sync);
+      if ('IntersectionObserver' in window) observe('intersection', es => { inView = es[0].isIntersecting; sync(); }, { threshold: 0 }).observe(root);
+
+  }
+  const scan = scope => {
+    if (scope.matches && scope.matches('[data-why-module="why-ulike-journey"]')) init(scope);
+    scope.querySelectorAll('[data-why-module="why-ulike-journey"]').forEach(init);
+  };
+  window.WhyUlikeModuleWhyUlikeJourney = {scan};
+  scan(document);
+  document.addEventListener('shopify:section:load', event => scan(event.target));
+  document.addEventListener('shopify:section:unload', event => {
+    for (const [root, instance] of instances) if (event.target.contains(root)) instance.dispose();
+  });
+  document.addEventListener('shopify:block:select', event => {
+    const root = event.target.closest('[data-why-module="why-ulike-journey"]');
+    if (!root) return;
+    if (event.detail && event.detail.blockId) root.dispatchEvent(new CustomEvent('why:select-location', {detail: event.detail.blockId}));
+  });
+})();
+
+{% endjavascript %}
+{% schema %}
+{
+  "name": "Why Ulike Journey",
+  "settings": [
+    {
+      "type": "text",
+      "id": "section_label",
+      "label": "Section accessibility label",
+      "default": "Our journey and global reach"
+    },
+    {
+      "type": "text",
+      "id": "accessibility_0",
+      "label": "Accessibility label 1",
+      "default": "Previous milestone"
+    },
+    {
+      "type": "text",
+      "id": "accessibility_1",
+      "label": "Accessibility label 2",
+      "default": "Next milestone"
+    },
+    {
+      "type": "text",
+      "id": "accessibility_2",
+      "label": "Accessibility label 3",
+      "default": "Company milestones"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Our Journey"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "map_heading",
+      "label": "Map Heading",
+      "default": "Global Reach, Built On Innovation"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "description",
+      "label": "Description",
+      "default": "Backed by more than 100 R&D experts and over 1,000 granted patents, Ulike brings at-home beauty technology to 49 countries and regions worldwide."
+    },
+    {
+      "type": "image_picker",
+      "id": "map_image",
+      "label": "Map Image"
+    },
+    {
+      "type": "text",
+      "id": "map_alt",
+      "label": "Map alternative text",
+      "default": "World map showing Ulike's global locations"
+    },
+    {
+      "type": "image_picker",
+      "id": "pin_image",
+      "label": "Custom map pin (optional)"
+    }
+  ],
+  "max_blocks": 50,
+  "blocks": [
+    {
+      "type": "milestone",
+      "name": "Timeline milestone",
+      "settings": [
+        {
+          "type": "inline_richtext",
+          "id": "title",
+          "label": "Year / title",
+          "default": "2013"
+        },
+        {
+          "type": "richtext",
+          "id": "description",
+          "label": "Description",
+          "default": "<p>Milestone description.</p>"
+        }
+      ]
+    },
+    {
+      "type": "location",
+      "name": "Map location",
+      "settings": [
+        {
+          "type": "inline_richtext",
+          "id": "title",
+          "label": "Location name",
+          "default": "Location"
+        },
+        {
+          "type": "textarea",
+          "id": "description",
+          "label": "Description",
+          "default": "Location description."
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "text",
+          "id": "image_alt",
+          "label": "Image alternative text"
+        },
+             {
+      "type": "text",
+      "id": "active_date",
+      "label": "Active Date",
+    },
+        {
+          "type": "text",
+          "id": "x",
+          "label": "Horizontal position (%)",
+          "default": "50",
+          "info": "Position from 0 to 100. Decimals are supported, for example 13.75."
+        },
+        {
+          "type": "text",
+          "id": "y",
+          "label": "Vertical position (%)",
+          "default": "50",
+          "info": "Position from 0 to 100. Decimals are supported, for example 13.75."
+        }
+      ]
+    },
+    {
+      "type": "stat",
+      "name": "Statistic",
+      "settings": [
+        {
+          "type": "number",
+          "id": "number",
+          "label": "Counter target",
+          "default": 49
+        },
+        {
+          "type": "text",
+          "id": "suffix",
+          "label": "Counter suffix",
+          "default": "+"
+        },
+        {
+          "type": "text",
+          "id": "display_value",
+          "label": "Initial display value",
+          "default": "49+"
+        },
+        {
+          "type": "inline_richtext",
+          "id": "title",
+          "label": "Label",
+          "default": "Countries and Regions"
+        },
+        {
+          "type": "text",
+          "id": "footnote",
+          "label": "Footnote",
+          "default": "1"
+        },
+        {
+          "type": "checkbox",
+          "id": "hide_mobile",
+          "label": "Hide on mobile",
+          "default": false
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Why Ulike Journey",
+      "blocks": [
+        {
+          "type": "milestone",
+          "settings": {
+            "title": "2013",
+            "description": "<p>Ulike is founded with a focus on at-home optical beauty technology.</p>"
+          }
+        },
+        {
+          "type": "milestone",
+          "settings": {
+            "title": "2016",
+            "description": "<p>Ulike introduces its first-generation at-home IPL hair removal device.</p>"
+          }
+        },
+        {
+          "type": "milestone",
+          "settings": {
+            "title": "2019",
+            "description": "<p>The Air Series introduces Sapphire Ice Cooling, making comfort central to the Ulike IPL experience.</p>"
+          }
+        },
+        {
+          "type": "milestone",
+          "settings": {
+            "title": "2022",
+            "description": "<p>Ulike enters the U.S. market, bringing its at-home IPL technology to North American consumers.</p>"
+          }
+        },
+        {
+          "type": "milestone",
+          "settings": {
+            "title": "Today",
+            "description": "<p>Our journey continues, bringing at-home beauty technology to more people around the world.</p>"
+          }
+        },
+        {
+          "type": "location",
+          "settings": {
+            "title": "The United States",
+            "description": "Key markets include China, the United States, the United Kingdom, Germany, France, Switzerland, South Korea.",
+            "x": "13.75",
+            "y": "33.1"
+          }
+        },
+        {
+          "type": "location",
+          "settings": {
+            "title": "Brazil",
+            "description": "Key markets include China, the United States, the United Kingdom, Germany, France, Switzerland, South Korea.",
+            "x": "21.97",
+            "y": "80.7"
+          }
+        },
+        {
+          "type": "location",
+          "settings": {
+            "title": "The United Kingdom",
+            "description": "Key markets include China, the United States, the United Kingdom, Germany, France, Switzerland, South Korea.",
+            "x": "42.24",
+            "y": "23.3"
+          }
+        },
+        {
+          "type": "location",
+          "settings": {
+            "title": "France",
+            "description": "Key markets include China, the United States, the United Kingdom, Germany, France, Switzerland, South Korea.",
+            "x": "42.7",
+            "y": "27.2"
+          }
+        },
+        {
+          "type": "location",
+          "settings": {
+            "title": "Spain",
+            "description": "Key markets include China, the United States, the United Kingdom, Germany, France, Switzerland, South Korea.",
+            "x": "42.24",
+            "y": "33.1"
+          }
+        },
+        {
+          "type": "location",
+          "settings": {
+            "title": "Germany",
+            "description": "Key markets include China, the United States, the United Kingdom, Germany, France, Switzerland, South Korea.",
+            "x": "44.87",
+            "y": "24.4"
+          }
+        },
+        {
+          "type": "location",
+          "settings": {
+            "title": "Switzerland",
+            "description": "Key markets include China, the United States, the United Kingdom, Germany, France, Switzerland, South Korea.",
+            "x": "45.53",
+            "y": "28.3"
+          }
+        },
+        {
+          "type": "location",
+          "settings": {
+            "title": "Russia",
+            "description": "Key markets include China, the United States, the United Kingdom, Germany, France, Switzerland, South Korea.",
+            "x": "68.42",
+            "y": "17.4"
+          }
+        },
+        {
+          "type": "location",
+          "settings": {
+            "title": "United Arab Emirates",
+            "description": "Key markets include China, the United States, the United Kingdom, Germany, France, Switzerland, South Korea.",
+            "x": "58.88",
+            "y": "44.9"
+          }
+        },
+        {
+          "type": "location",
+          "settings": {
+            "title": "China",
+            "description": "Key markets include China, the United States, the United Kingdom, Germany, France, Switzerland, South Korea.",
+            "x": "76.05",
+            "y": "37.1"
+          }
+        },
+        {
+          "type": "location",
+          "settings": {
+            "title": "South Korea",
+            "description": "Key markets include China, the United States, the United Kingdom, Germany, France, Switzerland, South Korea.",
+            "x": "84.6",
+            "y": "35.8"
+          }
+        },
+        {
+          "type": "location",
+          "settings": {
+            "title": "Japan",
+            "description": "Key markets include China, the United States, the United Kingdom, Germany, France, Switzerland, South Korea.",
+            "x": "88.1",
+            "y": "35.0"
+          }
+        },
+        {
+          "type": "location",
+          "settings": {
+            "title": "Taiwan",
+            "description": "Key markets include China, the United States, the United Kingdom, Germany, France, Switzerland, South Korea.",
+            "x": "84.0",
+            "y": "43.3"
+          }
+        },
+        {
+          "type": "location",
+          "settings": {
+            "title": "Hong Kong",
+            "description": "Key markets include China, the United States, the United Kingdom, Germany, France, Switzerland, South Korea.",
+            "x": "82.1",
+            "y": "43.9"
+          }
+        },
+        {
+          "type": "location",
+          "settings": {
+            "title": "Thailand",
+            "description": "Key markets include China, the United States, the United Kingdom, Germany, France, Switzerland, South Korea.",
+            "x": "77.1",
+            "y": "53.5"
+          }
+        },
+        {
+          "type": "location",
+          "settings": {
+            "title": "Vietnam",
+            "description": "Key markets include China, the United States, the United Kingdom, Germany, France, Switzerland, South Korea.",
+            "x": "79.3",
+            "y": "53.5"
+          }
+        },
+        {
+          "type": "location",
+          "settings": {
+            "title": "The Philippines",
+            "description": "Key markets include China, the United States, the United Kingdom, Germany, France, Switzerland, South Korea.",
+            "x": "85.9",
+            "y": "53.5"
+          }
+        },
+        {
+          "type": "location",
+          "settings": {
+            "title": "Singapore",
+            "description": "Key markets include China, the United States, the United Kingdom, Germany, France, Switzerland, South Korea.",
+            "x": "79.3",
+            "y": "62.1"
+          }
+        },
+        {
+          "type": "location",
+          "settings": {
+            "title": "Australia",
+            "description": "Key markets include China, the United States, the United Kingdom, Germany, France, Switzerland, South Korea.",
+            "x": "88.1",
+            "y": "73.4"
+          }
+        },
+        {
+          "type": "stat",
+          "settings": {
+            "number": 49,
+            "suffix": "",
+            "display_value": "49",
+            "title": "Countries and Regions",
+            "footnote": "1"
+          }
+        },
+        {
+          "type": "stat",
+          "settings": {
+            "number": 100,
+            "suffix": "+",
+            "display_value": "100+",
+            "title": "R&D Experts",
+            "footnote": "1"
+          }
+        },
+        {
+          "type": "stat",
+          "settings": {
+            "number": 1000,
+            "suffix": "+",
+            "display_value": "1,000+",
+            "title": "Granted Patents",
+            "footnote": "1"
+          }
+        },
+        {
+          "type": "stat",
+          "settings": {
+            "number": 1000,
+            "suffix": "+",
+            "display_value": "1,000+",
+            "title": "Retail Locations Worldwide",
+            "footnote": "2"
+          }
+        },
+        {
+          "type": "stat",
+          "settings": {
+            "number": 10000000,
+            "suffix": "+",
+            "display_value": "10,000,000+",
+            "title": "Hair Removal Devices Sold",
+            "footnote": "3"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
