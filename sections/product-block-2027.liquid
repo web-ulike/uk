@@ -2756,6 +2756,16 @@
       letter-spacing: -.026em;
     }
     #shopify-section-{{ section.id }} .product-block-intro__subheading { margin-top: 0; }
+    #shopify-section-{{ section.id }} .product-block-intro__heading + .product-block-intro__subheading.to-top {
+      transition-delay: 120ms;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #shopify-section-{{ section.id }} .product-block-intro__content > .to-top {
+        opacity: 1;
+        transform: none;
+        transition: none;
+      }
+    }
     #shopify-section-{{ section.id }} .product-block-intro__subheading p {
       font: 400 clamp(15px, 1.05vw, 20px)/1.25 var(--ulike-family);
     }
@@ -2898,7 +2908,7 @@
     <div class="product-block-intro__inner container">
       <div class="product-block-intro__content">
         {%- if section.settings.intro_heading != blank -%}
-          <h2 class="product-block-intro__heading">
+          <h2 class="product-block-intro__heading{% if se_stts.campaign_layout %} to-top{% endif %}">
             <span class="product-block-intro__heading-text">{{ section.settings.intro_heading }}</span>
             {%- if section.settings.intro_decor_image != blank -%}
               {{
@@ -2915,7 +2925,7 @@
         {%- endif -%}
 
         {%- if section.settings.intro_subheading != blank -%}
-          <div class="product-block-intro__subheading">
+          <div class="product-block-intro__subheading{% if se_stts.campaign_layout %} to-top{% endif %}">
             <p>{{ section.settings.intro_subheading }}</p>
           </div>
         {%- endif -%}
