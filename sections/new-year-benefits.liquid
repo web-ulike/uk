@@ -1,0 +1,119 @@
+{%- assign st = section.settings -%}
+<section class="ny-benefits" id="{{ st.anchor | escape }}" style="
+  --ny-bg: {{ st.background }};
+  --ny-panel: {{ st.card_background }};
+  --ny-title: {{ st.title_color }};
+  --ny-sub: {{ st.subtitle_color }};
+  --ny-label: {{ st.label_color }};
+  --ny-border: {{ st.border_color }};
+  --ny-space: {{ st.spacing }}px;
+  --ny-mobile-space: {{ st.spacing_mobile }}px;">
+  {% render 'campaign-background', desktop: st.image, mobile: st.image_mobile %}
+  <div class="container">
+    {% if st.heading != blank %}<h2 class="ny-benefits__title to-top">{{ st.heading }}</h2>{% endif %}
+    {% if st.subtitle != blank %}<div class="ny-benefits__sub to-top">{{ st.subtitle }}</div>{% endif %}
+    <div class="ny-benefits__grid">
+      {% for block in section.blocks %}
+        <div {{ block.shopify_attributes }}>
+          <div class="ny-benefits__card">
+            {% if block.settings.image != blank %}
+              <img {% render 'image-attributes', image: block.settings.image, sizes: '160,200,320,400' %}
+                sizes="(max-width: 767px) 32vw, (max-width: 1600px) 12vw, 200px" loading="lazy">
+            {% endif %}
+          </div>
+          <div class="ny-benefits__label">{{ block.settings.label }}</div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% stylesheet %}
+  .ny-benefits {
+    position: relative;
+    isolation: isolate;
+    background: var(--ny-bg);
+    padding: min(var(--ny-space), 5vw) 0 clamp(32px, 2.92vw, 56px);
+    text-align: center;
+    font-family: var(--ulike-family);
+  }
+  .ny-benefits .container { max-width: calc(1520px + 2 * var(--container-gutter, 20px)); }
+  .ny-benefits__title {
+    margin: 0;
+    font: 400 clamp(32px, 2.71vw, 52px)/1.19 var(--ulike-family);
+    letter-spacing: -.026em;
+    background: var(--ny-title);
+  }
+  .ny-benefits__sub {
+    margin-top: 16px;
+    font-size: clamp(16px, 1.05vw, 20px);
+    line-height: 1.25;
+    background: var(--ny-sub);
+  }
+  .ny-benefits__grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(12px, 1.25vw, 24px);
+    margin: clamp(28px, 2.92vw, 56px) auto 0;
+    max-width: 1520px;
+  }
+  .ny-benefits__card {
+    display: grid;
+    place-items: center;
+    min-height: clamp(130px, 12.1vw, 232px);
+    background: var(--ny-panel);
+    border: 1px solid var(--ny-border);
+    border-radius: 6px;
+  }
+  .ny-benefits__card img { display: block; width: min(56%, 200px); height: auto; }
+  .ny-benefits__label {
+    margin-top: 18px;
+    font: 500 clamp(15px, 1.05vw, 20px)/1.25 var(--ulike-family);
+    background: var(--ny-label);
+  }
+  .ny-benefits :is(.ny-benefits__title, .ny-benefits__sub, .ny-benefits__label) {
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+  }
+  @media (max-width: 767px) {
+    .ny-benefits { padding: var(--ny-mobile-space) 0 24px; }
+    .ny-benefits__title { font-size: clamp(26px, 7vw, 32px); }
+    .ny-benefits__sub { margin-top: 10px; font-size: 14px; }
+    .ny-benefits__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 12px; margin-top: 24px; }
+    .ny-benefits__card { min-height: 30vw; }
+    .ny-benefits__label { font-size: 14px; margin-top: 10px; }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "New Year Benefits",
+  "max_blocks": 4,
+  "settings": [
+    { "type": "header", "content": "背景与间距" },
+    { "type": "text", "id": "anchor", "label": "导航锚点" },
+    { "type": "image_picker", "id": "image", "label": "背景图 PC" },
+    { "type": "image_picker", "id": "image_mobile", "label": "背景图 M" },
+    { "type": "color_background", "id": "background", "label": "背景底色", "default": "#080a16" },
+    { "type": "range", "id": "spacing", "label": "顶部间距 PC", "min": 0, "max": 160, "step": 2, "default": 78, "unit": "px" },
+    { "type": "range", "id": "spacing_mobile", "label": "顶部间距 M", "min": 0, "max": 100, "step": 2, "default": 36, "unit": "px" },
+    { "type": "header", "content": "标题区" },
+    { "type": "html", "id": "heading", "label": "标题" },
+    { "type": "color_background", "id": "title_color", "label": "标题颜色", "default": "#f9faff" },
+    { "type": "html", "id": "subtitle", "label": "副标题" },
+    { "type": "color_background", "id": "subtitle_color", "label": "副标题颜色", "default": "#c3cde2" },
+    { "type": "header", "content": "权益卡片" },
+    { "type": "color_background", "id": "card_background", "label": "卡片背景", "default": "linear-gradient(180deg, rgba(170,190,230,0.05), rgba(130,156,216,0.13))" },
+    { "type": "color", "id": "border_color", "label": "边框", "default": "rgba(192,207,240,0.32)" },
+    { "type": "color_background", "id": "label_color", "label": "文案颜色", "default": "#f9faff" }
+  ],
+  "blocks": [
+    { "type": "perk", "name": "权益", "settings": [
+      { "type": "image_picker", "id": "image", "label": "权益图标" },
+      { "type": "html", "id": "label", "label": "权益文案" }
+    ]}
+  ],
+  "presets": [{ "name": "New Year Benefits" }]
+}
+{% endschema %}
