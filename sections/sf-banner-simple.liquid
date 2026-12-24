@@ -448,6 +448,41 @@
       margin-top: 5px;
     }
   }
+  {% if st.campaign_layout %}
+    #sf-banner-simple-{{ sid }} {
+      background: {{ st.campaign_bg }};
+      font-family: var(--ulike-family);
+    }
+    #sf-banner-simple-{{ sid }} .sf-banner-simple__content {
+      max-width: 46%;
+      padding-top: min({{ st.content_padding_top_wide }}vw, 320px);
+    }
+    #sf-banner-simple-{{ sid }} .sf-banner-simple__title {
+      color: var(--sf-banner-text-color);
+      font: 400 clamp(28px, 2.5vw, 48px)/1.1 var(--ulike-family);
+      margin: 8px 0;
+    }
+    #sf-banner-simple-{{ sid }} .sf-banner-simple__eyebrow,
+    #sf-banner-simple-{{ sid }} .sf-banner-simple__subtitle:not(.sf-banner-simple__desc) {
+      background: {{ st.campaign_accent }};
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      font-weight: 500;
+      line-height: 1.25;
+    }
+    #sf-banner-simple-{{ sid }} .sf-banner-simple__eyebrow { font-size: clamp(12px, .84vw, 16px); letter-spacing: .05em; }
+    #sf-banner-simple-{{ sid }} .sf-banner-simple__subtitle { font-size: clamp(18px, 1.25vw, 24px); }
+    #sf-banner-simple-{{ sid }} .sf-banner-simple__desc { font-size: clamp(14px, 1.05vw, 20px); margin-top: 8px; line-height: 1.25; }
+    #sf-banner-simple-{{ sid }} .sf-banner-simple__btn { margin-top: clamp(16px, 2vw, 40px); width: min(257px, 80%); justify-content: center; font-weight: 400; }
+    @media (max-width: 768px) {
+      #sf-banner-simple-{{ sid }} .sf-banner-simple__content { max-width: 100%; padding: 32px 0 20px; }
+      #sf-banner-simple-{{ sid }} .sf-banner-simple__btn { height: 42px; width: 180px; }
+      {% if st.bg_mobile == blank %}
+        #sf-banner-simple-{{ sid }} .sf-banner-simple__bg { grid-area: 2 / 1; }
+      {% endif %}
+    }
+  {% endif %}
 </style>
 
 {% schema %}
@@ -458,6 +493,10 @@
     { "type": "checkbox", "id": "color_reverse", "label": "Header text color reverse", "info": "桌面端透明导航使用黑色文字和常规 Logo。", "default": false },
     { "type": "checkbox", "id": "mb_color_reverse", "label": "Mobile Header text color reverse", "info": "移动端透明导航使用黑色文字和常规 Logo。", "default": false },
 
+    { "type": "header", "content": "活动文字样式" },
+    { "type": "checkbox", "id": "campaign_layout", "label": "使用活动页排版", "default": false },
+    { "type": "color_background", "id": "campaign_bg", "label": "背景底色", "default": "#080a16" },
+    { "type": "color_background", "id": "campaign_accent", "label": "小标题和优惠颜色", "default": "linear-gradient(90deg, #ffffff, #ebcea6)" },
     { "type": "header", "content": "图片资源" },
     { "type": "image_picker", "id": "bg_pc", "label": "背景图（PC）" },
     { "type": "image_picker", "id": "bg_mobile", "label": "背景图（Mobile）" },
@@ -465,7 +504,7 @@
     { "type": "header", "content": "标题（PC / Mobile）" },
     { "type": "image_picker", "id": "title_image_pc", "label": "标题艺术字图片（PC，可选，优先）" },
     { "type": "image_picker", "id": "title_image_mobile", "label": "标题艺术字图片（Mobile，可选，优先）" },
-    { "type": "text", "id": "title", "label": "标题文本（无艺术字图时显示）", "default": "DARE to GLOW" },
+    { "type": "html", "id": "title", "label": "标题文本（无艺术字图时显示）", "default": "DARE to GLOW" },
     { "type": "checkbox", "id": "mobile_text_layout", "label": "移动端使用紧凑文案布局", "default": false },
     { "type": "text", "id": "mobile_pretitle", "label": "移动端标题上方文案" },
     { "type": "text", "id": "mobile_title_text", "label": "移动端标题文字", "info": "开启紧凑文案布局后，填写此字段可替换移动端标题图。" },
