@@ -2023,6 +2023,7 @@
       {% endif %}
     }
 
+    #shopify-section-{{ section.id }} .product-block-panel__background,
     #shopify-section-{{ section.id }} .product-block-intro__background,
     #shopify-section-{{ section.id }} .info-gift-background,
     #shopify-section-{{ section.id }} .coupon-background {
@@ -2032,10 +2033,12 @@
       pointer-events: none;
     }
 
+    #shopify-section-{{ section.id }} .product-block-panel__background,
     #shopify-section-{{ section.id }} .product-block-intro__background {
       z-index: -1;
     }
 
+    #shopify-section-{{ section.id }} .product-block-panel__background img,
     #shopify-section-{{ section.id }} .product-block-intro__background img,
     #shopify-section-{{ section.id }} .info-gift-background img {
       display: block;
@@ -2776,7 +2779,16 @@
 <div {% if se_stts.anchor != blank %}id="{{ se_stts.anchor | escape }}"{% endif %} class="product-block-2027 product-block-ad-wrapper" style="background: {{ se_stts.bg_color | default: '#FBF6ED' }};">
 {%- if section.settings.intro_heading != blank or section.settings.intro_subheading != blank -%}
   <div class="product-block-intro">
-    {% render 'campaign-background', desktop: se_stts.intro_bg_image, mobile: se_stts.intro_bg_image_mobile %}
+    {% render 'responsive-picture',
+      desktop_image: se_stts.intro_bg_image,
+      mobile_image: se_stts.intro_bg_image_mobile,
+      picture_class: 'product-block-intro__background',
+      sizes: '100vw',
+      widths: '480,750,960,1280,1600,1920,2560,3840',
+      mobile_widths: '480,750,960,1536',
+      max_width: 3840,
+      alt: ''
+    %}
     <div class="product-block-intro__inner container">
       <div class="product-block-intro__content">
         {%- if section.settings.intro_heading != blank -%}
@@ -2809,7 +2821,16 @@
   class="product-cont {{ section.settings.text6 | escape }} {% if section.settings.is_reverse %}is-reverse-box{% endif %} "
   style="background: transparent;{% if se_stts.panel_image != blank or se_stts.panel_image_mobile != blank %} position: relative; isolation: isolate;{% endif %}"
 >
-  {% render 'campaign-background', desktop: se_stts.panel_image, mobile: se_stts.panel_image_mobile %}
+  {% render 'responsive-picture',
+    desktop_image: se_stts.panel_image,
+    mobile_image: se_stts.panel_image_mobile,
+    picture_class: 'product-block-panel__background',
+    sizes: '100vw',
+    widths: '480,750,960,1280,1600,1920,2560,3840',
+    mobile_widths: '480,750,960,1536',
+    max_width: 3840,
+    alt: ''
+  %}
   <div class="container">
     {% if product == blank %}
       {% if request.design_mode %}
