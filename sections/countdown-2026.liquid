@@ -1,6 +1,11 @@
 {%- liquid
   assign sid = section.id
   assign st = section.settings
+  if st.winter_layout or template.suffix == 'new-year-2027'
+    assign winter = true
+    assign crystal = st.winter_icon | default: images['ny27-ice.png']
+    assign winter_bg = st.winter_bg | default: images['ny27-product.jpg']
+  endif
 -%}
 
 <style>
@@ -198,6 +203,77 @@
       padding: 0 10px;
     }
   }
+  {% if winter %}
+    #countdown-2026-{{ sid }}.countdown-2026 {
+      --cd2026-fixed-text: var(--cd2026-text);
+      background: var(--cd2026-bg);
+      isolation: isolate;
+    }
+    #countdown-2026-{{ sid }} .cd2026__sky {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 50% 36%;
+      opacity: .5;
+      z-index: -1;
+      pointer-events: none;
+    }
+    #countdown-2026-{{ sid }} .cd2026__inner {
+      height: 70px;
+      gap: 18px;
+      font-family: var(--ulike-family);
+    }
+    #countdown-2026-{{ sid }} .cd2026__ice {
+      width: 37px;
+      height: auto;
+      flex: none;
+    }
+    #countdown-2026-{{ sid }} .cd2026__countdown { gap: 18px; }
+    #countdown-2026-{{ sid }} .cd2026__sep { font: 400 17px/22px var(--ulike-family); }
+    #countdown-2026-{{ sid }}.countdown-2026 .cd2026__item {
+      width: 40px;
+      height: 36px;
+      background: {{ st.winter_gradient | default: 'linear-gradient(#fff,#ccc)' }};
+      color: var(--cd2026-box-text);
+      font: 500 18px/23px var(--ulike-family);
+      font-variant-numeric: tabular-nums;
+    }
+    #countdown-2026-{{ sid }} .cd2026__btn {
+      height: 40px;
+      min-width: 152px;
+      font: 500 18px/23px var(--ulike-family);
+    }
+    @media (max-width: 768px) {
+      #countdown-2026-{{ sid }} .cd2026__inner {
+        min-height: 54px;
+        height: auto;
+        padding: 8px clamp(10px, 4vw, 24px);
+        gap: clamp(4px, 1.5vw, 12px);
+        justify-content: center;
+      }
+      #countdown-2026-{{ sid }} .cd2026__ice { width: clamp(17px, 5vw, 30px); }
+      #countdown-2026-{{ sid }} .cd2026__title-mobile {
+        flex: 0 1 68px;
+        min-width: 38px;
+        font: 400 clamp(11px, 3vw, 14px)/1.15 var(--ulike-family);
+      }
+      #countdown-2026-{{ sid }} .cd2026__countdown { gap: clamp(2px, .8vw, 7px); }
+      #countdown-2026-{{ sid }}.countdown-2026 .cd2026__item {
+        width: clamp(23px, 7vw, 34px);
+        height: clamp(26px, 7.5vw, 32px);
+        font-size: clamp(13px, 3.5vw, 16px);
+      }
+      #countdown-2026-{{ sid }} .cd2026__sep { font-size: 13px; }
+      #countdown-2026-{{ sid }} .cd2026__btn {
+        min-width: 0;
+        height: 32px;
+        padding: 0 clamp(7px, 2.4vw, 16px);
+        font-size: clamp(11px, 3vw, 14px);
+      }
+    }
+  {% endif %}
 </style>
 
 <section
@@ -206,7 +282,21 @@
   data-fixed="{{ st.enable_fixed }}"
   data-fixed-threshold="6"
 >
+  {% if winter_bg != blank %}
+    <img class="cd2026__sky" {% render 'image-attributes', image: winter_bg, sizes: '480,750,960,1280,1920,2560' %} sizes="100vw" aria-hidden="true">
+  {% endif %}
   <div class="cd2026__inner container">
+    {% if winter %}
+      {% if crystal != blank %}
+        <img class="cd2026__ice" {% render 'image-attributes', image: crystal, sizes: '37,74,111' %} sizes="37px" aria-hidden="true">
+      {% else %}
+        <svg class="cd2026__ice" viewBox="0 0 37 40" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true">
+          {% for arm in (0..5) %}
+            <path transform="rotate({{ arm | times: 60 }} 18.5 20)" d="M18.5 20V1M14 5l4.5 4.5L23 5M13 9l5.5 5.5L24 9M14 17l4.5-2.5L23 17"/>
+          {% endfor %}
+        </svg>
+      {% endif %}
+    {% endif %}
     <div class="cd2026__title">{{ st.title }}</div>
 
     <div class="cd2026__title-mobile">
@@ -380,6 +470,12 @@
   "name": "countdown-2026",
   "class": "countdown-2026-section",
   "settings": [
+    { "type": "header", "content": "冬季倒计时" },
+    { "type": "checkbox", "id": "winter_layout", "label": "启用冰晶倒计时", "default": false },
+    { "type": "image_picker", "id": "winter_icon", "label": "冰晶图标" },
+    { "type": "image_picker", "id": "winter_bg", "label": "背景图" },
+    { "type": "color_background", "id": "winter_gradient", "label": "数字背景", "default": "linear-gradient(180deg, #ffffff 0%, #cccccc 100%)" },
+    { "type": "header", "content": "倒计时文案与时间" },
     {
       "type": "text",
       "id": "title",
