@@ -2726,6 +2726,27 @@
         -webkit-text-fill-color: transparent;
       {% endif %}
     }
+  {% if se_stts.campaign_layout %}
+    #shopify-section-{{ section.id }} .product-block-intro__heading {
+      font: 400 clamp(30px, 2.82vw, 54px)/1.18 var(--ulike-family);
+      letter-spacing: -.026em;
+    }
+    #shopify-section-{{ section.id }} .product-block-intro__subheading { margin-top: 0; }
+    #shopify-section-{{ section.id }} .product-block-intro__subheading p {
+      font: 400 clamp(15px, 1.05vw, 20px)/1.25 var(--ulike-family);
+    }
+    #shopify-section-{{ section.id }} .product-components .product-right-panel .title {
+      font: 400 clamp(28px, 2.24vw, 43px)/1.2 var(--ulike-family);
+      letter-spacing: -.026em;
+    }
+    #shopify-section-{{ section.id }} .product-components .product-right-panel .group-sharing .btn-group-purchase {
+      border: 1px solid {{ se_stts.group_border }};
+    }
+    #shopify-section-{{ section.id }} .product-components .product-right-panel .group-sharing .btn-purchase { border: 0; }
+    @media (min-width: 992px) {
+      #shopify-section-{{ section.id }} .product-cont { padding-block: clamp(28px, 2.61vw, 50px); }
+    }
+  {% endif %}
   {% if se_stts.natural_gallery %}
     #shopify-section-{{ section.id }} .product-components .product-left-panel :is(.myGallery, .myThumbs) .swiper-slide :is(img, picture, video) {
       display: block;
@@ -2753,7 +2774,7 @@
       <div class="product-block-intro__content">
         {%- if section.settings.intro_heading != blank -%}
           <h2 class="product-block-intro__heading">
-            <span class="product-block-intro__heading-text">{{ section.settings.intro_heading | escape }}</span>
+            <span class="product-block-intro__heading-text">{{ section.settings.intro_heading }}</span>
             {%- if section.settings.intro_decor_image != blank -%}
               {{
                 section.settings.intro_decor_image
@@ -2770,7 +2791,7 @@
 
         {%- if section.settings.intro_subheading != blank -%}
           <div class="product-block-intro__subheading">
-            <p>{{ section.settings.intro_subheading | escape }}</p>
+            <p>{{ section.settings.intro_subheading }}</p>
           </div>
         {%- endif -%}
       </div>
@@ -2779,7 +2800,7 @@
 {%- endif -%}
 <div
   class="product-cont {{ section.settings.text6 | escape }} {% if section.settings.is_reverse %}is-reverse-box{% endif %} "
-  style="background: transparent; position: relative; isolation: isolate;"
+  style="background: transparent;{% if se_stts.panel_image != blank or se_stts.panel_image_mobile != blank %} position: relative; isolation: isolate;{% endif %}"
 >
   {% render 'campaign-background', desktop: se_stts.panel_image, mobile: se_stts.panel_image_mobile %}
   <div class="container">
@@ -3782,6 +3803,8 @@
   "name": "Product Block 2027",
   "settings": [
     { "type": "header", "content": "商品区域背景和图片" },
+    { "type": "checkbox", "id": "campaign_layout", "label": "使用活动页排版", "default": false },
+    { "type": "color", "id": "group_border", "label": "活动页加购边框", "default": "#c3cde2" },
     { "type": "text", "id": "anchor", "label": "导航锚点" },
     { "type": "image_picker", "id": "panel_image", "label": "商品背景 PC" },
     { "type": "image_picker", "id": "panel_image_mobile", "label": "商品背景 M" },
@@ -3863,12 +3886,12 @@
       "content": "标题模块"
     },
     {
-      "type": "text",
+      "type": "html",
       "id": "intro_heading",
       "label": "Intro heading"
     },
     {
-      "type": "text",
+      "type": "html",
       "id": "intro_subheading",
       "label": "Intro subheading"
     },
