@@ -4,8 +4,12 @@
   assign se_stts = section.settings
   assign product = se_stts.product
   assign gift_image = se_stts.image1
+  assign gift_background = se_stts.info_gift_bg_image
   assign coupon_image = se_stts.coupon_image
   if template.suffix == 'new-year-2027'
+    if gift_background == blank and se_stts.info_gift_bg_image_mobile == blank
+      assign gift_background = images['ny27-gift-bg.png']
+    endif
     if gift_image == blank and se_stts.text8 != blank
       assign gift_file = 'ny27-gift-standard.png'
       if product.handle contains 'deluxe'
@@ -2835,7 +2839,6 @@
       box-shadow: none;
       filter: none;
     }
-    #shopify-section-{{ section.id }} .info-gift:not(.info-gift--artwork) .info-gift-background img { opacity: .38; }
     #shopify-section-{{ section.id }} .info-gift .info-gift-title { font: 500 clamp(17px, 1.08vw, 20.67px)/1.22 var(--ulike-family); }
     #shopify-section-{{ section.id }} .info-gift .info-gift-detail { font: 400 clamp(13px, .81vw, 15.5px)/1.35 var(--text-font-light-family); }
     @media (min-width: 992px) {
@@ -3124,7 +3127,7 @@
                       alt: ''
                     %}
                     {% render 'responsive-picture',
-                      desktop_image: se_stts.info_gift_bg_image,
+                      desktop_image: gift_background,
                       mobile_image: se_stts.info_gift_bg_image_mobile,
                       picture_class: 'info-gift-background',
                       sizes: '(max-width: 991px) 100vw, 670px',
@@ -3151,7 +3154,7 @@
           {%- if se_stts.image1 != blank or se_stts.text8 != blank or se_stts.text9 != blank or se_stts.gift_detail_mobile != blank or se_stts.text10 != blank or se_stts.text11 != blank -%}
             {% assign use_gift_artwork = false %}
             {% if se_stts.gift_image_contains_artwork %}
-              {% if se_stts.info_gift_bg_image != blank or se_stts.info_gift_bg_image_mobile != blank %}
+              {% if gift_background != blank or se_stts.info_gift_bg_image_mobile != blank %}
                 {% assign use_gift_artwork = true %}
               {% endif %}
             {% endif %}
@@ -3173,7 +3176,7 @@
                 {% endif %}
               {% endunless %}
               {% render 'responsive-picture',
-                desktop_image: se_stts.info_gift_bg_image,
+                desktop_image: gift_background,
                 mobile_image: se_stts.info_gift_bg_image_mobile,
                 picture_class: 'info-gift-background',
                 sizes: '(max-width: 991px) 100vw, 670px',
