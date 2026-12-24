@@ -3188,7 +3188,7 @@
               data-available="{{ gift_variant.available }}"
               {{ block.shopify_attributes }}
               data-title="{{ gift_variant.metafields.custom.variant_title.value | default: block.settings.product_gift.title | escape }}"
-              data-price="{% if gift_variant.metafields.custom["page_price"] != blank %}{{ gift_variant.metafields.custom["page_price"] | times: 100 | money }}{% else %}{{ gift_variant.price | money }}{% endif %}"
+              data-price="{% if gift_variant.metafields.custom["page_price"] != blank %}{{ gift_variant.metafields.custom["page_price"] | times: 100 | money | strip_html | escape }}{% else %}{{ gift_variant.price | money | strip_html | escape }}{% endif %}"
               data-images="{% for image in block.settings.product_gift.images %}{{ image | image_url: width: 1600 }}{% unless forloop.last %},{% endunless %}{% endfor %}"
             >
               <div class="gift-box-content">
@@ -3215,7 +3215,7 @@
               {%- if se_stts.pricr != blank -%}
                 <div class="dis-price">{{ se_stts.pricr | escape }}</div>
               {%- else -%}
-                <div class="dis-price" data-variant-price>{{ product_selected_variant.price | money }}</div>
+                <div class="dis-price" data-variant-price>{{ product_selected_variant.price | money | strip_html | escape }}</div>
               {%- endif -%}
               {%- assign display_original_price = section.settings.original_price -%}
               {%- if display_original_price != blank -%}
@@ -3223,7 +3223,7 @@
               {%- else -%}
                 <div class="original-price" data-variant-compare{% unless product_selected_variant.compare_at_price > product_selected_variant.price %} hidden{% endunless %}>
                   {% if product_selected_variant.compare_at_price > product_selected_variant.price %}
-                    {{ product_selected_variant.compare_at_price | money }}
+                    {{ product_selected_variant.compare_at_price | money | strip_html | escape }}
                   {% endif %}
                 </div>
               {%- endif -%}
@@ -3438,8 +3438,8 @@
             "id": {{ variant.id | append: '' | json }},
             "options": {{ variant.options | json }},
             "available": {{ variant.available | json }},
-            "price": {{ variant.price | money | json }},
-            "compareAtPrice": {% if variant.compare_at_price > variant.price %}{{ variant.compare_at_price | money | json }}{% else %}null{% endif %},
+            "price": {{ variant.price | money | strip_html | json }},
+            "compareAtPrice": {% if variant.compare_at_price > variant.price %}{{ variant.compare_at_price | money | strip_html | json }}{% else %}null{% endif %},
             "position": {{ variant.featured_media.position | default: 1 }},
             "title": {{ variant.metafields.custom.variant_title.value | default: se_stts.title | default: product.title | json }}
           }{% unless forloop.last %},{% endunless %}
