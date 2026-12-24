@@ -3,6 +3,20 @@
   assign se_bks = section.blocks
   assign se_stts = section.settings
   assign product = se_stts.product
+  assign gift_image = se_stts.image1
+  assign coupon_image = se_stts.coupon_image
+  if template.suffix == 'new-year-2027'
+    if gift_image == blank and se_stts.text8 != blank
+      assign gift_file = 'ny27-gift-standard.png'
+      if product.handle contains 'deluxe'
+        assign gift_file = 'ny27-gift-deluxe.png'
+      endif
+      assign gift_image = images[gift_file]
+    endif
+    if coupon_image == blank and se_stts.coupon_image_mobile == blank
+      assign coupon_image = images['ny27-coupon.png']
+    endif
+  endif
   assign product_image_sizes = '(max-width: 991px) 100vw, (min-width: 1920px) 762px, 42vw'
   assign lead_image_loading = 'lazy'
   if section.index == nil or section.index <= 2
@@ -3133,14 +3147,20 @@
             {% endif %}
             <div class="info-gift info-gift-flex{% if use_gift_artwork %} info-gift--artwork{% endif %}">
               {% unless use_gift_artwork %}
-                {% render 'responsive-picture',
-                  desktop_image: se_stts.image1,
-                  picture_class: 'info-gift-picture',
-                  sizes: '(max-width: 991px) 120px, 184px',
-                  max_width: 368,
-                  widths: '120,184,240,368',
-                  alt: ''
-                %}
+                {% if gift_image != blank %}
+                  {% render 'responsive-picture',
+                    desktop_image: gift_image,
+                    picture_class: 'info-gift-picture',
+                    sizes: '(max-width: 991px) 120px, 184px',
+                    max_width: 368,
+                    widths: '120,184,240,368',
+                    alt: ''
+                  %}
+                {% elsif gift_file != blank %}
+                  <picture class="info-gift-picture">
+                    <img src="{{ gift_file | file_url }}" width="{% if gift_file contains 'deluxe' %}276{% else %}260{% endif %}" height="260" alt="" loading="lazy">
+                  </picture>
+                {% endif %}
               {% endunless %}
               {% render 'responsive-picture',
                 desktop_image: se_stts.info_gift_bg_image,
@@ -3323,7 +3343,7 @@
             {% if se_stts.text != blank or coupon_code != blank %}
               <div class="copy-box">
                 {% render 'responsive-picture',
-                  desktop_image: se_stts.coupon_image,
+                  desktop_image: coupon_image,
                   mobile_image: se_stts.coupon_image_mobile,
                   picture_class: 'coupon-background',
                   sizes: '(min-width: 992px) 331px, (min-width: 741px) calc(100vw - 80px), calc(100vw - 48px)',
