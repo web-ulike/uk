@@ -6,21 +6,6 @@
   assign gift_image = se_stts.image1
   assign gift_background = se_stts.info_gift_bg_image
   assign coupon_image = se_stts.coupon_image
-  if se_stts.campaign_layout
-    if gift_background == blank and se_stts.info_gift_bg_image_mobile == blank
-      assign gift_background = images['ny27-gift-bg.png']
-    endif
-    if gift_image == blank and se_stts.text8 != blank
-      assign gift_file = 'ny27-gift-standard.png'
-      if product.handle contains 'deluxe'
-        assign gift_file = 'ny27-gift-deluxe.png'
-      endif
-      assign gift_image = images[gift_file]
-    endif
-    if coupon_image == blank and se_stts.coupon_image_mobile == blank
-      assign coupon_image = images['ny27-coupon.png']
-    endif
-  endif
   assign product_image_sizes = '(max-width: 991px) 100vw, (min-width: 1920px) 762px, 42vw'
   assign lead_image_loading = 'lazy'
   if section.index == nil or section.index <= 2
@@ -3193,10 +3178,6 @@
                     widths: '120,184,240,368',
                     alt: ''
                   %}
-                {% elsif gift_file != blank %}
-                  <picture class="info-gift-picture">
-                    <img src="{{ gift_file | file_url }}" width="{% if gift_file contains 'deluxe' %}276{% else %}260{% endif %}" height="260" alt="" loading="lazy">
-                  </picture>
                 {% endif %}
               {% endunless %}
               {% render 'responsive-picture',

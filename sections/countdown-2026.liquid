@@ -3,8 +3,8 @@
   assign st = section.settings
   if st.winter_layout
     assign winter = true
-    assign crystal = st.winter_icon | default: images['ny27-ice.png']
-    assign winter_bg = st.winter_bg | default: images['ny27-product.jpg']
+    assign crystal = st.winter_icon
+    assign winter_bg = st.winter_bg
   endif
 -%}
 
@@ -287,16 +287,8 @@
     <img class="cd2026__sky" width="{{ winter_bg.width }}" height="{{ winter_bg.height }}" alt="" src="{{ winter_bg | image_url: width: 1920 }}" srcset="{% render 'image-attributes', image: winter_bg, sizes: '480,750,960,1280,1920,2560', sizes_only: true %}" sizes="100vw" aria-hidden="true">
   {% endif %}
   <div class="cd2026__inner container">
-    {% if winter %}
-      {% if crystal != blank %}
-        <img class="cd2026__ice" width="{{ crystal.width }}" height="{{ crystal.height }}" alt="" src="{{ crystal | image_url: width: 74 }}" srcset="{% render 'image-attributes', image: crystal, sizes: '37,74,111', sizes_only: true %}" sizes="37px" aria-hidden="true">
-      {% else %}
-        <svg class="cd2026__ice" viewBox="0 0 37 40" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true">
-          {% for arm in (0..5) %}
-            <path transform="rotate({{ arm | times: 60 }} 18.5 20)" d="M18.5 20V1M14 5l4.5 4.5L23 5M13 9l5.5 5.5L24 9M14 17l4.5-2.5L23 17"/>
-          {% endfor %}
-        </svg>
-      {% endif %}
+    {% if winter and crystal != blank %}
+      <img class="cd2026__ice" width="{{ crystal.width }}" height="{{ crystal.height }}" alt="" src="{{ crystal | image_url: width: 74 }}" srcset="{% render 'image-attributes', image: crystal, sizes: '37,74,111', sizes_only: true %}" sizes="37px" aria-hidden="true">
     {% endif %}
     <div class="cd2026__title">{{ st.title }}</div>
 
