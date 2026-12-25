@@ -2810,38 +2810,74 @@
     }
     #shopify-section-{{ section.id }} .product-components .product-right-panel .copy-box :is(.copy-left, .copy-right) { padding-inline: clamp(7px, .72vw, 14px); }
     #shopify-section-{{ section.id }} .product-components .product-right-panel .copy-box .copy-left { white-space: nowrap; }
-    /* Keep the gift artwork above the strip without increasing the row height. */
+    /* Scale the gift bar off its column width so laptops and mobile match the Figma proportions. */
+    #shopify-section-{{ section.id }} .gift-promotion { container-type: inline-size; }
     #shopify-section-{{ section.id }} .info-gift:not(.info-gift--artwork) {
-      --gift-size: clamp(98px, 6.78vw, 130px);
-      --gift-inset: clamp(12px, 2.24vw, 43px);
-      min-height: 82px;
-      margin: 52px 0 0;
-      padding: 10px 16px;
+      --gift-size: clamp(96px, 19.4cqi, 130px);
+      --gift-inset: clamp(30px, 6.42cqi, 43px);
+      --gift-gap: clamp(38px, 8.66cqi, 58px);
+      --gift-end: clamp(78px, 15.52cqi, 104px);
+      --gift-h: clamp(62px, 12.24cqi, 82px);
+      --gift-title-size: clamp(15px, 3.08cqi, 20.67px);
+      --gift-detail-size: clamp(11.5px, 2.31cqi, 15.5px);
+      min-height: var(--gift-h);
+      margin: calc(max(0px, var(--gift-size) * 0.946 - var(--gift-h)) + clamp(10px, 2.1cqi, 14px)) 0 0;
+      padding: 10px var(--gift-end) 10px clamp(16px, 3.5cqi, 24px);
+      gap: 0;
       overflow: visible;
       border: 1px solid rgba(162,185,229,.25);
       border-radius: 6px;
     }
-    #shopify-section-{{ section.id }} .info-gift:has(> .info-gift-picture) {
-      padding-inline-start: calc(var(--gift-size) + var(--gift-inset) + clamp(12px, 1.55vw, 30px));
+    #shopify-section-{{ section.id }} .info-gift:not(.info-gift--artwork):has(> .info-gift-picture) {
+      padding-inline-start: calc(var(--gift-inset) + var(--gift-size) + var(--gift-gap));
     }
-    #shopify-section-{{ section.id }} .info-gift .info-gift-picture {
+    #shopify-section-{{ section.id }} .info-gift:not(.info-gift--artwork) .info-gift-background img {
+      object-position: right center;
+    }
+    #shopify-section-{{ section.id }} .info-gift:not(.info-gift--artwork) .info-gift-picture {
       position: absolute;
       left: var(--gift-inset);
-      bottom: -7px;
+      bottom: calc(var(--gift-size) * -0.054);
       width: var(--gift-size);
       height: var(--gift-size);
+      transform: none;
       pointer-events: none;
     }
-    #shopify-section-{{ section.id }} .info-gift .info-gift-picture img {
-      width: auto;
+    #shopify-section-{{ section.id }} .info-gift:not(.info-gift--artwork) .info-gift-picture img {
+      width: 100%;
       height: 100%;
-      max-width: none;
+      max-width: 100%;
       object-fit: contain;
+      object-position: center bottom;
       box-shadow: none;
       filter: none;
     }
-    #shopify-section-{{ section.id }} .info-gift .info-gift-title { font: 500 clamp(17px, 1.08vw, 20.67px)/1.22 var(--ulike-family); }
-    #shopify-section-{{ section.id }} .info-gift .info-gift-detail { font: 400 clamp(13px, .81vw, 15.5px)/1.35 var(--text-font-light-family); }
+    #shopify-section-{{ section.id }} .info-gift:not(.info-gift--artwork) .info-gift-txt {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+    #shopify-section-{{ section.id }} .info-gift:not(.info-gift--artwork) .info-gift-title {
+      font: 500 var(--gift-title-size)/1.2 var(--ulike-family);
+    }
+    #shopify-section-{{ section.id }} .info-gift:not(.info-gift--artwork) .info-gift-detail {
+      font: 400 var(--gift-detail-size)/1.5 var(--text-font-light-family);
+    }
+    @container (max-width: 499px) {
+      #shopify-section-{{ section.id }} .info-gift:not(.info-gift--artwork) {
+        --gift-size: clamp(78px, 18.5cqi, 96px);
+        --gift-inset: clamp(12px, 3.8cqi, 20px);
+        --gift-gap: clamp(12px, 4.2cqi, 22px);
+        --gift-end: clamp(14px, 4cqi, 20px);
+        --gift-h: clamp(66px, 14.5cqi, 72px);
+        --gift-title-size: clamp(14.5px, 3.3cqi, 16.5px);
+        --gift-detail-size: clamp(12px, 2.55cqi, 12.8px);
+      }
+      #shopify-section-{{ section.id }} .info-gift:not(.info-gift--artwork) .info-gift-background img {
+        object-position: center;
+      }
+    }
     @media (min-width: 992px) {
       #shopify-section-{{ section.id }} .product-block-intro__inner { padding-block: min(var(--intro-pt), 4vw) min(var(--intro-pb), 3.5vw); }
       #shopify-section-{{ section.id }} .product-cont { padding-block: clamp(28px, 2.61vw, 50px); }
@@ -2870,16 +2906,30 @@
       #shopify-section-{{ section.id }} .product-block-intro__heading { font-size: clamp(26px, 7vw, 32px); }
       #shopify-section-{{ section.id }} .product-block-intro__subheading { margin-top: 6px; }
       #shopify-section-{{ section.id }} .info-gift:not(.info-gift--artwork) {
-        --gift-size: clamp(76px, 24vw, 106px);
-        --gift-inset: 10px;
-        min-height: 76px;
-        margin: 28px 0 18px;
-        padding-block: 10px;
-        padding-right: 10px;
+        --gift-size: clamp(92px, 18cqi, 108px);
+        --gift-inset: clamp(18px, 4cqi, 28px);
+        --gift-gap: clamp(18px, 5cqi, 36px);
+        --gift-end: clamp(80px, 15.52cqi, 104px);
+        --gift-h: clamp(76px, 12.24cqi, 82px);
+        --gift-title-size: clamp(17px, 3.2cqi, 19px);
+        --gift-detail-size: clamp(13px, 2.4cqi, 14.5px);
+        margin: calc(max(0px, var(--gift-size) * 0.946 - var(--gift-h)) + 14px) 0 10px;
       }
-      #shopify-section-{{ section.id }} .info-gift .info-gift-picture { bottom: 50%; transform: translateY(43%); }
-      #shopify-section-{{ section.id }} .info-gift .info-gift-title { font-size: 16px; }
-      #shopify-section-{{ section.id }} .info-gift .info-gift-detail { font-size: 12px; }
+      @container (max-width: 499px) {
+        #shopify-section-{{ section.id }} .info-gift:not(.info-gift--artwork) {
+          --gift-size: clamp(76px, 24cqi, 98px);
+          --gift-inset: clamp(8px, 3cqi, 14px);
+          --gift-gap: clamp(10px, 3.5cqi, 16px);
+          --gift-end: clamp(10px, 3.2cqi, 14px);
+          --gift-h: clamp(72px, 17.5cqi, 78px);
+          --gift-title-size: clamp(15px, 4.4cqi, 17.5px);
+          --gift-detail-size: clamp(12px, 3.3cqi, 13px);
+          margin-top: max(16px, calc(var(--gift-size) * 0.946 - var(--gift-h) + 12px));
+        }
+        #shopify-section-{{ section.id }} .info-gift:not(.info-gift--artwork) .info-gift-background img {
+          object-position: center;
+        }
+      }
       #shopify-section-{{ section.id }} .product-components .product-right-panel .price-block .price .copy-box { flex: 0 0 100%; min-height: 40px; font-size: clamp(13px, 3.7vw, 16px); }
       #shopify-section-{{ section.id }} .product-components .product-right-panel .group-sharing .winning-info :is(.btn-group-purchase, .btn-purchase) { font-size: 14px; min-height: 44px; }
     }
