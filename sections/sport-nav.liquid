@@ -167,6 +167,41 @@
       align-items: center;
     }
   }
+  .ny-nav .sport_nav-box .sport_nav-li {
+    gap: 4px;
+  }
+  .ny-nav .sport_nav-box .sport_nav-li.active .sport_nav-tag-icon {
+    width: var(--sport-nav-text-size);
+    flex: none;
+  }
+  .ny-nav .sport_nav-tag-icon img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  @media (max-width: 768px) {
+    .ny-nav .sport_nav .container {
+      padding-inline: 11px;
+    }
+    .ny-nav .sport_nav-box {
+      justify-content: space-between;
+      gap: 6px;
+      --sport-nav-text-size: var(--sport-nav-text-size-mobile);
+    }
+    .ny-nav .sport_nav-box .sport_nav-li {
+      height: 42px;
+      padding: 0;
+      gap: 2px;
+    }
+    .ny-nav .sport_nav-box .sport_nav-li .sport_nav-txt {
+      color: #fff;
+      letter-spacing: normal;
+      font-weight: 400;
+    }
+    .ny-nav .sport_nav-box .sport_nav-li.active .sport_nav-txt {
+      color: #e0f4ff;
+    }
+  }
 </style>
 
 <section class="{% if section.settings.custom_class != blank %}{{section.settings.custom_class}}{% endif %}">
@@ -187,6 +222,8 @@
               <div class="sport_nav-tag-icon">
                 {{ block.settings.tag_icon | image_url: width: 26 | image_tag: loading: 'lazy', alt: block.settings.text2 }}
               </div>
+            {% elsif section.settings.custom_class == 'ny-nav' %}
+              <span class="sport_nav-tag-icon" aria-hidden="true" style="font-size: var(--sport-nav-text-size); line-height: 1;">❄️</span>
             {% endif %}
           </a>
         {%- endfor -%}
