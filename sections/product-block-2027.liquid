@@ -2986,6 +2986,10 @@
       border-radius: var(--media-radius);
       transition: none;
     }
+
+    #shopify-section-{{ section.id }} .product-left-panel img[data-awaiting-size] {
+      visibility: hidden;
+    }
   }
 </style>
 
@@ -3759,9 +3763,10 @@
       const height = image.naturalHeight || Number(image.getAttribute('height'));
       const frameRatio = main.contains(image) ? 762 / 700 : 79 / 71;
       if (!width || !height) {
-        image.style.setProperty('--image-width', '0%');
+        image.setAttribute('data-awaiting-size', '');
         return;
       }
+      image.removeAttribute('data-awaiting-size');
       const ratio = width / height / frameRatio;
       image.style.setProperty('--image-width', Math.min(1, ratio) * 100 + '%');
       image.style.setProperty('--image-height', Math.min(1, 1 / ratio) * 100 + '%');
