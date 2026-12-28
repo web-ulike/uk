@@ -167,41 +167,69 @@
       align-items: center;
     }
   }
-  .ny-nav .sport_nav-box .sport_nav-li {
-    gap: 4px;
-  }
-  .ny-nav .sport_nav-box .sport_nav-li.active .sport_nav-tag-icon {
-    width: var(--sport-nav-text-size);
-    flex: none;
-  }
-  .ny-nav .sport_nav-tag-icon img {
-    display: block;
-    width: 100%;
-    height: auto;
-  }
-  @media (max-width: 768px) {
-    .ny-nav .sport_nav .container {
-      padding-inline: 11px;
+  {% if section.settings.custom_class == 'ny-nav' %}
+    /* 星幕下半段，与上方倒计时在 70px 处分界。 */
+    .ny-nav {
+      position: relative;
+      isolation: isolate;
+      background: var(--section-background);
     }
-    .ny-nav .sport_nav-box {
-      justify-content: space-between;
-      gap: 6px;
-      --sport-nav-text-size: var(--sport-nav-text-size-mobile);
+    .ny-nav::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      opacity: .6;
+      background: linear-gradient(180deg, rgba(8,10,22,.33), rgba(8,10,22,.28) 44%, rgba(8,10,22,.98))
+        {% if section.settings.winter_bg != blank %}, url("{{ section.settings.winter_bg | image_url: width: 1920 }}") center calc(37.8% - 43.5px) / cover{% endif %};
+    }
+    .ny-nav .container {
+      max-width: calc(1520px + 2 * var(--container-gutter, 20px));
+    }
+    .ny-nav .sport_nav-box::after {
+      height: 1px;
+      z-index: -1;
     }
     .ny-nav .sport_nav-box .sport_nav-li {
-      height: 42px;
+      height: 70px;
       padding: 0;
-      gap: 2px;
+      gap: 5px;
     }
-    .ny-nav .sport_nav-box .sport_nav-li .sport_nav-txt {
-      color: #fff;
-      letter-spacing: normal;
-      font-weight: 400;
+    .ny-nav .sport_nav-box .sport_nav-li.active::after { height: 1px; }
+    .ny-nav .sport_nav-box .sport_nav-txt {
+      font: 400 var(--sport-nav-text-size)/1.1 var(--ulike-family);
+      letter-spacing: .02em;
+      text-transform: none;
+      opacity: 1;
     }
     .ny-nav .sport_nav-box .sport_nav-li.active .sport_nav-txt {
-      color: #e0f4ff;
+      background: linear-gradient(90deg, #fff, var(--sport-nav-active-text) 69.23%);
+      background-clip: text;
+      color: transparent;
     }
-  }
+    .ny-nav .sport_nav-box .sport_nav-li.active .sport_nav-tag-icon {
+      width: var(--sport-nav-text-size);
+      flex: none;
+      color: var(--sport-nav-active-text);
+    }
+    .ny-nav .sport_nav-tag-icon > * { display: block; width: 100%; height: auto; }
+    @media (max-width: 768px) {
+      .ny-nav .sport_nav .container { padding-inline: 11px; }
+      .ny-nav .sport_nav-box {
+        justify-content: space-between;
+        gap: 6px;
+        --sport-nav-text-size: var(--sport-nav-text-size-mobile);
+      }
+      .ny-nav .sport_nav-box .sport_nav-li { height: 42px; gap: 2px; }
+      .ny-nav .sport_nav-box .sport_nav-li.active::after { height: 2px; }
+      .ny-nav .sport_nav-box .sport_nav-txt { color: #fff; letter-spacing: normal; }
+      .ny-nav .sport_nav-box .sport_nav-li.active .sport_nav-txt {
+        background: none;
+        color: #e0f4ff;
+        font-weight: 400;
+      }
+    }
+  {% endif %}
 </style>
 
 <section class="{% if section.settings.custom_class != blank %}{{section.settings.custom_class}}{% endif %}">
@@ -223,7 +251,13 @@
                 {{ block.settings.tag_icon | image_url: width: 26 | image_tag: loading: 'lazy', alt: block.settings.text2 }}
               </div>
             {% elsif section.settings.custom_class == 'ny-nav' %}
-              <span class="sport_nav-tag-icon" aria-hidden="true" style="font-size: var(--sport-nav-text-size); line-height: 1;">❄️</span>
+              <span class="sport_nav-tag-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  {% for arm in (0..5) %}
+                    <path transform="rotate({{ arm | times: 60 }} 12 12)" d="M12 12V1M8.8 3.5 12 6.5l3.2-3M10 8l2 1.8L14 8"/>
+                  {% endfor %}
+                </svg>
+              </span>
             {% endif %}
           </a>
         {%- endfor -%}
@@ -258,19 +292,35 @@
         behavior: 'smooth',
       });
     }
-    const observer = new IntersectionObserver((entries) => {
-      if (scrollTimer !== undefined) return;
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        const targetLink = navLinks.find((link) => link.dataset.target === entry.target.id);
-        if (targetLink) setActiveLink(targetLink);
-      });
-    }, { threshold: 0.5 });
+    const targets = navLinks.map(link => document.getElementById(link.dataset.target));
+    if (sportNav.querySelector('.ny-nav')) {
+      // 长产品区无法满足 50% 可见条件，按锚点经过导航底边切换雪花。
+      function syncActive() {
+        if (scrollTimer !== undefined) return;
+        const edge = sportNav.getBoundingClientRect().bottom + 2;
+        let index = 0;
+        targets.forEach((target, i) => {
+          if (target && target.getBoundingClientRect().top <= edge) index = i;
+        });
+        if (navLinks[index] && !navLinks[index].classList.contains('active')) setActiveLink(navLinks[index]);
+      }
+      window.addEventListener('scroll', syncActive, { passive: true });
+      window.addEventListener('resize', syncActive);
+      syncActive();
+    } else {
+      const observer = new IntersectionObserver((entries) => {
+        if (scrollTimer !== undefined) return;
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const targetLink = navLinks.find((link) => link.dataset.target === entry.target.id);
+          if (targetLink) setActiveLink(targetLink);
+        });
+      }, { threshold: 0.5 });
+      targets.forEach(target => { if (target) observer.observe(target); });
+    }
 
-    navLinks.forEach((link) => {
-      const targetSection = document.getElementById(link.dataset.target);
-      if (targetSection) observer.observe(targetSection);
-
+    navLinks.forEach((link, index) => {
+      const targetSection = targets[index];
       link.addEventListener('click', (event) => {
         event.preventDefault();
         setActiveLink(link);
@@ -292,6 +342,11 @@
       "type": "text",
       "id": "custom_class",
       "label": "Custom Class"
+    },
+    {
+      "type": "image_picker",
+      "id": "winter_bg",
+      "label": "New Year navigation background"
     },
     {
       "type": "range",
