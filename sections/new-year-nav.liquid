@@ -148,8 +148,52 @@
           }
         };
 
+        // During a jump only the clicked link owns the snowflake.
+        let destination;
+        let frame;
+        let settleTimer;
+        const stopJump = () => {
+          if (!destination) return;
+          cancelAnimationFrame(frame);
+          clearTimeout(settleTimer);
+          destination = null;
+        };
+        const remaining = () => {
+          const header = parseFloat(getComputedStyle(this.parentElement).top) || 0;
+          return destination.getBoundingClientRect().top - header - this.offsetHeight;
+        };
+        const jump = (target) => {
+          stopJump();
+          destination = target;
+          const start = window.scrollY;
+          const started = performance.now();
+          const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+          const duration = reduced ? 0 : Math.min(400, Math.abs(remaining()) * 0.4);
+          const step = (now) => {
+            const progress = duration ? Math.min(1, (now - started) / duration) : 1;
+            const distance = window.scrollY + remaining() - start;
+            window.scrollTo({ top: start + distance * (1 - (1 - progress) ** 3), behavior: 'instant' });
+            if (progress < 1) {
+              frame = requestAnimationFrame(step);
+            } else {
+              // Product images and the sticky header can shift the anchor after landing.
+              settleTimer = setTimeout(() => {
+                const delta = remaining();
+                if (Math.abs(delta) > 1) window.scrollBy({ top: delta, behavior: 'instant' });
+                stopJump();
+              }, 250);
+            }
+          };
+          frame = requestAnimationFrame(step);
+        };
+        ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(type => {
+          window.addEventListener(type, stopJump, { passive: true, signal });
+        });
+        signal.addEventListener('abort', stopJump);
+
         // Compare anchor tops so long product groups stay active until the next group.
         const sync = () => {
+          if (destination) return;
           const edge = this.getBoundingClientRect().bottom + 2;
           const current = items.filter(item => item.target.getBoundingClientRect().top <= edge).pop();
           activate((current || items[0]).link);
@@ -159,11 +203,7 @@
             if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
             event.preventDefault();
             activate(link);
-            const header = parseFloat(getComputedStyle(this.parentElement).top) || 0;
-            window.scrollTo({
-              top: window.scrollY + target.getBoundingClientRect().top - header - this.offsetHeight,
-              behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
-            });
+            jump(target);
           }, { signal });
         });
         window.addEventListener('scroll', sync, { passive: true, signal });
