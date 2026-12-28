@@ -1,0 +1,214 @@
+{%- assign sky = section.settings.sky | default: images['ny27-product.jpg'] -%}
+<new-year-nav
+  {% if sky != blank %}
+    style="--ny-sky: url('{{ sky | image_url: width: 1920 }}')"
+  {% endif %}
+>
+  <nav class="container ny-links" aria-label="{{ section.settings.accessible_name | default: 'New Year Sale' | escape }}">
+    {%- for block in section.blocks -%}
+      <a class="ny-links__link" href="#{{ block.settings.anchor | remove_first: '#' | strip | escape }}"
+        {% if forloop.first %}aria-current="location"{% endif %}
+        {{ block.shopify_attributes }}
+      >
+        <span class="ny-links__label">{{ block.settings.label | escape }}</span>
+        <span class="ny-links__flake" aria-hidden="true">
+          {%- if section.settings.snowflake != blank -%}
+            {{ section.settings.snowflake | image_url: width: 60 | image_tag: alt: '', loading: 'lazy' }}
+          {%- else -%}
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              {% for arm in (0..5) %}
+                <path transform="rotate({{ arm | times: 60 }} 12 12)" d="M12 12V1M8.8 3.5 12 6.5l3.2-3M10 8l2 1.8L14 8"/>
+              {% endfor %}
+            </svg>
+          {%- endif -%}
+        </span>
+      </a>
+    {%- endfor -%}
+  </nav>
+</new-year-nav>
+
+{% stylesheet %}
+  .new-year-nav-section {
+    position: sticky;
+    top: var(--header-height, 0px);
+    z-index: 3;
+  }
+
+  new-year-nav {
+    display: block;
+    position: relative;
+    isolation: isolate;
+    background: #080a16;
+  }
+
+  /* Continue the countdown artwork through the lower half of the 140px strip. */
+  @media (min-width: 769px) {
+    new-year-nav::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      opacity: .6;
+      background: linear-gradient(180deg, rgba(8,10,22,.33), rgba(8,10,22,.28) 44%, rgba(8,10,22,.98)),
+        var(--ny-sky, none) center calc(37.8% - 43.5px) / cover;
+    }
+  }
+
+  new-year-nav .ny-links {
+    display: flex;
+    width: min(100% - 40px, 1520px);
+    margin-inline: auto;
+    padding: 0;
+    font: 400 min(2vw, 20px)/1.1 var(--ulike-family);
+    letter-spacing: .02em;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .ny-links__link {
+    display: flex;
+    flex: 1 0 0;
+    align-items: center;
+    justify-content: center;
+    gap: .25em;
+    min-width: max-content;
+    height: 70px;
+    white-space: nowrap;
+    text-decoration: none;
+    color: #e4dddd;
+    box-shadow: inset 0 -1px #d9d9d9;
+  }
+
+  .ny-links__link[aria-current] {
+    box-shadow: inset 0 -1px #bee0ff;
+    font-weight: 500;
+  }
+
+  .ny-links__link[aria-current] .ny-links__label {
+    background: linear-gradient(90deg, #FFF 0%, #BEE0FF 69.23%);
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .ny-links__flake {
+    display: none;
+    width: 1em;
+    color: #bee0ff;
+  }
+
+  .ny-links__link[aria-current] .ny-links__flake { display: block; }
+  .ny-links__flake > * { display: block; width: 100%; height: auto; }
+
+  @media (max-width: 768px) {
+    new-year-nav { background: #0b1021; }
+    new-year-nav .ny-links {
+      width: calc(100% - clamp(12px, 20vw - 50px, 22px));
+      justify-content: space-between;
+      gap: 6px;
+      font-size: min(3.35vw, 12px);
+      letter-spacing: normal;
+      box-shadow: inset 0 -1px #73798a;
+    }
+    .ny-links__link {
+      flex: none;
+      height: 42px;
+      gap: 2px;
+      color: #fff;
+      box-shadow: none;
+    }
+    .ny-links__link[aria-current] {
+      font-weight: 400;
+      box-shadow: inset 0 -2px #bfdff0;
+    }
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  if (!customElements.get('new-year-nav')) {
+    customElements.define('new-year-nav', class extends HTMLElement {
+      connectedCallback() {
+        this.controller = new AbortController();
+        const { signal } = this.controller;
+        const links = Array.from(this.querySelectorAll('a'));
+        const items = links.map(link => ({
+          link,
+          target: document.getElementById(link.hash.slice(1)),
+        })).filter(item => item.target);
+        if (!items.length) return;
+
+        const activate = (link) => {
+          if (link.hasAttribute('aria-current')) return;
+          links.forEach(item => item.removeAttribute('aria-current'));
+          link.setAttribute('aria-current', 'location');
+          const row = link.parentElement;
+          const left = link.getBoundingClientRect().left - row.getBoundingClientRect().left;
+          if (left < 0 || left + link.offsetWidth > row.clientWidth) {
+            row.scrollLeft += left + (link.offsetWidth - row.clientWidth) / 2;
+          }
+        };
+
+        // Compare anchor tops so long product groups stay active until the next group.
+        const sync = () => {
+          const edge = this.getBoundingClientRect().bottom + 2;
+          const current = items.filter(item => item.target.getBoundingClientRect().top <= edge).pop();
+          activate((current || items[0]).link);
+        };
+        items.forEach(({ link, target }) => {
+          link.addEventListener('click', (event) => {
+            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+            activate(link);
+            const header = parseFloat(getComputedStyle(this.parentElement).top) || 0;
+            window.scrollTo({
+              top: window.scrollY + target.getBoundingClientRect().top - header - this.offsetHeight,
+              behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+            });
+          }, { signal });
+        });
+        window.addEventListener('scroll', sync, { passive: true, signal });
+        window.addEventListener('resize', sync, { signal });
+        window.addEventListener('load', sync, { signal });
+        sync();
+      }
+
+      disconnectedCallback() {
+        this.controller?.abort();
+      }
+    });
+  }
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "New Year Navigation",
+  "class": "new-year-nav-section",
+  "max_blocks": 4,
+  "settings": [
+    { "type": "text", "id": "accessible_name", "label": "Navigation label", "default": "New Year Sale" },
+    { "type": "image_picker", "id": "sky", "label": "Desktop starry background" },
+    { "type": "image_picker", "id": "snowflake", "label": "Active snowflake", "info": "Leave blank to use the ice-blue snowflake." }
+  ],
+  "blocks": [
+    {
+      "type": "link",
+      "name": "Navigation link",
+      "settings": [
+        { "type": "text", "id": "label", "label": "Text" },
+        { "type": "text", "id": "anchor", "label": "Target ID" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "New Year Navigation",
+      "blocks": [
+        { "type": "link", "settings": { "label": "Exclusive Benefits", "anchor": "ny-benefits" } },
+        { "type": "link", "settings": { "label": "Best sellers", "anchor": "ny-best" } },
+        { "type": "link", "settings": { "label": "Limited Bundles", "anchor": "ny-sets" } },
+        { "type": "link", "settings": { "label": "Why Ulike?", "anchor": "ny-why" } }
+      ]
+    }
+  ]
+}
+{% endschema %}
