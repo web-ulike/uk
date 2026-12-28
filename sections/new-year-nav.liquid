@@ -1,9 +1,10 @@
 {%- assign sky = section.settings.sky | default: images['ny27-product.jpg'] -%}
 {%- assign st = section.settings -%}
+{%- assign overlay = st.sky_overlay | default: 'linear-gradient(180deg, rgba(8,10,22,.33), rgba(8,10,22,.28) 44%, rgba(8,10,22,.98))' -%}
 <new-year-nav style="
   {% if sky != blank %}--ny-sky: url('{{ sky | image_url: width: 1920 }}');{% endif %}
   --ny-bg: {{ st.background | default: '#080a16' }};
-  --ny-overlay: {{ st.sky_overlay | default: 'linear-gradient(180deg, rgba(8,10,22,.33), rgba(8,10,22,.28) 44%, rgba(8,10,22,.98))' }};
+  --ny-overlay: {% if overlay contains 'gradient(' %}{{ overlay }}{% else %}linear-gradient({{ overlay }}, {{ overlay }}){% endif %};
   --ny-text: {{ st.text_color | default: '#e4dddd' }};
   --ny-line: {{ st.line_color | default: '#d9d9d9' }};
   --ny-active-line: {{ st.active_line | default: '#bee0ff' }};
@@ -111,7 +112,7 @@
 
   .ny-links__flake {
     display: none;
-    width: min(var(--ny-size), 3vw);
+    width: var(--ny-size);
     color: var(--ny-flake);
   }
 
@@ -126,7 +127,7 @@
   }
 
   @media (max-width: 768px) {
-    .ny-links__flake { width: min(var(--ny-mobile-size), 6vw); }
+    .ny-links__flake { width: var(--ny-mobile-size); }
     new-year-nav { background: var(--ny-mobile-bg); }
     new-year-nav .ny-links {
       width: calc(100% - clamp(12px, 20vw - 50px, 22px));
