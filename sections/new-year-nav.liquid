@@ -1,9 +1,22 @@
 {%- assign sky = section.settings.sky | default: images['ny27-product.jpg'] -%}
-<new-year-nav
-  {% if sky != blank %}
-    style="--ny-sky: url('{{ sky | image_url: width: 1920 }}')"
-  {% endif %}
->
+{%- assign st = section.settings -%}
+<new-year-nav style="
+  {% if sky != blank %}--ny-sky: url('{{ sky | image_url: width: 1920 }}');{% endif %}
+  --ny-bg: {{ st.background | default: '#080a16' }};
+  --ny-overlay: {{ st.sky_overlay | default: 'linear-gradient(180deg, rgba(8,10,22,.33), rgba(8,10,22,.28) 44%, rgba(8,10,22,.98))' }};
+  --ny-text: {{ st.text_color | default: '#e4dddd' }};
+  --ny-line: {{ st.line_color | default: '#d9d9d9' }};
+  --ny-active-line: {{ st.active_line | default: '#bee0ff' }};
+  --ny-start: {{ st.active_start | default: '#ffffff' }};
+  --ny-end: {{ st.active_end | default: '#bee0ff' }};
+  --ny-flake: {{ st.flake_color | default: '#bee0ff' }};
+  --ny-size: {{ st.flake_size | default: 20 }}px;
+  --ny-mobile-size: {{ st.mobile_flake_size | default: 12 }}px;
+  --ny-mobile-bg: {{ st.mobile_background | default: '#0b1021' }};
+  --ny-mobile-text: {{ st.mobile_text | default: '#ffffff' }};
+  --ny-mobile-line: {{ st.mobile_line | default: '#73798a' }};
+  --ny-mobile-active-line: {{ st.mobile_active_line | default: '#bfdff0' }};
+">
   <nav class="container ny-links" aria-label="{{ section.settings.accessible_name | default: 'New Year Sale' | escape }}">
     {%- for block in section.blocks -%}
       <a class="ny-links__link" href="#{{ block.settings.anchor | remove_first: '#' | strip | escape }}"
@@ -11,17 +24,22 @@
         {{ block.shopify_attributes }}
       >
         <span class="ny-links__label">{{ block.settings.label | escape }}</span>
-        <span class="ny-links__flake" aria-hidden="true">
-          {%- if section.settings.snowflake != blank -%}
-            {{ section.settings.snowflake | image_url: width: 60 | image_tag: alt: '', loading: 'lazy' }}
-          {%- else -%}
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-              {% for arm in (0..5) %}
-                <path transform="rotate({{ arm | times: 60 }} 12 12)" d="M12 12V1M8.8 3.5 12 6.5l3.2-3M10 8l2 1.8L14 8"/>
-              {% endfor %}
-            </svg>
-          {%- endif -%}
-        </span>
+        {% unless st.show_flake == false %}
+          {%- assign flake = block.settings.snowflake | default: st.snowflake -%}
+          <span class="ny-links__flake" aria-hidden="true">
+            {%- if flake != blank and st.tint_image -%}
+              <span class="ny-links__mask" style="--ny-mask: url('{{ flake | image_url: width: 96 }}')"></span>
+            {%- elsif flake != blank -%}
+              {{ flake | image_url: width: 96 | image_tag: alt: '', loading: 'lazy' }}
+            {%- else -%}
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                {% for arm in (0..5) %}
+                  <path transform="rotate({{ arm | times: 60 }} 12 12)" d="M12 12V1M8.8 3.5 12 6.5l3.2-3M10 8l2 1.8L14 8"/>
+                {% endfor %}
+              </svg>
+            {%- endif -%}
+          </span>
+        {% endunless %}
       </a>
     {%- endfor -%}
   </nav>
@@ -38,7 +56,7 @@
     display: block;
     position: relative;
     isolation: isolate;
-    background: #080a16;
+    background: var(--ny-bg);
   }
 
   /* Continue the countdown artwork through the lower half of the 140px strip. */
@@ -49,7 +67,7 @@
       inset: 0;
       z-index: -1;
       opacity: .6;
-      background: linear-gradient(180deg, rgba(8,10,22,.33), rgba(8,10,22,.28) 44%, rgba(8,10,22,.98)),
+      background: var(--ny-overlay),
         var(--ny-sky, none) center calc(37.8% - 43.5px) / cover;
     }
   }
@@ -75,17 +93,17 @@
     height: 70px;
     white-space: nowrap;
     text-decoration: none;
-    color: #e4dddd;
-    box-shadow: inset 0 -1px #d9d9d9;
+    color: var(--ny-text);
+    box-shadow: inset 0 -1px var(--ny-line);
   }
 
   .ny-links__link[aria-current] {
-    box-shadow: inset 0 -1px #bee0ff;
+    box-shadow: inset 0 -1px var(--ny-active-line);
     font-weight: 500;
   }
 
   .ny-links__link[aria-current] .ny-links__label {
-    background: linear-gradient(90deg, #FFF 0%, #BEE0FF 69.23%);
+    background: linear-gradient(90deg, var(--ny-start) 0%, var(--ny-end) 69.23%);
     background-clip: text;
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -93,33 +111,41 @@
 
   .ny-links__flake {
     display: none;
-    width: 1em;
-    color: #bee0ff;
+    width: min(var(--ny-size), 3vw);
+    color: var(--ny-flake);
   }
 
   .ny-links__link[aria-current] .ny-links__flake { display: block; }
   .ny-links__flake > * { display: block; width: 100%; height: auto; }
 
+  .ny-links__mask {
+    aspect-ratio: 1;
+    background: currentColor;
+    -webkit-mask: var(--ny-mask) center / contain no-repeat;
+    mask: var(--ny-mask) center / contain no-repeat;
+  }
+
   @media (max-width: 768px) {
-    new-year-nav { background: #0b1021; }
+    .ny-links__flake { width: min(var(--ny-mobile-size), 6vw); }
+    new-year-nav { background: var(--ny-mobile-bg); }
     new-year-nav .ny-links {
       width: calc(100% - clamp(12px, 20vw - 50px, 22px));
       justify-content: space-between;
       gap: 6px;
       font-size: min(3.35vw, 12px);
       letter-spacing: normal;
-      box-shadow: inset 0 -1px #73798a;
+      box-shadow: inset 0 -1px var(--ny-mobile-line);
     }
     .ny-links__link {
       flex: none;
       height: 42px;
       gap: 2px;
-      color: #fff;
+      color: var(--ny-mobile-text);
       box-shadow: none;
     }
     .ny-links__link[aria-current] {
       font-weight: 400;
-      box-shadow: inset 0 -2px #bfdff0;
+      box-shadow: inset 0 -2px var(--ny-mobile-active-line);
     }
   }
 {% endstylesheet %}
@@ -242,7 +268,27 @@
   "settings": [
     { "type": "text", "id": "accessible_name", "label": "Navigation label", "default": "New Year Sale" },
     { "type": "image_picker", "id": "sky", "label": "Desktop starry background" },
-    { "type": "image_picker", "id": "snowflake", "label": "Active snowflake", "info": "Leave blank to use the ice-blue snowflake." }
+    { "type": "header", "content": "Snowflake" },
+    { "type": "checkbox", "id": "show_flake", "label": "Show on active link", "default": true },
+    { "type": "image_picker", "id": "snowflake", "label": "Active snowflake", "info": "Leave blank for the built-in snowflake." },
+    { "type": "color", "id": "flake_color", "label": "Snowflake color", "default": "#bee0ff" },
+    { "type": "checkbox", "id": "tint_image", "label": "Apply snowflake color to uploaded icons", "info": "Use an image with a transparent background.", "default": false },
+    { "type": "range", "id": "flake_size", "label": "Desktop size", "min": 8, "max": 32, "step": 1, "unit": "px", "default": 20 },
+    { "type": "range", "id": "mobile_flake_size", "label": "Mobile size", "min": 8, "max": 20, "step": 1, "unit": "px", "default": 12 },
+    { "type": "header", "content": "Active text" },
+    { "type": "color", "id": "active_start", "label": "Gradient start", "default": "#ffffff" },
+    { "type": "color", "id": "active_end", "label": "Gradient end", "default": "#bee0ff", "info": "Choose the same color for both stops for solid text." },
+    { "type": "header", "content": "Desktop colors" },
+    { "type": "color", "id": "background", "label": "Background", "default": "#080a16" },
+    { "type": "color_background", "id": "sky_overlay", "label": "Starry background overlay", "default": "linear-gradient(180deg, rgba(8,10,22,0.33), rgba(8,10,22,0.28) 44%, rgba(8,10,22,0.98))" },
+    { "type": "color", "id": "text_color", "label": "Text", "default": "#e4dddd" },
+    { "type": "color", "id": "line_color", "label": "Divider", "default": "#d9d9d9" },
+    { "type": "color", "id": "active_line", "label": "Active underline", "default": "#bee0ff" },
+    { "type": "header", "content": "Mobile colors" },
+    { "type": "color", "id": "mobile_background", "label": "Background", "default": "#0b1021" },
+    { "type": "color", "id": "mobile_text", "label": "Text", "default": "#ffffff" },
+    { "type": "color", "id": "mobile_line", "label": "Divider", "default": "#73798a" },
+    { "type": "color", "id": "mobile_active_line", "label": "Active underline", "default": "#bfdff0" }
   ],
   "blocks": [
     {
@@ -250,7 +296,8 @@
       "name": "Navigation link",
       "settings": [
         { "type": "text", "id": "label", "label": "Text" },
-        { "type": "text", "id": "anchor", "label": "Target ID" }
+        { "type": "text", "id": "anchor", "label": "Target ID" },
+        { "type": "image_picker", "id": "snowflake", "label": "Snowflake override", "info": "Leave blank to use the navigation snowflake." }
       ]
     }
   ],
