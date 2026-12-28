@@ -153,6 +153,7 @@
         let frame;
         let settleTimer;
         let layoutObserver;
+        let anchorTop;
         const stopJump = () => {
           if (!destination) return;
           cancelAnimationFrame(frame);
@@ -167,8 +168,10 @@
         };
         const align = () => {
           if (!destination || !layoutObserver) return;
-          const delta = remaining();
-          if (Math.abs(delta) > 1) window.scrollBy({ top: delta, behavior: 'instant' });
+          const top = destination.getBoundingClientRect().top + window.scrollY;
+          if (Math.abs(top - anchorTop) < 1) return;
+          anchorTop = top;
+          window.scrollBy({ top: remaining(), behavior: 'instant' });
         };
         const jump = (target) => {
           stopJump();
@@ -185,9 +188,10 @@
               frame = requestAnimationFrame(step);
             } else {
               // Product images and the sticky header can shift the anchor after landing.
+              anchorTop = target.getBoundingClientRect().top + window.scrollY;
               layoutObserver = new ResizeObserver(align);
               layoutObserver.observe(this.closest('main') || document.body);
-              settleTimer = setTimeout(stopJump, 1800);
+              settleTimer = setTimeout(stopJump, 5000);
             }
           };
           frame = requestAnimationFrame(step);
@@ -200,8 +204,10 @@
         // Compare anchor tops so long product groups stay active until the next group.
         const sync = () => {
           if (destination) {
+            if (!layoutObserver) return;
             align();
-            return;
+            if (Math.abs(remaining()) <= 2) return;
+            stopJump();
           }
           const edge = this.getBoundingClientRect().bottom + 2;
           const current = items.filter(item => item.target.getBoundingClientRect().top <= edge).pop();
