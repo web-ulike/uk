@@ -2958,12 +2958,30 @@
 
     #shopify-section-{{ section.id }} .product-left-panel .myThumbs .swiper-slide {
       aspect-ratio: 79 / 71;
+      min-height: 0;
     }
 
     #shopify-section-{{ section.id }} .product-components .product-left-panel .myGallery .swiper-slide,
     #shopify-section-{{ section.id }} .product-components .product-left-panel :is(.main-image-swiper, .thumbs-swiper) :is(.myGallery, .myThumbs) .swiper-slide :is(img, picture, video) {
       height: 100%;
       object-fit: contain;
+    }
+
+    #shopify-section-{{ section.id }} .product-left-panel .myGallery {
+      --media-radius: 10px;
+    }
+
+    #shopify-section-{{ section.id }} .product-left-panel .myThumbs {
+      --media-radius: 6px;
+    }
+
+    #shopify-section-{{ section.id }} .product-components .product-left-panel :is(.main-image-swiper, .thumbs-swiper) :is(.myGallery, .myThumbs) .swiper-slide img {
+      position: absolute;
+      inset: 0;
+      margin: auto;
+      width: var(--image-width, 100%);
+      height: var(--image-height, 100%);
+      border-radius: var(--media-radius);
     }
   }
 </style>
@@ -3732,6 +3750,19 @@
       }
     }
 
+    // Round the visible image itself, excluding the empty space left by object-fit.
+    function fitGalleryImage({ target: image }) {
+      if (!image.naturalWidth || !image.closest('.swiper-slide')) return;
+      const frameRatio = main.contains(image) ? 762 / 700 : 79 / 71;
+      const ratio = image.naturalWidth / image.naturalHeight / frameRatio;
+      image.style.setProperty('--image-width', Math.min(1, ratio) * 100 + '%');
+      image.style.setProperty('--image-height', Math.min(1, 1 / ratio) * 100 + '%');
+    }
+    for (const wrapper of [mainSlides, thumbnailSlides]) {
+      wrapper.addEventListener('load', fitGalleryImage, true);
+      wrapper.querySelectorAll('img').forEach(target => fitGalleryImage({ target }));
+    }
+
     function destroyGallery() {
       gallery?.destroy(true, true);
       thumbGallery?.destroy(true, true);
@@ -4015,6 +4046,8 @@
     instances.set(root, () => {
       clearInterval(countdown);
       $root.off('.productBlock2027');
+      mainSlides.removeEventListener('load', fitGalleryImage, true);
+      thumbnailSlides.removeEventListener('load', fitGalleryImage, true);
       destroyGallery();
       instances.delete(root);
     });
