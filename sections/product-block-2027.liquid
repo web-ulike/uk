@@ -2969,6 +2969,8 @@
 
     #shopify-section-{{ section.id }} .product-left-panel .myGallery {
       --media-radius: 10px;
+      border-radius: var(--media-radius);
+      overflow: hidden;
     }
 
     #shopify-section-{{ section.id }} .product-left-panel .myThumbs {
@@ -2982,6 +2984,7 @@
       width: var(--image-width, 100%);
       height: var(--image-height, 100%);
       border-radius: var(--media-radius);
+      transition: none;
     }
   }
 </style>
@@ -3750,18 +3753,25 @@
       }
     }
 
-    // Round the visible image itself, excluding the empty space left by object-fit.
-    function fitGalleryImage({ target: image }) {
-      if (!image.naturalWidth || !image.closest('.swiper-slide')) return;
+    // Size the rounded image before the first paint of each rebuilt gallery.
+    function fitGalleryImage(image) {
+      const width = image.naturalWidth || Number(image.getAttribute('width'));
+      const height = image.naturalHeight || Number(image.getAttribute('height'));
       const frameRatio = main.contains(image) ? 762 / 700 : 79 / 71;
-      const ratio = image.naturalWidth / image.naturalHeight / frameRatio;
+      if (!width || !height) {
+        image.style.setProperty('--image-width', '0%');
+        return;
+      }
+      const ratio = width / height / frameRatio;
       image.style.setProperty('--image-width', Math.min(1, ratio) * 100 + '%');
       image.style.setProperty('--image-height', Math.min(1, 1 / ratio) * 100 + '%');
     }
-    for (const wrapper of [mainSlides, thumbnailSlides]) {
-      wrapper.addEventListener('load', fitGalleryImage, true);
-      wrapper.querySelectorAll('img').forEach(target => fitGalleryImage({ target }));
+
+    function onGalleryLoad({ target }) {
+      if (target instanceof HTMLImageElement) fitGalleryImage(target);
     }
+    mainSlides.addEventListener('load', onGalleryLoad, true);
+    thumbnailSlides.addEventListener('load', onGalleryLoad, true);
 
     function destroyGallery() {
       gallery?.destroy(true, true);
@@ -3773,6 +3783,9 @@
     function initializeGallery() {
       if (typeof Swiper !== 'function' || !mainSlides.children.length) return;
       destroyGallery();
+      for (const wrapper of [mainSlides, thumbnailSlides]) {
+        wrapper.querySelectorAll('img').forEach(fitGalleryImage);
+      }
       thumbGallery = new Swiper(thumbnails, {
         slidesPerView: 'auto',
         watchSlidesProgress: true,
@@ -4046,8 +4059,8 @@
     instances.set(root, () => {
       clearInterval(countdown);
       $root.off('.productBlock2027');
-      mainSlides.removeEventListener('load', fitGalleryImage, true);
-      thumbnailSlides.removeEventListener('load', fitGalleryImage, true);
+      mainSlides.removeEventListener('load', onGalleryLoad, true);
+      thumbnailSlides.removeEventListener('load', onGalleryLoad, true);
       destroyGallery();
       instances.delete(root);
     });
