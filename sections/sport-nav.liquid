@@ -213,12 +213,15 @@
       color: var(--sport-nav-active-text);
     }
     .ny-nav .sport_nav-tag-icon > * { display: block; width: 100%; height: auto; }
+    @media (min-width: 769px) and (max-width: 960px) {
+      .ny-nav .sport_nav-box { --sport-nav-text-size: min({{ section.settings.text_font_size }}px, 2vw); }
+    }
     @media (max-width: 768px) {
-      .ny-nav .sport_nav .container { padding-inline: 11px; }
+      .ny-nav .sport_nav .container { padding-inline: clamp(6px, 10vw - 25px, 11px); }
       .ny-nav .sport_nav-box {
         justify-content: space-between;
         gap: 6px;
-        --sport-nav-text-size: var(--sport-nav-text-size-mobile);
+        --sport-nav-text-size: min(var(--sport-nav-text-size-mobile), 3.35vw);
       }
       .ny-nav .sport_nav-box .sport_nav-li { height: 42px; gap: 2px; }
       .ny-nav .sport_nav-box .sport_nav-li.active::after { height: 2px; }
@@ -272,6 +275,7 @@
 
     const navLinks = Array.from(sportNav.querySelectorAll('.sport_nav-box a'));
     let scrollTimer;
+    let syncActive;
 
     function setActiveLink(activeLink) {
       navLinks.forEach((link) => link.classList.toggle('active', link === activeLink));
@@ -295,7 +299,7 @@
     const targets = navLinks.map(link => document.getElementById(link.dataset.target));
     if (sportNav.querySelector('.ny-nav')) {
       // 长产品区无法满足 50% 可见条件，按锚点经过导航底边切换雪花。
-      function syncActive() {
+      syncActive = () => {
         if (scrollTimer !== undefined) return;
         const edge = sportNav.getBoundingClientRect().bottom + 2;
         let index = 0;
@@ -303,7 +307,7 @@
           if (target && target.getBoundingClientRect().top <= edge) index = i;
         });
         if (navLinks[index] && !navLinks[index].classList.contains('active')) setActiveLink(navLinks[index]);
-      }
+      };
       window.addEventListener('scroll', syncActive, { passive: true });
       window.addEventListener('resize', syncActive);
       syncActive();
@@ -327,6 +331,7 @@
         clearTimeout(scrollTimer);
         scrollTimer = setTimeout(() => {
           scrollTimer = undefined;
+          syncActive?.();
         }, 1200);
         smoothScrollToTarget(targetSection);
       });
