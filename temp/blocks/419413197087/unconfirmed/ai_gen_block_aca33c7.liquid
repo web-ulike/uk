@@ -1,0 +1,184 @@
+{% doc %}
+  @prompt
+    用Christmas guest feature这个模块，增加一个可以放视频的板块，有一个播放键放在图片的右下角
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-christmas-video-{{ ai_gen_id }} {
+    display: block;
+    position: relative;
+    width: {{ block.settings.desktop_width_percent }}%;
+    max-width: 100%;
+    overflow: hidden;
+    background: #f5f5f5;
+  }
+
+  .ai-christmas-video-{{ ai_gen_id }}__media {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+  }
+
+  .ai-christmas-video-{{ ai_gen_id }}__poster,
+  .ai-christmas-video-{{ ai_gen_id }}__player {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .ai-christmas-video-{{ ai_gen_id }}__placeholder {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: #f5f5f5;
+  }
+
+  .ai-christmas-video-{{ ai_gen_id }}__placeholder svg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .ai-christmas-video-{{ ai_gen_id }}__empty-text {
+    position: absolute;
+    bottom: 16px;
+    left: 16px;
+    margin: 0;
+    padding: 8px 12px;
+    color: #040000;
+    background: #ffffff;
+    font-size: 14px;
+  }
+
+  .ai-christmas-video-{{ ai_gen_id }}__play {
+    position: absolute;
+    right: 18px;
+    bottom: 18px;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    padding: 0;
+    color: #ffffff;
+    background: #040000;
+    border: 2px solid #ffffff;
+    border-radius: 50%;
+    cursor: pointer;
+  }
+
+  .ai-christmas-video-{{ ai_gen_id }}__play:hover {
+    background: #333333;
+  }
+
+  .ai-christmas-video-{{ ai_gen_id }}__play:focus-visible {
+    outline: 3px solid #405de6;
+    outline-offset: 3px;
+  }
+
+  .ai-christmas-video-{{ ai_gen_id }}__play svg {
+    width: 22px;
+    height: 22px;
+    margin-left: 3px;
+  }
+
+  .ai-christmas-video-{{ ai_gen_id }}.is-playing .ai-christmas-video-{{ ai_gen_id }}__poster,
+  .ai-christmas-video-{{ ai_gen_id }}.is-playing .ai-christmas-video-{{ ai_gen_id }}__play {
+    display: none;
+  }
+
+  @media screen and (max-width: 749px) {
+    .ai-christmas-video-{{ ai_gen_id }}__play {
+      right: 12px;
+      bottom: 12px;
+      width: 48px;
+      height: 48px;
+    }
+  }
+{% endstyle %}
+
+<christmas-video-{{ ai_gen_id }} class="ai-christmas-video-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  <div class="ai-christmas-video-{{ ai_gen_id }}__media">
+    {% if block.settings.video != blank %}
+      {{ block.settings.video | video_tag: class: 'ai-christmas-video-' | append: ai_gen_id | append: '__player', controls: true, playsinline: true, preload: 'metadata' }}
+      {% if block.settings.poster != blank %}
+        <img class="ai-christmas-video-{{ ai_gen_id }}__poster" src="{{ block.settings.poster | image_url: width: 1600 }}" alt="{{ block.settings.poster.alt | escape }}" loading="lazy" width="{{ block.settings.poster.width }}" height="{{ block.settings.poster.height }}">
+      {% elsif block.settings.video.preview_image != blank %}
+        <img class="ai-christmas-video-{{ ai_gen_id }}__poster" src="{{ block.settings.video.preview_image | image_url: width: 1600 }}" alt="{{ block.settings.video.alt | default: 'Video preview' | escape }}" loading="lazy" width="{{ block.settings.video.preview_image.width }}" height="{{ block.settings.video.preview_image.height }}">
+      {% endif %}
+      <button class="ai-christmas-video-{{ ai_gen_id }}__play" type="button" aria-label="Play video">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M8 5.5v13l10-6.5z"></path></svg>
+      </button>
+    {% else %}
+      <div class="ai-christmas-video-{{ ai_gen_id }}__placeholder">
+        {{ 'image' | placeholder_svg_tag }}
+        <p class="ai-christmas-video-{{ ai_gen_id }}__empty-text">Add a video to this Christmas guest feature</p>
+      </div>
+    {% endif %}
+  </div>
+</christmas-video-{{ ai_gen_id }}>
+
+<script>
+  (function() {
+    const tagName = 'christmas-video-{{ ai_gen_id }}';
+    if (customElements.get(tagName)) return;
+    class ChristmasVideo{{ ai_gen_id }} extends HTMLElement {
+      connectedCallback() {
+        this.playButton = this.querySelector('.ai-christmas-video-{{ ai_gen_id }}__play');
+        this.player = this.querySelector('video');
+        if (!this.playButton || !this.player) return;
+        this.playButton.addEventListener('click', () => {
+          this.classList.add('is-playing');
+          this.player.play().catch(() => {
+            this.classList.remove('is-playing');
+          });
+        });
+        this.player.addEventListener('ended', () => this.classList.remove('is-playing'));
+        this.player.addEventListener('pause', () => {
+          if (this.player.ended) this.classList.remove('is-playing');
+        });
+      }
+    }
+    customElements.define(tagName, ChristmasVideo{{ ai_gen_id }});
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Christmas guest video",
+  "settings": [
+    {
+      "type": "video",
+      "id": "video",
+      "label": "Video"
+    },
+    {
+      "type": "image_picker",
+      "id": "poster",
+      "label": "Poster image"
+    },
+    {
+      "type": "range",
+      "id": "desktop_width_percent",
+      "label": "Desktop width",
+      "min": 50,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 100
+    }
+  ],
+  "presets": [
+    {
+      "name": "Christmas guest video"
+    }
+  ],
+  "tag": null
+}
+{% endschema %}
