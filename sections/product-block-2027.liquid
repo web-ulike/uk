@@ -2946,11 +2946,29 @@
         height: 100%;
         object-fit: contain;
         object-position: center;
-        /* Keep the full-height gradient visible behind the original, unscaled border. */
-        --art-height: min(100%, calc((100cqi - 2px) / {{ gift_background.aspect_ratio | default: 1 }}));
+        /* Fade the artwork's baked-in border, leaving the gift bar's own border intact. */
+        --art-ratio: {{ gift_background.aspect_ratio | default: 1 }};
+        --art-height: min(100%, calc((100cqi - 2px) / var(--art-ratio)));
         --edge-fade: linear-gradient(transparent 1px, #000 15%, #000 85%, transparent calc(100% - 1px));
         -webkit-mask: var(--edge-fade) center / 100% var(--art-height) no-repeat;
         mask: var(--edge-fade) center / 100% var(--art-height) no-repeat;
+      }
+      @media (min-width: 992px) {
+        #shopify-section-{{ section.id }} .info-gift:not(.info-gift--artwork) > .info-gift-background {
+          container-type: size;
+        }
+        #shopify-section-{{ section.id }} .info-gift:not(.info-gift--artwork) .info-gift-background > img:only-child {
+          /* Short bars fit by height, so the side borders sit inside the image box. */
+          --art-width: min(100%, calc(100cqh * var(--art-ratio)));
+          --art-height: min(100%, calc(100cqw / var(--art-ratio)));
+          --side-fade: linear-gradient(90deg, transparent 1px, #000 2%, #000 98%, transparent calc(100% - 1px));
+          -webkit-mask: var(--edge-fade) center / 100% var(--art-height) no-repeat,
+            var(--side-fade) center / var(--art-width) 100% no-repeat;
+          -webkit-mask-composite: source-in;
+          mask: var(--edge-fade) center / 100% var(--art-height) no-repeat,
+            var(--side-fade) center / var(--art-width) 100% no-repeat;
+          mask-composite: intersect;
+        }
       }
     {% endif %}
   {% endif %}
