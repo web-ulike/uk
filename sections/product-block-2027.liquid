@@ -2944,7 +2944,13 @@
       #shopify-section-{{ section.id }} .info-gift:not(.info-gift--artwork) .info-gift-background > img:only-child {
         width: 100%;
         height: 100%;
-        object-fit: fill;
+        object-fit: contain;
+        object-position: center;
+        /* Keep the full-height gradient visible behind the original, unscaled border. */
+        --art-height: min(100%, calc((100cqi - 2px) / {{ gift_background.aspect_ratio | default: 1 }}));
+        --edge-fade: linear-gradient(transparent 1px, #000 15%, #000 85%, transparent calc(100% - 1px));
+        -webkit-mask: var(--edge-fade) center / 100% var(--art-height) no-repeat;
+        mask: var(--edge-fade) center / 100% var(--art-height) no-repeat;
       }
     {% endif %}
   {% endif %}
