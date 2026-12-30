@@ -2929,10 +2929,17 @@
           --gift-detail-size: clamp(12px, 3.3cqi, 13px);
           margin-top: max(16px, calc(var(--gift-size) * 0.946 - var(--gift-h) + 12px));
         }
+      }
+      {% if template.suffix == 'new-year-2027' and gift_background != blank and se_stts.info_gift_bg_image_mobile == blank %}
+        /* Keep the desktop artwork intact and reserve the right edge for its snowflakes. */
+        #shopify-section-{{ section.id }} .info-gift:not(.info-gift--artwork) {
+          --gift-end: 16cqi;
+        }
         #shopify-section-{{ section.id }} .info-gift:not(.info-gift--artwork) .info-gift-background img {
+          object-fit: contain;
           object-position: center;
         }
-      }
+      {% endif %}
       #shopify-section-{{ section.id }} .product-components .product-right-panel .price-block .price .copy-box { flex: 0 0 100%; min-height: 40px; font-size: clamp(13px, 3.7vw, 16px); }
       #shopify-section-{{ section.id }} .product-components .product-right-panel .group-sharing .winning-info :is(.btn-group-purchase, .btn-purchase) { font-size: 14px; min-height: 44px; }
     }
