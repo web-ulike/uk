@@ -1,0 +1,217 @@
+{% doc %}
+  @prompt
+    用Christmas guest feature这个模块，增加一个可以放视频的板块，有一个播放键放在图片的右下角, <section class="xmas-holly"{% if section.settings.anchor != blank %} id="{{ section.settings.anchor | handleize }}"{% endif %}>
+      <div class="container">
+        <div class="xmas-holly__grid">
+          {% if section.settings.kicker != blank or section.settings.heading != blank %}
+            <header class="xmas-holly__titles to-top">
+              {% if section.settings.kicker != blank %}
+                <p class="xmas-holly__kicker">{{ section.settings.kicker | escape }}</p>
+              {% endif %}
+              {% if section.settings.heading != blank %}
+                <h2 class="xmas-holly__heading">{{ section.settings.heading | escape | newline_to_br }}</h2>
+              {% endif %}
+            </header>
+          {% endif %}
+    
+          {% if section.settings.image != blank %}
+            <div class="xmas-holly__portrait to-top" style="transition-delay: 100ms">
+              {% assign portrait_alt = section.settings.alt | default: section.settings.image.alt %}
+              {{ section.settings.image | image_url: width: 1452 | image_tag:
+                widths: '343,500,700,900,1080,1452',
+                sizes: '(max-width: 700px) calc(100vw - 32px), (max-width: 1600px) 46vw, 700px',
+                loading: 'lazy', alt: portrait_alt
+              }}
+            </div>
+          {% endif %}
+    
+          {% if section.settings.description != blank or section.settings.note != blank %}
+            <div class="xmas-holly__details to-top" style="transition-delay: 200ms">
+              {% if section.settings.description != blank %}
+                <p class="xmas-holly__description">{{ section.settings.description | escape | newline_to_br }}</p>
+              {% endif %}
+              {% if section.settings.note != blank %}
+                <div class="xmas-holly__note">
+                  {% if section.settings.show_divider %}
+                    <span class="xmas-holly__rule" style="background-color: {{ section.settings.divider_color }};" aria-hidden="true"></span>
+                  {% endif %}
+                  <p>{{ section.settings.note | escape }}</p>
+                </div>
+              {% endif %}
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </section>
+    
+    {% stylesheet %}
+      .xmas-holly {
+        background: #fbf6ed;
+        color: #190a0a;
+        padding-bottom: 80px;
+        font-family: Saans, sans-serif;
+        scroll-margin-top: calc(var(--header-height, 0px) * var(--enable-sticky-header, 0) + var(--announcement-bar-height, 0px) * var(--enable-sticky-announcement-bar, 0));
+      }
+      .xmas-holly__grid {
+        display: grid;
+        grid-template-columns: minmax(0, 700fr) minmax(0, 698fr);
+        grid-template-rows: 1fr auto auto 1fr;
+        column-gap: 8.0263%;
+      }
+      .xmas-holly__titles, .xmas-holly__details, .xmas-holly__note {
+        display: grid;
+        align-content: start;
+        gap: 10px;
+      }
+      .xmas-holly__titles, .xmas-holly__details { grid-column: 2; max-width: 456px; }
+      .xmas-holly__titles { grid-row: 2; }
+      .xmas-holly__details { grid-row: 3; }
+      .xmas-holly__titles ~ .xmas-holly__details { margin-top: 10px; }
+      .xmas-holly p, .xmas-holly h2 { margin: 0; }
+      .xmas-holly__kicker { color: #a30a41; font: 400 18px/1.5 saans-light, sans-serif; letter-spacing: 2px; }
+      .xmas-holly__heading { color: inherit; font: 400 56px/1.2 Saans, sans-serif; letter-spacing: normal; }
+      .xmas-holly__portrait {
+        position: relative;
+        grid-area: 1 / 1 / -1 / 2;
+        align-self: center;
+        aspect-ratio: 1;
+        border-radius: 8px;
+        overflow: hidden;
+      }
+      .xmas-holly__portrait img { display: block; width: 100%; height: 100%; object-fit: cover; }
+      .xmas-holly__description { color: rgb(63 54 54 / 60%); font-size: 14px; line-height: 18px; }
+      .xmas-holly__description:has(+ .xmas-holly__note) { min-height: 85px; }
+      .xmas-holly__note { font: italic 400 18px/1.5 saans-light, sans-serif; }
+      .xmas-holly__rule { width: 147px; max-width: 100%; height: 0.5px; }
+      .xmas-holly__grid:not(:has(.xmas-holly__portrait)) { display: block; }
+    
+      @media (max-width: 700px) {
+        .xmas-holly { padding-block: 50px; }
+        .xmas-holly > .container { padding-inline: 16px; }
+        .xmas-holly__grid { display: flex; flex-direction: column; }
+        .xmas-holly__titles, .xmas-holly__details { max-width: none; }
+        .xmas-holly__titles:has(+ .xmas-holly__portrait) { margin-bottom: 30px; }
+        .xmas-holly__kicker { font-size: 12px; }
+        .xmas-holly__heading { font-size: 30px; }
+        .xmas-holly__portrait { width: 100%; border-radius: 0; }
+        .xmas-holly__portrait + .xmas-holly__details { margin-top: 20px; }
+        .xmas-holly__description { color: rgb(25 10 10 / 60%); font-size: 12px; }
+        .xmas-holly__description:has(+ .xmas-holly__note) { min-height: 0; }
+        .xmas-holly__note { color: #1a1a1a; font-size: 14px; line-height: normal; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .xmas-holly .to-top { opacity: 1; transform: none; transition: none; }
+      }
+    {% endstylesheet %}
+    
+    {% javascript %}
+      document.addEventListener('shopify:section:load', (event) => {
+        if (event.target.querySelector('.xmas-holly') && typeof window.initialCheck === 'function') {
+          window.initialCheck();
+        }
+      });
+    {% endjav, 视频按钮换成透明底。不要黑色底，更美观一下, 这个mobile端的Heading在图片上面, Mobile的Heading在poster image上面，但是Description在poster image的下面
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-xmas-holly-{{ ai_gen_id }} { display: block; width: {{ block.settings.desktop_width_percent }}%; max-width: 100%; padding: 56px 0 80px; color: #190a0a; background: #fbf6ed; }
+  .ai-xmas-holly-{{ ai_gen_id }}__inner { width: min(100% - 40px, 1400px); margin-inline: auto; }
+  .ai-xmas-holly-{{ ai_gen_id }}__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: clamp(32px, 8%, 112px); }
+  .ai-xmas-holly-{{ ai_gen_id }}__media { position: relative; aspect-ratio: 1; overflow: hidden; border-radius: 8px; background: #f5eee5; }
+  .ai-xmas-holly-{{ ai_gen_id }}__poster, .ai-xmas-holly-{{ ai_gen_id }}__player { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .ai-xmas-holly-{{ ai_gen_id }}__placeholder { position: absolute; inset: 0; display: grid; place-items: center; background: #f5eee5; }
+  .ai-xmas-holly-{{ ai_gen_id }}__placeholder svg { width: 100%; height: 100%; object-fit: cover; }
+  .ai-xmas-holly-{{ ai_gen_id }}__empty { position: absolute; bottom: 16px; left: 16px; margin: 0; padding: 8px 12px; color: #190a0a; background: #fff; font-size: 14px; }
+  .ai-xmas-holly-{{ ai_gen_id }}__play { position: absolute; right: 18px; bottom: 18px; z-index: 2; display: inline-flex; align-items: center; justify-content: center; width: 58px; height: 58px; padding: 0; color: #fff; background: transparent; border: 1.5px solid #fff; border-radius: 50%; box-shadow: 0 2px 12px rgb(0 0 0 / 18%); cursor: pointer; transition: transform 180ms ease; }
+  .ai-xmas-holly-{{ ai_gen_id }}__play:hover { transform: scale(1.06); }
+  .ai-xmas-holly-{{ ai_gen_id }}__play:focus-visible { outline: 3px solid #405de6; outline-offset: 3px; }
+  .ai-xmas-holly-{{ ai_gen_id }}__play svg { width: 23px; height: 23px; margin-left: 3px; }
+  .ai-xmas-holly-{{ ai_gen_id }}.is-playing .ai-xmas-holly-{{ ai_gen_id }}__poster, .ai-xmas-holly-{{ ai_gen_id }}.is-playing .ai-xmas-holly-{{ ai_gen_id }}__play { display: none; }
+  .ai-xmas-holly-{{ ai_gen_id }}__copy { display: grid; align-content: center; gap: 18px; max-width: 456px; }
+  .ai-xmas-holly-{{ ai_gen_id }}__kicker { margin: 0; color: #a30a41; font-size: 18px; line-height: 1.5; letter-spacing: 2px; }
+  .ai-xmas-holly-{{ ai_gen_id }}__heading { margin: 0; color: inherit; font-size: clamp(32px, 4vw, 56px); font-weight: 400; line-height: 1.2; }
+  .ai-xmas-holly-{{ ai_gen_id }}__description { margin: 0; color: #403636; font-size: 14px; line-height: 1.5; white-space: pre-line; }
+  .ai-xmas-holly-{{ ai_gen_id }}__note { margin: 0; font-size: 18px; font-style: italic; line-height: 1.5; white-space: pre-line; }
+  .ai-xmas-holly-{{ ai_gen_id }}__rule { display: block; width: 147px; max-width: 100%; height: 1px; margin-bottom: 14px; }
+  @media screen and (max-width: 700px) {
+    .ai-xmas-holly-{{ ai_gen_id }} { padding: 50px 0; }
+    .ai-xmas-holly-{{ ai_gen_id }}__inner { width: calc(100% - 32px); }
+    .ai-xmas-holly-{{ ai_gen_id }}__grid { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+    .ai-xmas-holly-{{ ai_gen_id }}__copy { display: contents; }
+    .ai-xmas-holly-{{ ai_gen_id }}__kicker { order: -2; font-size: 12px; }
+    .ai-xmas-holly-{{ ai_gen_id }}__heading { order: -1; font-size: 30px; }
+    .ai-xmas-holly-{{ ai_gen_id }}__media { order: 0; border-radius: 0; }
+    .ai-xmas-holly-{{ ai_gen_id }}__description { order: 1; font-size: 12px; }
+    .ai-xmas-holly-{{ ai_gen_id }}__note { order: 2; font-size: 14px; }
+    .ai-xmas-holly-{{ ai_gen_id }}__play { right: 12px; bottom: 12px; width: 50px; height: 50px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .ai-xmas-holly-{{ ai_gen_id }}__play { transition: none; } }
+{% endstyle %}
+
+<christmas-holly-{{ ai_gen_id }} class="ai-xmas-holly-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  <div class="ai-xmas-holly-{{ ai_gen_id }}__inner">
+    <div class="ai-xmas-holly-{{ ai_gen_id }}__grid">
+      <div class="ai-xmas-holly-{{ ai_gen_id }}__media">
+        {% if block.settings.video != blank %}
+          <video class="ai-xmas-holly-{{ ai_gen_id }}__player" controls playsinline preload="metadata">
+            {% for source in block.settings.video.sources %}<source src="{{ source.url }}" type="{{ source.mime_type }}">{% endfor %}
+          </video>
+          {% if block.settings.poster != blank %}
+            <img class="ai-xmas-holly-{{ ai_gen_id }}__poster" src="{{ block.settings.poster | image_url: width: 1452 }}" alt="{{ block.settings.poster.alt | escape }}" loading="lazy" width="{{ block.settings.poster.width }}" height="{{ block.settings.poster.height }}">
+          {% elsif block.settings.video.preview_image != blank %}
+            <img class="ai-xmas-holly-{{ ai_gen_id }}__poster" src="{{ block.settings.video.preview_image | image_url: width: 1452 }}" alt="{{ block.settings.video.alt | default: 'Video preview' | escape }}" loading="lazy" width="{{ block.settings.video.preview_image.width }}" height="{{ block.settings.video.preview_image.height }}">
+          {% endif %}
+          <button class="ai-xmas-holly-{{ ai_gen_id }}__play" type="button" aria-label="Play video"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M8 5.5v13l10-6.5z"></path></svg></button>
+        {% else %}
+          <div class="ai-xmas-holly-{{ ai_gen_id }}__placeholder">{{ 'image' | placeholder_svg_tag }}<p class="ai-xmas-holly-{{ ai_gen_id }}__empty">Add a video for this Christmas guest feature</p></div>
+        {% endif %}
+      </div>
+      <div class="ai-xmas-holly-{{ ai_gen_id }}__copy">
+        {% if block.settings.kicker != blank %}<p class="ai-xmas-holly-{{ ai_gen_id }}__kicker">{{ block.settings.kicker | escape }}</p>{% endif %}
+        {% if block.settings.heading != blank %}<h2 class="ai-xmas-holly-{{ ai_gen_id }}__heading">{{ block.settings.heading | escape | newline_to_br }}</h2>{% endif %}
+        {% if block.settings.description != blank %}<p class="ai-xmas-holly-{{ ai_gen_id }}__description">{{ block.settings.description | escape | newline_to_br }}</p>{% endif %}
+        {% if block.settings.note != blank %}<div class="ai-xmas-holly-{{ ai_gen_id }}__note">{% if block.settings.show_divider %}<span class="ai-xmas-holly-{{ ai_gen_id }}__rule" style="background-color: {{ block.settings.divider_color }};" aria-hidden="true"></span>{% endif %}<p>{{ block.settings.note | escape }}</p></div>{% endif %}
+      </div>
+    </div>
+  </div>
+</christmas-holly-{{ ai_gen_id }}>
+
+<script>
+  (function() {
+    const tagName = 'christmas-holly-{{ ai_gen_id }}';
+    if (customElements.get(tagName)) return;
+    class ChristmasHolly{{ ai_gen_id }} extends HTMLElement {
+      connectedCallback() {
+        const button = this.querySelector('.ai-xmas-holly-{{ ai_gen_id }}__play');
+        const player = this.querySelector('video');
+        if (!button || !player) return;
+        button.addEventListener('click', () => {
+          this.classList.add('is-playing');
+          player.play().catch(() => this.classList.remove('is-playing'));
+        });
+        player.addEventListener('ended', () => this.classList.remove('is-playing'));
+      }
+    }
+    customElements.define(tagName, ChristmasHolly{{ ai_gen_id }});
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Christmas guest feature",
+  "settings": [
+    {"type":"video","id":"video","label":"Video"},
+    {"type":"image_picker","id":"poster","label":"Poster image"},
+    {"type":"text","id":"kicker","label":"Kicker"},
+    {"type":"textarea","id":"heading","label":"Heading"},
+    {"type":"textarea","id":"description","label":"Description"},
+    {"type":"textarea","id":"note","label":"Note"},
+    {"type":"checkbox","id":"show_divider","label":"Show divider","default":true},
+    {"type":"color","id":"divider_color","label":"Divider","default":"#a30a41"},
+    {"type":"range","id":"desktop_width_percent","label":"Desktop width","min":50,"max":100,"step":5,"unit":"%","default":100}
+  ],
+  "presets": [{"name":"Christmas guest feature"}],
+  "tag": null
+}
+{% endschema %}
