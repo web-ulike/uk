@@ -2942,12 +2942,17 @@
         --gift-end: 17cqi;
       }
       #shopify-section-{{ section.id }} .info-gift:not(.info-gift--artwork) .info-gift-background > img:only-child {
-        /* The bar supplies the full-height gradient. Fade the image's inset border only. */
+        /* The gradient fills the bar. Blend the artwork edges without stretching the snowflakes. */
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: auto;
+        height: auto;
+        max-height: 100%;
         object-fit: contain;
-        object-position: center;
         mix-blend-mode: lighten;
-        --gift-fade: min(6.1cqi, 50%);
-        --gift-mask: linear-gradient(transparent calc(50% - var(--gift-fade) + 1px), #000 calc(50% - var(--gift-fade) * .7), #000 calc(50% + var(--gift-fade) * .7), transparent calc(50% + var(--gift-fade) - 1px));
+        --gift-mask: linear-gradient(transparent 1px, #000 15%, #000 85%, transparent calc(100% - 1px));
         -webkit-mask-image: var(--gift-mask);
         mask-image: var(--gift-mask);
       }
