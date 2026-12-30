@@ -3187,25 +3187,24 @@
                 <!-- 缩略图 -->
                 {% if image_found %}
                   {% for block in se_bks %}
-                    {% if block.type == 'p_image' %}
+                    {% unless block.type == 'p_image' %}{% continue %}{% endunless %}
                     {% if block.settings.image_p != blank or block.settings.image_mobile != blank %}
                       {% assign gallery_thumb = block.settings.thumbnail | default: block.settings.image_p %}
                       <div class="swiper-slide">
                         <template>
-                        {% render 'responsive-picture',
-                          desktop_image: gallery_thumb,
-                          mobile_image: block.settings.image_mobile,
-                          breakpoint: 991,
-                          sizes: '80px',
-                          max_width: 160,
-                          widths: '80,120,160',
-                          mobile_widths: '80,160',
-                          loading: 'lazy'
-                        %}
+                          {% render 'responsive-picture',
+                            desktop_image: gallery_thumb,
+                            mobile_image: block.settings.image_mobile,
+                            breakpoint: 991,
+                            sizes: '80px',
+                            max_width: 160,
+                            widths: '80,120,160',
+                            mobile_widths: '80,160',
+                            loading: 'lazy'
+                          %}
                         </template>
                       </div>
                     {% endif %}
-                  {% endif %}
                   {% endfor %}
                 {% endif %}
               </div>
@@ -3252,7 +3251,7 @@
                 {% assign custom_index = 0 %}
                 {% if image_found %}
                   {% for block in se_bks %}
-                    {% if block.type == 'p_image' %}
+                    {% unless block.type == 'p_image' %}{% continue %}{% endunless %}
                     {% if block.settings.image_p != blank or block.settings.image_mobile != blank %}
                       {% assign custom_index = custom_index | plus: 1 %}
                       <div class="swiper-slide" {{ block.shopify_attributes }}>
@@ -3268,7 +3267,6 @@
                         %}
                         {% unless custom_index == custom_position %}</template>{% endunless %}
                       </div>
-                    {% endif %}
                     {% endif %}
                   {% endfor %}
                 {% elsif initial_cover %}
@@ -3834,6 +3832,8 @@
     const swatchPositions = [1, Number(root.querySelector('.color-swatch-list')?.dataset.num), Number(root.querySelector('.color-swatch-list')?.dataset.num1)];
     let variantId = selectedVariantId;
     let selectedProductVariantId = selectedVariantId;
+    // The UK theme loads Swiper asynchronously. Other controls can start immediately.
+    const swiperScript = document.querySelector('script[src*="swiper-bundle.min.aio.min.js"]');
     let gallery;
     let thumbGallery;
     let countdown;
@@ -3895,7 +3895,7 @@
 
     function loadSlide(slide, thumbnail = false, active = false) {
       if (!slide) return;
-      const template = slide.querySelector('template');
+      const template = slide.querySelector(':scope > template');
       if (template) {
         const image = template.content.querySelector('img');
         image.loading = 'eager';
@@ -3944,7 +3944,9 @@
         else loadSlide(slide, true);
       }
       if (typeof Swiper !== 'function') {
-        loadSlide(mainSlides.firstElementChild, false, true);
+        const index = customGallery && !giftSelected ? initialSlide : 0;
+        loadSlide(mainSlides.children[index], false, true);
+        swiperScript?.addEventListener('load', initializeGallery, { once: true });
         return;
       }
       thumbGallery = new Swiper(thumbnails, {
@@ -4221,6 +4223,7 @@
     }
 
     instances.set(root, () => {
+      swiperScript?.removeEventListener('load', initializeGallery);
       galleryObserver?.disconnect();
       clearInterval(countdown);
       $root.off('.productBlock2027');
@@ -4235,17 +4238,9 @@
   }
 
   const start = () => document.querySelectorAll('.product-block-2027').forEach((wrapper) => initialize(wrapper.closest('.shopify-section')));
-  // UK loads Swiper asynchronously, so its script may finish after DOMContentLoaded.
-  function whenSwiperReady(callback) {
-    const script = document.querySelector('script[src*="swiper-bundle.min.aio.min.js"]');
-    if (typeof Swiper === 'function' || !script || document.readyState === 'complete') return callback();
-    script.addEventListener('load', callback, { once: true });
-    script.addEventListener('error', callback, { once: true });
-  }
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => whenSwiperReady(start), { once: true });
-  } else whenSwiperReady(start);
-  document.addEventListener('shopify:section:load', (event) => whenSwiperReady(() => initialize(event.target)));
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
+  else start();
+  document.addEventListener('shopify:section:load', (event) => initialize(event.target));
   document.addEventListener('shopify:section:unload', (event) => instances.get(event.target)?.());
 })();
 {% endjavascript %}
