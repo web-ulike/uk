@@ -1,0 +1,18 @@
+{%- for item in cart.items -%}
+  {%- assign owner = item.properties['_gift_for_product'] -%}
+  {%- assign fields = item.product.metafields.custom -%}
+  {%- assign gift = fields.free_gift.value -%}
+   {% comment %} {%- assign gift = fields.free_gift.value.selected_or_first_available_variant -%} {% endcomment %}
+  {%- if owner != blank or gift.id != blank -%}
+    <span hidden data-cart-gift-row
+      data-owner="{{ owner | escape }}"
+      data-product="{{ item.product_id }}"
+      data-variant="{{ item.variant_id }}"
+      data-key="{{ item.key | escape }}"
+      data-quantity="{{ item.quantity }}"
+      data-gift="{{ gift.id }}"
+      data-buy="{{ fields.gift_buy_qty.value | default: 1 }}"
+      data-give="{{ fields.gift_qty.value | default: 1 }}"
+      data-max="{{ fields.gift_max_qty.value }}"></span>
+  {%- endif -%}
+{%- endfor -%}
