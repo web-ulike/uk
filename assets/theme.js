@@ -5100,78 +5100,156 @@
   window.customElements.define("product-payment-terms", PaymentTerms);
 
   // js/custom-element/section/product/product-form.js
+  // var ProductForm = class extends HTMLFormElement {
+  //   connectedCallback() {
+  //     this.id.disabled = false;
+  //     if (window.themeVariables.settings.cartType === "page" || window.themeVariables.settings.pageType === "cart") {
+  //       return;
+  //     }
+  //     this.addEventListener("submit", this._onSubmit.bind(this));
+  //   }
+  //   async _onSubmit(event) {
+  //     event.preventDefault();
+  //     if (!this.checkValidity()) {
+  //       this.reportValidity();
+  //       return;
+  //     }
+  //     const submitButtons = Array.from(this.elements).filter((button) => button.type === "submit");
+  //     submitButtons.forEach((submitButton) => {
+  //       submitButton.setAttribute("disabled", "disabled");
+  //       submitButton.setAttribute("aria-busy", "true");
+  //     });
+  //     const productForm = new FormData(this);
+  //     productForm.append("sections", ["mini-cart"]);
+  //     productForm.delete("option1");
+  //     productForm.delete("option2");
+  //     productForm.delete("option3");
+  //     const response = await fetch(`${window.themeVariables.routes.cartAddUrl}.js`, {
+  //       body: productForm,
+  //       method: "POST",
+  //       headers: {
+  //         "X-Requested-With": "XMLHttpRequest"
+  //       }
+  //     });
+  //     submitButtons.forEach((submitButton) => {
+  //       submitButton.removeAttribute("disabled");
+  //       submitButton.removeAttribute("aria-busy");
+  //     });
+  //     const responseJson = await response.json();
+  //     if (response.ok) {
+  //       this.dispatchEvent(new CustomEvent("variant:added", {
+  //         bubbles: true,
+  //         detail: {
+  //           variant: responseJson.hasOwnProperty("items") ? responseJson["items"][0] : responseJson
+  //         }
+  //       }));
+  //       fetch(`${window.themeVariables.routes.cartUrl}.js`).then(async (response2) => {
+  //         const cartContent = await response2.json();
+  //         document.documentElement.dispatchEvent(new CustomEvent("cart:updated", {
+  //           bubbles: true,
+  //           detail: {
+  //             cart: cartContent
+  //           }
+  //         }));
+  //         cartContent["sections"] = responseJson["sections"];
+  //         document.documentElement.dispatchEvent(new CustomEvent("cart:refresh", {
+  //           bubbles: true,
+  //           detail: {
+  //             cart: cartContent,
+  //             openMiniCart: window.themeVariables.settings.cartType === "drawer" && this.closest(".drawer") === null
+  //           }
+  //         }));
+  //       });
+  //     }
+  //     this.dispatchEvent(new CustomEvent("cart-notification:show", {
+  //       bubbles: true,
+  //       cancelable: true,
+  //       detail: {
+  //         status: response.ok ? "success" : "error",
+  //         error: responseJson["description"] || ""
+  //       }
+  //     }));
+  //   }
+  // };
+  // window.customElements.define("product-form", ProductForm, { extends: "form" });
+
   var ProductForm = class extends HTMLFormElement {
-    connectedCallback() {
-      this.id.disabled = false;
-      if (window.themeVariables.settings.cartType === "page" || window.themeVariables.settings.pageType === "cart") {
-        return;
-      }
-      this.addEventListener("submit", this._onSubmit.bind(this));
+  connectedCallback() {
+    this.id.disabled = false;
+    this.addEventListener("submit", this._onSubmit.bind(this));
+  }
+  async _onSubmit(event) {
+    event.preventDefault();
+    if (!this.checkValidity()) {
+      this.reportValidity();
+      return;
     }
-    async _onSubmit(event) {
-      event.preventDefault();
-      if (!this.checkValidity()) {
-        this.reportValidity();
-        return;
+    const submitButtons = Array.from(this.elements).filter((button) => button.type === "submit");
+    submitButtons.forEach((submitButton) => {
+      submitButton.setAttribute("disabled", "disabled");
+      submitButton.setAttribute("aria-busy", "true");
+    });
+    const productForm = new FormData(this);
+    productForm.append("sections", ["mini-cart"]);
+    productForm.delete("option1");
+    productForm.delete("option2");
+    productForm.delete("option3");
+    const response = await fetch(`${window.themeVariables.routes.cartAddUrl}.js`, {
+      body: productForm,
+      method: "POST",
+      headers: {
+        "X-Requested-With": "XMLHttpRequest"
+        // This is needed for the endpoint to properly return 422
       }
-      const submitButtons = Array.from(this.elements).filter((button) => button.type === "submit");
-      submitButtons.forEach((submitButton) => {
-        submitButton.setAttribute("disabled", "disabled");
-        submitButton.setAttribute("aria-busy", "true");
-      });
-      const productForm = new FormData(this);
-      productForm.append("sections", ["mini-cart"]);
-      productForm.delete("option1");
-      productForm.delete("option2");
-      productForm.delete("option3");
-      const response = await fetch(`${window.themeVariables.routes.cartAddUrl}.js`, {
-        body: productForm,
-        method: "POST",
-        headers: {
-          "X-Requested-With": "XMLHttpRequest"
-        }
-      });
-      submitButtons.forEach((submitButton) => {
-        submitButton.removeAttribute("disabled");
-        submitButton.removeAttribute("aria-busy");
-      });
-      const responseJson = await response.json();
-      if (response.ok) {
-        this.dispatchEvent(new CustomEvent("variant:added", {
-          bubbles: true,
-          detail: {
-            variant: responseJson.hasOwnProperty("items") ? responseJson["items"][0] : responseJson
-          }
-        }));
-        fetch(`${window.themeVariables.routes.cartUrl}.js`).then(async (response2) => {
-          const cartContent = await response2.json();
-          document.documentElement.dispatchEvent(new CustomEvent("cart:updated", {
-            bubbles: true,
-            detail: {
-              cart: cartContent
-            }
-          }));
-          cartContent["sections"] = responseJson["sections"];
-          document.documentElement.dispatchEvent(new CustomEvent("cart:refresh", {
-            bubbles: true,
-            detail: {
-              cart: cartContent,
-              openMiniCart: window.themeVariables.settings.cartType === "drawer" && this.closest(".drawer") === null
-            }
-          }));
-        });
+    });
+    submitButtons.forEach((submitButton) => {
+      submitButton.removeAttribute("disabled");
+      submitButton.removeAttribute("aria-busy");
+    });
+    const responseJson = await response.json();
+    if (response.ok) {
+        await window.syncProductGifts(responseJson);
+      if (window.themeVariables.settings.cartType === "page" || window.themeVariables.settings.pageType === "cart") {
+        return window.location.href = `${Shopify.routes.root}cart`;
       }
-      this.dispatchEvent(new CustomEvent("cart-notification:show", {
+      this.dispatchEvent(new CustomEvent("variant:added", {
         bubbles: true,
-        cancelable: true,
         detail: {
-          status: response.ok ? "success" : "error",
-          error: responseJson["description"] || ""
+          variant: responseJson.hasOwnProperty("items") ? responseJson["items"][0] : responseJson
         }
       }));
+      fetch(`${window.themeVariables.routes.cartUrl}.js`).then(async (response2) => {
+        const cartContent = await response2.json();
+        document.documentElement.dispatchEvent(new CustomEvent("cart:updated", {
+          bubbles: true,
+          detail: {
+            cart: cartContent
+          }
+        }));
+        cartContent["sections"] = responseJson["sections"];
+        document.documentElement.dispatchEvent(new CustomEvent("cart:refresh", {
+          bubbles: true,
+          detail: {
+            cart: cartContent,
+            openMiniCart: window.themeVariables.settings.cartType === "drawer" && this.closest(".drawer") === null
+          }
+        }));
+      });
     }
-  };
-  window.customElements.define("product-form", ProductForm, { extends: "form" });
+    this.dispatchEvent(new CustomEvent("cart-notification:show", {
+      bubbles: true,
+      cancelable: true,
+      detail: {
+        status: response.ok ? "success" : "error",
+        error: responseJson["description"] || ""
+      }
+    }));
+  }
+};
+window.customElements.define("product-form", ProductForm, { extends: "form" });
+
+
+
 
   // js/custom-element/section/product/product-media.js
   var ProductMedia = class extends CustomHTMLElement {
@@ -6075,22 +6153,58 @@
     _onQuantityChanged(event, target) {
       this._updateFromLink(`${window.themeVariables.routes.cartChangeUrl}?quantity=${target.value}&line=${target.getAttribute("data-line")}`);
     }
-    async _updateFromLink(link) {
-      if (window.themeVariables.settings.pageType === "cart") {
-        window.location.href = link;
-        return;
+    // async _updateFromLink(link) {
+    //   if (window.themeVariables.settings.pageType === "cart") {
+    //     window.location.href = link;
+    //     return;
+    //   }
+    //   const changeUrl = new URL(link, `https://${window.themeVariables.routes.host}`), searchParams = changeUrl.searchParams, line = searchParams.get("line"), id = searchParams.get("id"), quantity = parseInt(searchParams.get("quantity"));
+    //   this.dispatchEvent(new CustomEvent("line-item-quantity:change:start", { bubbles: true, detail: { newLineQuantity: quantity } }));
+    //   const response = await fetch(`${window.themeVariables.routes.cartChangeUrl}.js`, {
+    //     body: JSON.stringify({ line, id, quantity, sections: ["mini-cart"] }),
+    //     credentials: "same-origin",
+    //     method: "POST",
+    //     headers: {
+    //       "Content-Type": "application/json"
+    //     }
+    //   });
+    //   const cartContent = await response.json();
+    //   this.dispatchEvent(new CustomEvent("line-item-quantity:change:end", { bubbles: true, detail: { cart: cartContent, newLineQuantity: quantity } }));
+    //   document.documentElement.dispatchEvent(new CustomEvent("cart:updated", {
+    //     bubbles: true,
+    //     detail: {
+    //       cart: cartContent
+    //     }
+    //   }));
+    //   document.documentElement.dispatchEvent(new CustomEvent("cart:refresh", {
+    //     bubbles: true,
+    //     detail: {
+    //       cart: cartContent,
+    //       replacementDelay: quantity === 0 ? 600 : 750
+    //     }
+    //   }));
+    // }
+
+
+      async _updateFromLink(link) {
+    if (window.themeVariables.settings.pageType === "cart") {
+      window.location.href = link;
+      return;
+    }
+    const changeUrl = new URL(link, `https://${window.themeVariables.routes.host}`), searchParams = changeUrl.searchParams, line = searchParams.get("line"), id = searchParams.get("id"), quantity = parseInt(searchParams.get("quantity"));
+    this.dispatchEvent(new CustomEvent("line-item-quantity:change:start", { bubbles: true, detail: { newLineQuantity: quantity } }));
+    const response = await fetch(`${window.themeVariables.routes.cartChangeUrl}.js`, {
+      body: JSON.stringify({ line, id, quantity, sections: ["mini-cart"] }),
+      credentials: "same-origin",
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
       }
-      const changeUrl = new URL(link, `https://${window.themeVariables.routes.host}`), searchParams = changeUrl.searchParams, line = searchParams.get("line"), id = searchParams.get("id"), quantity = parseInt(searchParams.get("quantity"));
-      this.dispatchEvent(new CustomEvent("line-item-quantity:change:start", { bubbles: true, detail: { newLineQuantity: quantity } }));
-      const response = await fetch(`${window.themeVariables.routes.cartChangeUrl}.js`, {
-        body: JSON.stringify({ line, id, quantity, sections: ["mini-cart"] }),
-        credentials: "same-origin",
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        }
-      });
-      const cartContent = await response.json();
+    });
+    if (response.ok) {
+      // const cartContent = await response.json();
+       const changedCart = await response.json();
+       const cartContent = (await window.syncProductGifts(changedCart)) || changedCart;
       this.dispatchEvent(new CustomEvent("line-item-quantity:change:end", { bubbles: true, detail: { cart: cartContent, newLineQuantity: quantity } }));
       document.documentElement.dispatchEvent(new CustomEvent("cart:updated", {
         bubbles: true,
@@ -6105,7 +6219,11 @@
           replacementDelay: quantity === 0 ? 600 : 750
         }
       }));
+    } else {
+      this.dispatchEvent(new CustomEvent("line-item-quantity:change:end", { bubbles: true }));
     }
+  }
+
   };
   window.customElements.define("line-item-quantity", LineItemQuantity);
 
