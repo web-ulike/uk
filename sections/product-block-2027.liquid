@@ -30,6 +30,39 @@
   assign coupon_copy_label = se_stts.text2 | default: 'Copy'
   assign coupon_copied_label = se_stts.text3 | default: 'Copied'
   assign product_selected_variant = product.selected_or_first_available_variant
+  assign pin = se_stts.pinned_color_value | strip
+  assign custom_position = 1
+  for option in product.options_with_values
+    assign option_name = option.name | strip | downcase
+    if option_name == 'color' or option_name == 'colour'
+      assign option_key = 'option' | append: forloop.index
+      if pin != blank and option.values contains pin
+        assign candidates = product.variants | where: option_key, pin
+        assign matches = candidates
+        for other in product.options_with_values
+          assign key = 'option' | append: forloop.index
+          unless key == option_key
+            assign matches = matches | where: key, product_selected_variant[key]
+          endunless
+        endfor
+        assign available_pin = candidates | where: 'available', true | first
+        assign product_selected_variant = matches.first | default: available_pin | default: candidates.first | default: product_selected_variant
+      else
+        for value in option.values
+          if value == option.selected_value
+            if forloop.index == 2
+              assign custom_position = se_stts.text12 | plus: 0
+            elsif forloop.index == 3
+              assign custom_position = se_stts.text12_1 | plus: 0
+            endif
+          endif
+        endfor
+      endif
+      break
+    endif
+  endfor
+  assign initial_media = product_selected_variant.featured_media | default: product.media.first
+  assign initial_id = product_selected_variant.id | append: ''
 -%}
 
 <style>
@@ -2981,6 +3014,12 @@
     }
   {% endif %}
 
+  @media (max-width: 991px) {
+    #shopify-section-{{ section.id }} .myThumbs .swiper-slide {
+      aspect-ratio: 1;
+    }
+  }
+
   @media (min-width: 992px) {
     #shopify-section-{{ section.id }} .product-components .product-left-panel {
       align-self: flex-start;
@@ -3038,15 +3077,30 @@
   }
 </style>
 
-{% assign image_found = false %}
-{% for block in se_bks %}
-  {% if block.type == 'p_image' %}
-    {% if block.settings.image_p != blank or block.settings.image_mobile != blank %}
-      {% assign image_found = true %}
-      {% break %}
-    {% endif %}
-  {% endif %}
-{% endfor %}
+{%- liquid
+  assign custom_count = 0
+  for block in se_bks
+    if block.type == 'p_image'
+      if block.settings.image_p != blank or block.settings.image_mobile != blank
+        assign custom_count = custom_count | plus: 1
+      endif
+    elsif block.type == 'variant-theme'
+      assign cover_id = block.settings.variant_id | strip
+      if cover_id == initial_id
+        if block.settings.image != blank or block.settings.image_mobile != blank
+          assign initial_cover = block.settings
+        endif
+      endif
+    endif
+  endfor
+  assign image_found = false
+  if custom_count > 0
+    assign image_found = true
+    if custom_position < 1 or custom_position > custom_count
+      assign custom_position = 1
+    endif
+  endif
+-%}
 {% if product != blank or request.design_mode or se_stts.campaign_layout != true %}
 <div {% if se_stts.anchor != blank %}id="{{ se_stts.anchor | escape }}"{% endif %} class="product-block-2027 product-block-ad-wrapper" style="background: {{ se_stts.bg_color | default: '#FBF6ED' }};">
 {%- if section.settings.intro_heading != blank or section.settings.intro_subheading != blank -%}
@@ -3137,6 +3191,7 @@
                     {% if block.settings.image_p != blank or block.settings.image_mobile != blank %}
                       {% assign gallery_thumb = block.settings.thumbnail | default: block.settings.image_p %}
                       <div class="swiper-slide">
+                        <template>
                         {% render 'responsive-picture',
                           desktop_image: gallery_thumb,
                           mobile_image: block.settings.image_mobile,
@@ -3147,15 +3202,10 @@
                           mobile_widths: '80,160',
                           loading: 'lazy'
                         %}
+                        </template>
                       </div>
                     {% endif %}
                   {% endif %}
-                  {% endfor %}
-                {% else %}
-                  {% for item in product.images %}
-                    <div class="swiper-slide ">
-                      {% render 'responsive-picture', desktop_image: item, max_width: 160, widths: '80,160', sizes: '80px' %}
-                    </div>
                   {% endfor %}
                 {% endif %}
               </div>
@@ -3199,14 +3249,14 @@
             <div class="swiper myGallery" id="myGallery2027_{{ section.id }}">
               <div class="swiper-wrapper">
                 <!-- 主图 -->
-                {% assign first_custom_slide = true %}
+                {% assign custom_index = 0 %}
                 {% if image_found %}
                   {% for block in se_bks %}
                     {% if block.type == 'p_image' %}
                     {% if block.settings.image_p != blank or block.settings.image_mobile != blank %}
-                      {% assign gallery_loading = 'lazy' %}
-                      {% if first_custom_slide %}{% assign gallery_loading = lead_image_loading %}{% endif %}
+                      {% assign custom_index = custom_index | plus: 1 %}
                       <div class="swiper-slide" {{ block.shopify_attributes }}>
+                        {% unless custom_index == custom_position %}<template>{% endunless %}
                         {% render 'responsive-picture',
                           desktop_image: block.settings.image_p,
                           mobile_image: block.settings.image_mobile,
@@ -3214,21 +3264,24 @@
                           sizes: product_image_sizes,
                           max_width: 1600,
                           widths: '360,540,750,960,1200,1600',
-                          loading: gallery_loading
+                          loading: lead_image_loading
                         %}
+                        {% unless custom_index == custom_position %}</template>{% endunless %}
                       </div>
-                      {% assign first_custom_slide = false %}
                     {% endif %}
-                  {% endif %}
+                    {% endif %}
                   {% endfor %}
-                {% else %}
-                  {% for item in product.images %}
-                    <div class="swiper-slide">
-                      {% assign gallery_loading = 'lazy' %}
-                      {% if forloop.first %}{% assign gallery_loading = lead_image_loading %}{% endif %}
-                      {% render 'responsive-picture', desktop_image: item, max_width: 1600, widths: '360,540,750,960,1200,1600', sizes: product_image_sizes, loading: gallery_loading %}
-                    </div>
-                  {% endfor %}
+                {% elsif initial_cover %}
+                  <div class="swiper-slide" data-initial-cover="{{ initial_id }}">
+                    {% render 'responsive-picture', desktop_image: initial_cover.image, mobile_image: initial_cover.image_mobile,
+                      breakpoint: 991, max_width: 1600, widths: '360,540,750,960,1200,1600', sizes: product_image_sizes,
+                      image_class: 'product__media-image', loading: lead_image_loading %}
+                  </div>
+                {% elsif initial_media.media_type == 'image' %}
+                  <div class="swiper-slide" data-initial-media="{{ initial_media.id }}">
+                    {% render 'responsive-picture', desktop_image: initial_media.preview_image, max_width: 1600,
+                      widths: '360,540,750,960,1200,1600', sizes: product_image_sizes, loading: lead_image_loading %}
+                  </div>
                 {% endif %}
               </div>
               <div class="swiper-pagination"></div>
@@ -3692,6 +3745,7 @@
   {%- capture product_config -%}
     {
       "customGallery": {{ image_found | json }},
+      "initialSlide": {{ custom_position | minus: 1 }},
       "productTitle": {{ se_stts.title | default: product.title | json }},
       "soldOutLabel": {{ 'product.form.sold_out' | t | json }},
       "cartLabel": {{ se_stts['group-purchase'] | json }},
@@ -3753,7 +3807,7 @@
     if (!data) return;
 
     const {
-      customGallery, productTitle, soldOutLabel, cartLabel, cartUrl, addAloe, pinColor,
+      customGallery, initialSlide, productTitle, soldOutLabel, cartLabel, cartUrl, addAloe, pinColor,
       showVariantGifts, countdownEnd, leadImageLoading, media, variants, selectedVariantId,
     } = JSON.parse(data.content.textContent);
     const variantsById = new Map(variants.map((variant) => [variant.id, variant]));
@@ -3766,8 +3820,8 @@
     const thumbnails = root.querySelector('.myThumbs');
     const mainSlides = main.querySelector('.swiper-wrapper');
     const thumbnailSlides = thumbnails.querySelector('.swiper-wrapper');
-    const originalMainSlides = mainSlides.innerHTML;
-    const originalThumbnailSlides = thumbnailSlides.innerHTML;
+    const originalMainSlides = customGallery && mainSlides.innerHTML;
+    const originalThumbnailSlides = customGallery && thumbnailSlides.innerHTML;
     const addButton = root.querySelector('.btn-group-purchase');
     const buyButton = root.querySelector('.btn-purchase');
     const price = root.querySelector('[data-variant-price]');
@@ -3823,7 +3877,56 @@
     mainSlides.addEventListener('load', onGalleryLoad, true);
     thumbnailSlides.addEventListener('load', onGalleryLoad, true);
 
+    // Keep offscreen sources inert even when the browser eagerly loads horizontal strips.
+    let nearGallery = !window.IntersectionObserver;
+    const galleryObserver = window.IntersectionObserver && new IntersectionObserver(([entry]) => {
+      nearGallery = entry.isIntersecting;
+      if (nearGallery && gallery) loadSlides(gallery);
+    }, { rootMargin: '500px 0px' });
+    galleryObserver?.observe(main);
+
+    const thumbObserver = window.IntersectionObserver && new IntersectionObserver((entries, observer) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        loadSlide(entry.target, true);
+        observer.unobserve(entry.target);
+      }
+    });
+
+    function loadSlide(slide, thumbnail = false, active = false) {
+      if (!slide) return;
+      const template = slide.querySelector('template');
+      if (template) {
+        const image = template.content.querySelector('img');
+        image.loading = 'eager';
+        if (!active) image.fetchPriority = 'low';
+        template.replaceWith(template.content);
+        fitGalleryImage(image);
+        return;
+      }
+      const image = slide.querySelector('img[data-gallery-src]');
+      if (!image) return;
+      const source = image.dataset.gallerySrc;
+      delete image.dataset.gallerySrc;
+      const widths = thumbnail ? [80, 160] : [360, 540, 750, 960, 1200, 1600];
+      if (!active) image.fetchPriority = 'low';
+      if (nearGallery || thumbnail) image.loading = 'eager';
+      image.sizes = thumbnail ? '80px' : '(max-width: 991px) 100vw, (min-width: 1920px) 762px, 42vw';
+      image.srcset = widths.map(size => sourceWithWidth(source, size) + ' ' + size + 'w').join(', ');
+      image.src = sourceWithWidth(source, widths[widths.length - 1]);
+    }
+
+    function loadSlides(swiper) {
+      const active = swiper.slides[swiper.activeIndex];
+      if (!active) return;
+      loadSlide(active, false, true);
+      if (!nearGallery) return;
+      loadSlide(active.previousElementSibling);
+      loadSlide(active.nextElementSibling);
+    }
+
     function destroyGallery() {
+      thumbObserver?.disconnect();
       gallery?.destroy(true, true);
       thumbGallery?.destroy(true, true);
       gallery = undefined;
@@ -3831,10 +3934,18 @@
     }
 
     function initializeGallery() {
-      if (typeof Swiper !== 'function' || !mainSlides.children.length) return;
+      if (!mainSlides.children.length) return;
       destroyGallery();
       for (const wrapper of [mainSlides, thumbnailSlides]) {
         wrapper.querySelectorAll('img').forEach(fitGalleryImage);
+      }
+      for (const slide of thumbnailSlides.children) {
+        if (thumbObserver) thumbObserver.observe(slide);
+        else loadSlide(slide, true);
+      }
+      if (typeof Swiper !== 'function') {
+        loadSlide(mainSlides.firstElementChild, false, true);
+        return;
       }
       thumbGallery = new Swiper(thumbnails, {
         slidesPerView: 'auto',
@@ -3844,6 +3955,7 @@
         breakpoints: { 992: { direction: 'vertical', spaceBetween: 15 } },
       });
       gallery = new Swiper(main, {
+        initialSlide: customGallery && !giftSelected ? initialSlide : 0,
         spaceBetween: 10,
         loop: mainSlides.children.length > 1,
         watchOverflow: true,
@@ -3853,7 +3965,9 @@
         },
         thumbs: { swiper: thumbGallery },
         on: {
+          init: loadSlides,
           slideChange(swiper) {
+            loadSlides(swiper);
             const index = swiper.realIndex;
             const activeSwatch = swatchPositions.indexOf(index + 1);
             $root.find('.icon-img-top-list .icon-img-top').hide()
@@ -3873,26 +3987,22 @@
       return url.href;
     }
 
-    function appendMedia(wrapper, item, width, lazy, useVideo) {
+    function appendMedia(wrapper, item, lazy) {
       const source = item.src || item.preview_image?.src;
       if (!source) return;
       const slide = document.createElement('div');
       slide.className = 'swiper-slide';
       const image = document.createElement('img');
-      image.src = sourceWithWidth(source, width);
+      image.dataset.gallerySrc = source;
       image.alt = item.alt || '';
       image.loading = lazy ? 'lazy' : 'eager';
       if (item.width && item.height) {
         image.width = item.width;
         image.height = item.height;
       }
-      if (useVideo && item.media_type === 'video' && typeof generateVideoHtml === 'function') {
+      if (wrapper === mainSlides && item.media_type === 'video' && typeof generateVideoHtml === 'function') {
         slide.innerHTML = generateVideoHtml(item.sources);
       } else {
-        if (useVideo) {
-          image.srcset = [480, 750, 960, 1200, 1600].map((size) => sourceWithWidth(source, size) + ' ' + size + 'w').join(', ');
-          image.sizes = '(max-width: 991px) 100vw, (min-width: 1920px) 762px, 42vw';
-        }
         slide.append(image);
       }
       wrapper.append(slide);
@@ -3900,35 +4010,39 @@
 
     function renderVariantGallery(variant) {
       destroyGallery();
-      mainSlides.replaceChildren();
-      thumbnailSlides.replaceChildren();
       if (customGallery) {
         mainSlides.innerHTML = originalMainSlides;
         thumbnailSlides.innerHTML = originalThumbnailSlides;
       } else {
         const cover = variantPictures.get(variant.id);
+        const start = variant.position - 1;
+        const first = mainSlides.firstElementChild;
+        const reuseFirst = mainSlides.childElementCount === 1 && (cover
+          ? first.dataset.initialCover === variant.id
+          : first.dataset.initialMedia === String(media[start]?.id));
+        if (!reuseFirst) mainSlides.replaceChildren();
+        thumbnailSlides.replaceChildren();
         if (cover) {
-          [mainSlides, thumbnailSlides].forEach((wrapper) => {
+          if (!reuseFirst) {
             const slide = document.createElement('div');
             slide.className = 'swiper-slide';
             slide.append(cover.content.cloneNode(true));
-            if (wrapper === thumbnailSlides) {
-              const thumb = slide.querySelector('img');
-              if (thumb) {
-                thumb.sizes = '80px';
-                thumb.loading = 'lazy';
-              }
-              const mobileSource = slide.querySelector('source');
-              if (mobileSource) mobileSource.sizes = '80px';
-            }
-            wrapper.append(slide);
-          });
+            mainSlides.append(slide);
+          }
+          const slide = document.createElement('div');
+          slide.className = 'swiper-slide';
+          const template = cover.cloneNode(true);
+          template.removeAttribute('data-variant-picture');
+          template.content.querySelectorAll('img, source').forEach(image => image.sizes = '80px');
+          slide.append(template);
+          thumbnailSlides.append(slide);
         }
-        const start = variant.position - 1;
         const next = Math.min(...variants.filter((item) => item.position > variant.position).map((item) => item.position - 1), media.length);
         media.slice(start, next).forEach((item, index) => {
-          appendMedia(mainSlides, item, 1600, Boolean(cover) || index > 0 || leadImageLoading === 'lazy', true);
-          appendMedia(thumbnailSlides, item, 160, true, false);
+          if (cover || index > 0 || !reuseFirst) {
+            appendMedia(mainSlides, item, Boolean(cover) || index > 0 || leadImageLoading === 'lazy');
+          }
+          appendMedia(thumbnailSlides, item, true);
         });
       }
       initializeGallery();
@@ -3937,7 +4051,7 @@
     function selectVariant(id) {
       const variant = variantsById.get(id);
       if (!variant) return;
-      const resetGallery = !customGallery || giftSelected;
+      const resetGallery = giftSelected || (!customGallery && (!gallery || variantId !== id));
       giftSelected = false;
       variantId = id;
       selectedProductVariantId = id;
@@ -4082,8 +4196,8 @@
         mainSlides.replaceChildren();
         thumbnailSlides.replaceChildren();
         images.forEach((src, index) => {
-          appendMedia(mainSlides, { src }, 1600, index > 0, true);
-          appendMedia(thumbnailSlides, { src }, 160, true, false);
+          appendMedia(mainSlides, { src }, index > 0);
+          appendMedia(thumbnailSlides, { src }, true);
         });
         initializeGallery();
       }
@@ -4107,6 +4221,7 @@
     }
 
     instances.set(root, () => {
+      galleryObserver?.disconnect();
       clearInterval(countdown);
       $root.off('.productBlock2027');
       mainSlides.removeEventListener('load', onGalleryLoad, true);
@@ -4120,9 +4235,17 @@
   }
 
   const start = () => document.querySelectorAll('.product-block-2027').forEach((wrapper) => initialize(wrapper.closest('.shopify-section')));
-  if (document.readyState === 'complete') start();
-  else window.addEventListener('load', start, { once: true });
-  document.addEventListener('shopify:section:load', (event) => initialize(event.target));
+  // UK loads Swiper asynchronously, so its script may finish after DOMContentLoaded.
+  function whenSwiperReady(callback) {
+    const script = document.querySelector('script[src*="swiper-bundle.min.aio.min.js"]');
+    if (typeof Swiper === 'function' || !script || document.readyState === 'complete') return callback();
+    script.addEventListener('load', callback, { once: true });
+    script.addEventListener('error', callback, { once: true });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => whenSwiperReady(start), { once: true });
+  } else whenSwiperReady(start);
+  document.addEventListener('shopify:section:load', (event) => whenSwiperReady(() => initialize(event.target)));
   document.addEventListener('shopify:section:unload', (event) => instances.get(event.target)?.());
 })();
 {% endjavascript %}
