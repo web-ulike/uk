@@ -3939,10 +3939,6 @@
       for (const wrapper of [mainSlides, thumbnailSlides]) {
         wrapper.querySelectorAll('img').forEach(fitGalleryImage);
       }
-      for (const slide of thumbnailSlides.children) {
-        if (thumbObserver) thumbObserver.observe(slide);
-        else loadSlide(slide, true);
-      }
       if (typeof Swiper !== 'function') {
         const index = customGallery && !giftSelected ? initialSlide : 0;
         loadSlide(mainSlides.children[index], false, true);
@@ -3956,6 +3952,10 @@
         spaceBetween: 8,
         breakpoints: { 992: { direction: 'vertical', spaceBetween: 15 } },
       });
+      for (const slide of thumbnailSlides.children) {
+        if (thumbObserver) thumbObserver.observe(slide);
+        else loadSlide(slide, true);
+      }
       gallery = new Swiper(main, {
         initialSlide: customGallery && !giftSelected ? initialSlide : 0,
         spaceBetween: 10,
