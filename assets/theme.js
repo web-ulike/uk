@@ -5173,79 +5173,177 @@
   // };
   // window.customElements.define("product-form", ProductForm, { extends: "form" });
 
-  var ProductForm = class extends HTMLFormElement {
-  connectedCallback() {
-    this.id.disabled = false;
-    this.addEventListener("submit", this._onSubmit.bind(this));
+ // js/custom-element/section/product/product-form.js
+var ProductForm = class extends HTMLFormElement {
+  constructor() {
+    super();
+    this._submitting = false;
+    this._boundSubmit = this._onSubmit.bind(this);
   }
-  async _onSubmit(event) {
-    event.preventDefault();
-    if (!this.checkValidity()) {
-      this.reportValidity();
-      return;
+
+  connectedCallback() {
+    // 你的 Liquid 里变体 id 输入框初始带 disabled。
+    // 启用后，FormData 才能提交顾客当前选择的规格。
+    const variantInput = this.elements.namedItem("id");
+
+    if (variantInput) {
+      variantInput.disabled = false;
     }
-    const submitButtons = Array.from(this.elements).filter((button) => button.type === "submit");
-    submitButtons.forEach((submitButton) => {
-      submitButton.setAttribute("disabled", "disabled");
-      submitButton.setAttribute("aria-busy", "true");
-    });
-    const productForm = new FormData(this);
-    productForm.append("sections", ["mini-cart"]);
-    productForm.delete("option1");
-    productForm.delete("option2");
-    productForm.delete("option3");
-    const response = await fetch(`${window.themeVariables.routes.cartAddUrl}.js`, {
-      body: productForm,
-      method: "POST",
-      headers: {
-        "X-Requested-With": "XMLHttpRequest"
-        // This is needed for the endpoint to properly return 422
-      }
-    });
-    submitButtons.forEach((submitButton) => {
-      submitButton.removeAttribute("disabled");
-      submitButton.removeAttribute("aria-busy");
-    });
-    const responseJson = await response.json();
-    if (response.ok) {
-        await window.syncProductGifts(responseJson);
-      if (window.themeVariables.settings.cartType === "page" || window.themeVariables.settings.pageType === "cart") {
-        return window.location.href = `${Shopify.routes.root}cart`;
-      }
-      this.dispatchEvent(new CustomEvent("variant:added", {
-        bubbles: true,
-        detail: {
-          variant: responseJson.hasOwnProperty("items") ? responseJson["items"][0] : responseJson
-        }
-      }));
-      fetch(`${window.themeVariables.routes.cartUrl}.js`).then(async (response2) => {
-        const cartContent = await response2.json();
-        document.documentElement.dispatchEvent(new CustomEvent("cart:updated", {
-          bubbles: true,
-          detail: {
-            cart: cartContent
-          }
-        }));
-        cartContent["sections"] = responseJson["sections"];
-        document.documentElement.dispatchEvent(new CustomEvent("cart:refresh", {
-          bubbles: true,
-          detail: {
-            cart: cartContent,
-            openMiniCart: window.themeVariables.settings.cartType === "drawer" && this.closest(".drawer") === null
-          }
-        }));
-      });
-    }
+
+    this.addEventListener("submit", this._boundSubmit);
+  }
+
+  disconnectedCallback() {
+    this.removeEventListener("submit", this._boundSubmit);
+  }
+
+  _notify(status, message = "") {
+    // 主题通知组件会把 error 插入 HTML，先转义接口返回的文字。
+    const text = document.createElement("span");
+    text.textContent = message;
+
     this.dispatchEvent(new CustomEvent("cart-notification:show", {
       bubbles: true,
       cancelable: true,
       detail: {
-        status: response.ok ? "success" : "error",
-        error: responseJson["description"] || ""
+        status,
+        error: text.innerHTML
       }
     }));
   }
+
+  async _onSubmit(event) {
+    event.preventDefault();
+
+    if (this._submitting || !this.reportValidity()) return;
+
+    const { routes, settings } = window.themeVariables;
+    const productForm = new FormData(this);
+
+    productForm.set("sections", "mini-cart");
+    productForm.delete("option1");
+    productForm.delete("option2");
+    productForm.delete("option3");
+
+    // 只恢复本次提交时启用的按钮，保留原本禁用的售罄按钮。
+    const submitButtons = Array.from(this.elements).filter(
+      (button) => button.type === "submit" && !button.disabled
+    );
+
+    this._submitting = true;
+
+    submitButtons.forEach((button) => {
+      button.disabled = true;
+      button.setAttribute("aria-busy", "true");
+    });
+
+    let productAdded = false;
+
+    try {
+      // 1. 按原来的产品表单加购，保留数量、规格和自定义属性。
+      const addResponse = await fetch(`${routes.cartAddUrl}.js`, {
+        method: "POST",
+        credentials: "same-origin",
+        headers: {
+          "X-Requested-With": "XMLHttpRequest",
+          "Accept": "application/json"
+        },
+        body: productForm
+      });
+
+      const addedItem = await addResponse.json();
+
+      if (!addResponse.ok) {
+        throw new Error(
+          addedItem.description || addedItem.message || addResponse.statusText
+        );
+      }
+
+      productAdded = true;
+
+      // 2. 检查整个购物车。先买 A 再买 B，也能在 B 加入时补齐赠品。
+      // 有赠品变动时返回同步后的 cart；无需调整时返回 null。
+      const syncedCart = await window.syncProductGifts(addedItem);
+
+      // 配套的同步脚本出错时会发出错误通知并删除 sections。
+      // 此时展示真实购物车，避免再发成功通知盖掉赠品错误。
+      if (!addedItem.sections) {
+        window.location.assign(routes.cartUrl);
+        return;
+      }
+
+      // 3. 使用独立购物车页的主题，等赠品同步完成再跳转。
+      if (settings.cartType === "page" || settings.pageType === "cart") {
+        window.location.assign(routes.cartUrl);
+        return;
+      }
+
+      // 4. 抽屉模式：有现成的同步结果就复用，普通加购才再读 cart.js。
+      let cart = syncedCart;
+
+      if (!cart) {
+        const cartResponse = await fetch(`${routes.cartUrl}.js`, {
+          credentials: "same-origin",
+          cache: "no-store",
+          headers: { "Accept": "application/json" }
+        });
+
+        if (!cartResponse.ok) {
+          throw new Error(cartResponse.statusText);
+        }
+
+        cart = await cartResponse.json();
+      }
+
+      // mini-cart 没有成功渲染时，让原主题自行重新请求抽屉 HTML。
+      if (addedItem.sections["mini-cart"]) {
+        cart.sections = addedItem.sections;
+      } else {
+        delete cart.sections;
+      }
+
+      this.dispatchEvent(new CustomEvent("variant:added", {
+        bubbles: true,
+        detail: {
+          variant: addedItem.items?.[0] || addedItem
+        }
+      }));
+
+      document.documentElement.dispatchEvent(new CustomEvent("cart:updated", {
+        bubbles: true,
+        detail: { cart }
+      }));
+
+      document.documentElement.dispatchEvent(new CustomEvent("cart:refresh", {
+        bubbles: true,
+        detail: {
+          cart,
+          openMiniCart:
+            settings.cartType === "drawer" && this.closest(".drawer") === null
+        }
+      }));
+
+      this._notify("success");
+    } catch (error) {
+      if (productAdded) {
+        // 主商品已经加入，直接打开真实购物车，避免顾客误以为要重新加购。
+        window.alert(error.message);
+        window.location.assign(routes.cartUrl);
+        return;
+      }
+
+      this._notify("error", error.message);
+    } finally {
+      this._submitting = false;
+
+      submitButtons.forEach((button) => {
+        button.disabled = false;
+        button.removeAttribute("aria-busy");
+      });
+    }
+  }
 };
+
 window.customElements.define("product-form", ProductForm, { extends: "form" });
 
 
@@ -6126,106 +6224,248 @@ window.customElements.define("product-form", ProductForm, { extends: "form" });
   };
   window.customElements.define("free-shipping-bar", FreeShippingBar);
 
-  // js/custom-element/section/cart/item-quantity.js
-  var LineItemQuantity = class extends CustomHTMLElement {
-    connectedCallback() {
-      this.delegate.on("click", "a", this._onQuantityLinkClicked.bind(this));
-      this.delegate.on("change", "input", this._onQuantityChanged.bind(this));
-      this.delegate.on("keydown", "input", this._onInputKeyDown.bind(this));
+  // // js/custom-element/section/cart/item-quantity.js
+  // var LineItemQuantity = class extends CustomHTMLElement {
+  //   connectedCallback() {
+  //     this.delegate.on("click", "a", this._onQuantityLinkClicked.bind(this));
+  //     this.delegate.on("change", "input", this._onQuantityChanged.bind(this));
+  //     this.delegate.on("keydown", "input", this._onInputKeyDown.bind(this));
 
-    }
-    _onInputKeyDown(event, target) {
-      this._updateFromLink(`${window.themeVariables.routes.cartChangeUrl}?quantity=${target.value}&line=${target.getAttribute("data-line")}`);
-    }
-    _onQuantityLinkClicked(event, target) { 
-      event.preventDefault();
-      const dataLine = target.getAttribute('data-line');
-      const firstClass = target.classList[0];
-      if(firstClass === 'line-item__remove-button'){
-        console.log('target.href',target.href)
-        target.href = this.removeIdParameter(target.href);
-      }
-      this._updateFromLink(`${target.href}&line=${dataLine}`);
-    }
-    removeIdParameter(url) {
-      return url.replace(/id=[^&]+&?/, '');
-  } 
-    _onQuantityChanged(event, target) {
-      this._updateFromLink(`${window.themeVariables.routes.cartChangeUrl}?quantity=${target.value}&line=${target.getAttribute("data-line")}`);
-    }
-    // async _updateFromLink(link) {
-    //   if (window.themeVariables.settings.pageType === "cart") {
-    //     window.location.href = link;
-    //     return;
-    //   }
-    //   const changeUrl = new URL(link, `https://${window.themeVariables.routes.host}`), searchParams = changeUrl.searchParams, line = searchParams.get("line"), id = searchParams.get("id"), quantity = parseInt(searchParams.get("quantity"));
-    //   this.dispatchEvent(new CustomEvent("line-item-quantity:change:start", { bubbles: true, detail: { newLineQuantity: quantity } }));
-    //   const response = await fetch(`${window.themeVariables.routes.cartChangeUrl}.js`, {
-    //     body: JSON.stringify({ line, id, quantity, sections: ["mini-cart"] }),
-    //     credentials: "same-origin",
-    //     method: "POST",
-    //     headers: {
-    //       "Content-Type": "application/json"
-    //     }
-    //   });
-    //   const cartContent = await response.json();
-    //   this.dispatchEvent(new CustomEvent("line-item-quantity:change:end", { bubbles: true, detail: { cart: cartContent, newLineQuantity: quantity } }));
-    //   document.documentElement.dispatchEvent(new CustomEvent("cart:updated", {
-    //     bubbles: true,
-    //     detail: {
-    //       cart: cartContent
-    //     }
-    //   }));
-    //   document.documentElement.dispatchEvent(new CustomEvent("cart:refresh", {
-    //     bubbles: true,
-    //     detail: {
-    //       cart: cartContent,
-    //       replacementDelay: quantity === 0 ? 600 : 750
-    //     }
-    //   }));
-    // }
+  //   }
+  //   _onInputKeyDown(event, target) {
+  //     this._updateFromLink(`${window.themeVariables.routes.cartChangeUrl}?quantity=${target.value}&line=${target.getAttribute("data-line")}`);
+  //   }
+  //   _onQuantityLinkClicked(event, target) { 
+  //     event.preventDefault();
+  //     const dataLine = target.getAttribute('data-line');
+  //     const firstClass = target.classList[0];
+  //     if(firstClass === 'line-item__remove-button'){
+  //       console.log('target.href',target.href)
+  //       target.href = this.removeIdParameter(target.href);
+  //     }
+  //     this._updateFromLink(`${target.href}&line=${dataLine}`);
+  //   }
+  //   removeIdParameter(url) {
+  //     return url.replace(/id=[^&]+&?/, '');
+  // } 
+  //   _onQuantityChanged(event, target) {
+  //     this._updateFromLink(`${window.themeVariables.routes.cartChangeUrl}?quantity=${target.value}&line=${target.getAttribute("data-line")}`);
+  //   }
+  //   async _updateFromLink(link) {
+  //     if (window.themeVariables.settings.pageType === "cart") {
+  //       window.location.href = link;
+  //       return;
+  //     }
+  //     const changeUrl = new URL(link, `https://${window.themeVariables.routes.host}`), searchParams = changeUrl.searchParams, line = searchParams.get("line"), id = searchParams.get("id"), quantity = parseInt(searchParams.get("quantity"));
+  //     this.dispatchEvent(new CustomEvent("line-item-quantity:change:start", { bubbles: true, detail: { newLineQuantity: quantity } }));
+  //     const response = await fetch(`${window.themeVariables.routes.cartChangeUrl}.js`, {
+  //       body: JSON.stringify({ line, id, quantity, sections: ["mini-cart"] }),
+  //       credentials: "same-origin",
+  //       method: "POST",
+  //       headers: {
+  //         "Content-Type": "application/json"
+  //       }
+  //     });
+  //     const cartContent = await response.json();
+  //     this.dispatchEvent(new CustomEvent("line-item-quantity:change:end", { bubbles: true, detail: { cart: cartContent, newLineQuantity: quantity } }));
+  //     document.documentElement.dispatchEvent(new CustomEvent("cart:updated", {
+  //       bubbles: true,
+  //       detail: {
+  //         cart: cartContent
+  //       }
+  //     }));
+  //     document.documentElement.dispatchEvent(new CustomEvent("cart:refresh", {
+  //       bubbles: true,
+  //       detail: {
+  //         cart: cartContent,
+  //         replacementDelay: quantity === 0 ? 600 : 750
+  //       }
+  //     }));
+  //   }
 
 
-      async _updateFromLink(link) {
-    if (window.themeVariables.settings.pageType === "cart") {
-      window.location.href = link;
+  //     async _updateFromLink(link) {
+  //   if (window.themeVariables.settings.pageType === "cart") {
+  //     window.location.href = link;
+  //     return;
+  //   }
+  //   const changeUrl = new URL(link, `https://${window.themeVariables.routes.host}`), searchParams = changeUrl.searchParams, line = searchParams.get("line"), id = searchParams.get("id"), quantity = parseInt(searchParams.get("quantity"));
+  //   this.dispatchEvent(new CustomEvent("line-item-quantity:change:start", { bubbles: true, detail: { newLineQuantity: quantity } }));
+  //   const response = await fetch(`${window.themeVariables.routes.cartChangeUrl}.js`, {
+  //     body: JSON.stringify({ line, id, quantity, sections: ["mini-cart"] }),
+  //     credentials: "same-origin",
+  //     method: "POST",
+  //     headers: {
+  //       "Content-Type": "application/json"
+  //     }
+  //   });
+  //   if (response.ok) {
+  //     // const cartContent = await response.json();
+  //      const changedCart = await response.json();
+  //      const cartContent = (await window.syncProductGifts(changedCart)) || changedCart;
+  //     this.dispatchEvent(new CustomEvent("line-item-quantity:change:end", { bubbles: true, detail: { cart: cartContent, newLineQuantity: quantity } }));
+  //     document.documentElement.dispatchEvent(new CustomEvent("cart:updated", {
+  //       bubbles: true,
+  //       detail: {
+  //         cart: cartContent
+  //       }
+  //     }));
+  //     document.documentElement.dispatchEvent(new CustomEvent("cart:refresh", {
+  //       bubbles: true,
+  //       detail: {
+  //         cart: cartContent,
+  //         replacementDelay: quantity === 0 ? 600 : 750
+  //       }
+  //     }));
+  //   } else {
+  //     this.dispatchEvent(new CustomEvent("line-item-quantity:change:end", { bubbles: true }));
+  //   }
+  // }
+
+  // };
+  // window.customElements.define("line-item-quantity", LineItemQuantity);
+
+// js/custom-element/section/cart/item-quantity.js
+var LineItemQuantity = class extends CustomHTMLElement {
+  connectedCallback() {
+    this.delegate.on("click", "a", this._onQuantityLinkClicked.bind(this));
+    this.delegate.on("change", "input", this._onQuantityChanged.bind(this));
+    this.delegate.on("keydown", "input", this._onInputKeyDown.bind(this));
+  }
+
+  _onInputKeyDown(event, input) {
+    if (event.key !== "Enter" || event.isComposing) return;
+
+    // 按 Enter 时结束输入。数量有变化时，由 change 事件统一提交。
+    event.preventDefault();
+    input.blur();
+  }
+
+  _onQuantityChanged(event, input) {
+    const value = input.value.trim();
+
+    if (value === "" || !input.reportValidity()) return;
+
+    this._updateQuantity({
+      line: input.getAttribute("data-line"),
+      id: null,
+      quantity: Number(value)
+    });
+  }
+
+  _onQuantityLinkClicked(event, link) {
+    event.preventDefault();
+
+    const url = new URL(link.href, window.location.origin);
+    const value = url.searchParams.get("quantity");
+
+    if (value === null || value.trim() === "") return;
+
+    this._updateQuantity({
+      line: link.getAttribute("data-line") || url.searchParams.get("line"),
+      id: url.searchParams.get("id"),
+      quantity: Number(value)
+    });
+  }
+
+  async _updateQuantity({ line, id, quantity }) {
+    if (this._updating || !Number.isSafeInteger(quantity) || quantity < 0) {
       return;
     }
-    const changeUrl = new URL(link, `https://${window.themeVariables.routes.host}`), searchParams = changeUrl.searchParams, line = searchParams.get("line"), id = searchParams.get("id"), quantity = parseInt(searchParams.get("quantity"));
-    this.dispatchEvent(new CustomEvent("line-item-quantity:change:start", { bubbles: true, detail: { newLineQuantity: quantity } }));
-    const response = await fetch(`${window.themeVariables.routes.cartChangeUrl}.js`, {
-      body: JSON.stringify({ line, id, quantity, sections: ["mini-cart"] }),
-      credentials: "same-origin",
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
+
+    // 同款商品可能同时存在「自购行」和「赠品行」。
+    // 优先用完整行 key，其次用主题提供的购物车行号。
+    const lineNumber = Number(line);
+    let target;
+
+    if (id && id.includes(":")) {
+      target = { id };
+    } else if (Number.isSafeInteger(lineNumber) && lineNumber > 0) {
+      target = { line: lineNumber };
+    } else if (id) {
+      target = { id };
+    } else {
+      return;
+    }
+
+    this._updating = true;
+    this.setAttribute("aria-busy", "true");
+
+    this.dispatchEvent(new CustomEvent("line-item-quantity:change:start", {
+      bubbles: true,
+      detail: { newLineQuantity: quantity }
+    }));
+
+    try {
+      const response = await fetch(
+        `${window.themeVariables.routes.cartChangeUrl}.js`,
+        {
+          method: "POST",
+          credentials: "same-origin",
+          headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/json"
+          },
+          body: JSON.stringify({
+            ...target,
+            quantity,
+            sections: ["mini-cart"]
+          })
+        }
+      );
+
+      const changedCart = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          changedCart.description || changedCart.message || response.statusText
+        );
       }
-    });
-    if (response.ok) {
-      // const cartContent = await response.json();
-       const changedCart = await response.json();
-       const cartContent = (await window.syncProductGifts(changedCart)) || changedCart;
-      this.dispatchEvent(new CustomEvent("line-item-quantity:change:end", { bubbles: true, detail: { cart: cartContent, newLineQuantity: quantity } }));
-      document.documentElement.dispatchEvent(new CustomEvent("cart:updated", {
+
+      // 可能是改 A，也可能是改搭配商品 B，因此每次成功改数量都检查。
+      const syncedCart = await window.syncProductGifts(changedCart);
+      const cart = syncedCart || changedCart;
+
+      // 完整购物车页也先同步赠品，再刷新页面。
+      if (window.themeVariables.settings.pageType === "cart") {
+        window.location.reload();
+        return;
+      }
+
+      this.dispatchEvent(new CustomEvent("line-item-quantity:change:end", {
         bubbles: true,
         detail: {
-          cart: cartContent
+          cart,
+          newLineQuantity: quantity
         }
       }));
+
+      document.documentElement.dispatchEvent(new CustomEvent("cart:updated", {
+        bubbles: true,
+        detail: { cart }
+      }));
+
       document.documentElement.dispatchEvent(new CustomEvent("cart:refresh", {
         bubbles: true,
         detail: {
-          cart: cartContent,
+          cart,
           replacementDelay: quantity === 0 ? 600 : 750
         }
       }));
-    } else {
-      this.dispatchEvent(new CustomEvent("line-item-quantity:change:end", { bubbles: true }));
+    } catch (error) {
+      // 改数量失败时恢复 Shopify 实际保存的状态。
+      window.alert(error.message);
+      window.location.reload();
+    } finally {
+      this._updating = false;
+      this.removeAttribute("aria-busy");
     }
   }
+};
 
-  };
-  window.customElements.define("line-item-quantity", LineItemQuantity);
+window.customElements.define("line-item-quantity", LineItemQuantity);
+
+
 
   // js/custom-element/section/cart/line-item.js
   var LineItem = class extends HTMLElement {
