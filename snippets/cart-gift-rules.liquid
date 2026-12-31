@@ -1,18 +1,54 @@
-{%- for item in cart.items -%}
-  {%- assign owner = item.properties['_gift_for_product'] -%}
-  {%- assign fields = item.product.metafields.custom -%}
-  {%- assign gift = fields.free_gift.value -%}
-   {% comment %} {%- assign gift = fields.free_gift.value.selected_or_first_available_variant -%} {% endcomment %}
-  {%- if owner != blank or gift.id != blank -%}
-    <span hidden data-cart-gift-row
-      data-owner="{{ owner | escape }}"
+<div hidden data-cart-gift-rules>
+  {%- for item in cart.items -%}
+    {%- assign fields = item.product.metafields.custom -%}
+    {%- assign owner = item.properties['_gift_for_product'] -%}
+    {%- assign partner = fields.gift_partner_product.value -%}
+    {%- assign gift_items = fields.gift_items.value -%}
+
+    <div
+      data-cart-gift-row
+      data-key="{{ item.key | escape }}"
       data-product="{{ item.product_id }}"
       data-variant="{{ item.variant_id }}"
-      data-key="{{ item.key | escape }}"
       data-quantity="{{ item.quantity }}"
-      data-gift="{{ gift.id }}"
+      data-owner="{{ owner | escape }}"
       data-buy="{{ fields.gift_buy_qty.value | default: 1 }}"
-      data-give="{{ fields.gift_qty.value | default: 1 }}"
-      data-max="{{ fields.gift_max_qty.value }}"></span>
-  {%- endif -%}
-{%- endfor -%}
+      data-partner="{{ partner.id }}"
+      data-partner-qty="{{ fields.gift_partner_qty.value | default: 1 }}"
+    >
+      {%- if owner == blank -%}
+        {%- if gift_items != blank -%}
+
+          {%- for entry in gift_items -%}
+            {%- assign gift_variant = entry.gift_variant.value -%}
+            {%- assign gift_quantity = entry.quantity.value -%}
+
+            {%- if gift_variant.id != blank and gift_quantity != blank -%}
+              <span
+                data-gift-entry
+                data-variant="{{ gift_variant.id }}"
+                data-give="{{ gift_quantity }}"
+                data-max="{{ entry.max_quantity.value }}"
+              ></span>
+            {%- endif -%}
+          {%- endfor -%}
+
+        {%- else -%}
+
+          {%- comment -%}兼容原有的单赠品配置。{%- endcomment -%}
+          {%- assign old_gift = fields.free_gift.value -%}
+
+          {%- if old_gift.id != blank -%}
+            <span
+              data-gift-entry
+              data-variant="{{ old_gift.id }}"
+              data-give="{{ fields.gift_qty.value | default: 1 }}"
+              data-max="{{ fields.gift_max_qty.value }}"
+            ></span>
+          {%- endif -%}
+
+        {%- endif -%}
+      {%- endif -%}
+    </div>
+  {%- endfor -%}
+</div>
