@@ -1,0 +1,137 @@
+{% doc %}
+  @prompt
+    用Christmas guest feature这个模块，增加一个可以放视频的板块，有一个播放键放在图片的右下角, <section class="xmas-holly"{% if section.settings.anchor != blank %} id="{{ section.settings.anchor | handleize }}"{% endif %}>
+      <div class="container">
+        <div class="xmas-holly__grid">
+          {% if section.settings.kicker != blank or section.settings.heading != blank %}
+            <header class="xmas-holly__titles to-top">
+              {% if section.settings.kicker != blank %}
+                <p class="xmas-holly__kicker">{{ section.settings.kicker | escape }}</p>
+              {% endif %}
+              {% if section.settings.heading != blank %}
+                <h2 class="xmas-holly__heading">{{ section.settings.heading | escape | newline_to_br }}</h2>
+              {% endif %}
+            </header>
+          {% endif %}
+    
+          {% if section.settings.image != blank %}
+            <div class="xmas-holly__portrait to-top" style="transition-delay: 100ms">
+              {% assign portrait_alt = section.settings.alt | default: section.settings.image.alt %}
+              {{ section.settings.image | image_url: width: 1452 | image_tag:
+                widths: '343,500,700,900,1080,1452',
+                sizes: '(max-width: 700px) calc(100vw - 32px), (max-width: 1600px) 46vw, 700px',
+                loading: 'lazy', alt: portrait_alt
+              }}
+            </div>
+          {% endif %}
+    
+          {% if section.settings.description != blank or section.settings.note != blank %}
+            <div class="xmas-holly__details to-top" style="transition-delay: 200ms">
+              {% if section.settings.description != blank %}
+                <p class="xmas-holly__description">{{ section.settings.description | escape | newline_to_br }}</p>
+              {% endif %}
+              {% if section.settings.note != blank %}
+                <div class="xmas-holly__note">
+                  {% if section.settings.show_divider %}
+                    <span class="xmas-holly__rule" style="background-color: {{ section.settings.divider_color }};" aria-hidden="true"></span>
+                  {% endif %}
+                  <p>{{ section.settings.note | escape }}</p>
+                </div>
+              {% endif %}
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </section>
+    
+    {% stylesheet %}
+      .xmas-holly {
+        background: #fbf6ed;
+        color: #190a0a;
+        padding-bottom: 80px;
+        font-family: Saans, sans-serif;
+        scroll-margin-top: calc(var(--header-height, 0px) * var(--enable-sticky-header, 0) + var(--announcement-bar-height, 0px) * var(--enable-sticky-announcement-bar, 0));
+      }
+      .xmas-holly__grid {
+        display: grid;
+        grid-template-columns: minmax(0, 700fr) minmax(0, 698fr);
+        grid-template-rows: 1fr auto auto 1fr;
+        column-gap: 8.0263%;
+      }
+      .xmas-holly__titles, .xmas-holly__details, .xmas-holly__note {
+        display: grid;
+        align-content: start;
+        gap: 10px;
+      }
+      .xmas-holly__titles, .xmas-holly__details { grid-column: 2; max-width: 456px; }
+      .xmas-holly__titles { grid-row: 2; }
+      .xmas-holly__details { grid-row: 3; }
+      .xmas-holly__titles ~ .xmas-holly__details { margin-top: 10px; }
+      .xmas-holly p, .xmas-holly h2 { margin: 0; }
+      .xmas-holly__kicker { color: #a30a41; font: 400 18px/1.5 saans-light, sans-serif; letter-spacing: 2px; }
+      .xmas-holly__heading { color: inherit; font: 400 56px/1.2 Saans, sans-serif; letter-spacing: normal; }
+      .xmas-holly__portrait {
+        position: relative;
+        grid-area: 1 / 1 / -1 / 2;
+        align-self: center;
+        aspect-ratio: 1;
+        border-radius: 8px;
+        overflow: hidden;
+      }
+      .xmas-holly__portrait img { display: block; width: 100%; height: 100%; object-fit: cover; }
+      .xmas-holly__description { color: rgb(63 54 54 / 60%); font-size: 14px; line-height: 18px; }
+      .xmas-holly__description:has(+ .xmas-holly__note) { min-height: 85px; }
+      .xmas-holly__note { font: italic 400 18px/1.5 saans-light, sans-serif; }
+      .xmas-holly__rule { width: 147px; max-width: 100%; height: 0.5px; }
+      .xmas-holly__grid:not(:has(.xmas-holly__portrait)) { display: block; }
+    
+      @media (max-width: 700px) {
+        .xmas-holly { padding-block: 50px; }
+        .xmas-holly > .container { padding-inline: 16px; }
+        .xmas-holly__grid { display: flex; flex-direction: column; }
+        .xmas-holly__titles, .xmas-holly__details { max-width: none; }
+        .xmas-holly__titles:has(+ .xmas-holly__portrait) { margin-bottom: 30px; }
+        .xmas-holly__kicker { font-size: 12px; }
+        .xmas-holly__heading { font-size: 30px; }
+        .xmas-holly__portrait { width: 100%; border-radius: 0; }
+        .xmas-holly__portrait + .xmas-holly__details { margin-top: 20px; }
+        .xmas-holly__description { color: rgb(25 10 10 / 60%); font-size: 12px; }
+        .xmas-holly__description:has(+ .xmas-holly__note) { min-height: 0; }
+        .xmas-holly__note { color: #1a1a1a; font-size: 14px; line-height: normal; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .xmas-holly .to-top { opacity: 1; transform: none; transition: none; }
+      }
+    {% endstylesheet %}
+    
+    {% javascript %}
+      document.addEventListener('shopify:section:load', (event) => {
+        if (event.target.querySelector('.xmas-holly') && typeof window.initialCheck === 'funct, 文字在右边栏的正中间，然后Mobile端heading在图片上面，description在图片下面，视频设置成点视频按钮是弹窗出来的，弹窗有关闭按键。, PC端文字在右边正中间，现在是靠上了, 电脑端的Heading和Description在正中间。, 电脑端的Description和heading是靠左然后中间对齐
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+{% style %}
+  .xmas-holly-{{ ai_gen_id }}{display:block;width:{{ block.settings.desktop_width_percent }}%;max-width:100%;padding:56px 0 80px;background:{{ block.settings.background_color }};color:{{ block.settings.text_color }}}
+  .xmas-holly-{{ ai_gen_id }} .xmas-holly__grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch;gap:8%}
+  .xmas-holly-{{ ai_gen_id }} .xmas-holly__content{display:flex;flex-direction:column;justify-content:center;align-self:center;width:100%;min-height:100%;gap:18px;text-align:left}
+  .xmas-holly-{{ ai_gen_id }} p,.xmas-holly-{{ ai_gen_id }} h2{margin:0}
+  .xmas-holly-{{ ai_gen_id }} .xmas-holly__kicker{color:{{ block.settings.accent_color }};font-size:14px;letter-spacing:1.5px}
+  .xmas-holly-{{ ai_gen_id }} .xmas-holly__heading{color:{{ block.settings.text_color }};font-size:clamp(30px,4vw,56px);line-height:1.15;font-weight:400;text-align:left}
+  .xmas-holly-{{ ai_gen_id }} .xmas-holly__description{font-size:15px;line-height:1.6;text-align:left}
+  .xmas-holly-{{ ai_gen_id }} .xmas-holly__note{font-size:17px;font-style:italic;line-height:1.5}
+  .xmas-holly-{{ ai_gen_id }} .xmas-holly__portrait{position:relative;aspect-ratio:1;overflow:hidden;border-radius:8px;background:#f5f5f5}
+  .xmas-holly-{{ ai_gen_id }} .xmas-holly__portrait>img,.xmas-holly-{{ ai_gen_id }} .xmas-holly__portrait-placeholder svg{display:block;width:100%;height:100%;object-fit:cover}
+  .xmas-holly-{{ ai_gen_id }} .xmas-holly__portrait-placeholder{width:100%;height:100%}
+  .xmas-holly-{{ ai_gen_id }} .xmas-holly__empty-state{position:absolute;inset:auto 12px 12px;padding:10px 12px;background:rgba(255,255,255,.94);color:#333;text-align:center;font-size:13px}
+  .xmas-holly-{{ ai_gen_id }} .xmas-holly__play{position:absolute;right:16px;bottom:16px;z-index:2;display:inline-flex;align-items:center;justify-content:center;width:56px;height:56px;padding:0;border:0;border-radius:50%;background:{{ block.settings.play_background }};color:{{ block.settings.play_icon_color }};cursor:pointer}
+  .xmas-holly-{{ ai_gen_id }} .xmas-holly__play svg{width:22px;height:22px;margin-left:3px}
+  .xmas-holly-{{ ai_gen_id }} .xmas-holly__play:focus-visible,.xmas-holly-{{ ai_gen_id }} .xmas-holly__close:focus-visible{outline:3px solid #111;outline-offset:3px}
+  .xmas-holly-{{ ai_gen_id }} .xmas-holly__modal{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.82)}
+  .xmas-holly-{{ ai_gen_id }} .xmas-holly__modal.is-visible{display:flex}
+  .xmas-holly-{{ ai_gen_id }} .xmas-holly__modal-content{position:relative;width:min(900px,100%);max-height:90vh;background:#000}
+  .xmas-holly-{{ ai_gen_id }} .xmas-holly__modal video{display:block;width:100%;max-height:90vh}
+  .xmas-holly-{{ ai_gen_id }} .xmas-holly__close{position:absolute;top:-18px;right:-18px;z-index:2;display:flex;align-items:center;justify-content:center;width:44px;height:44px;border:0;border-radius:50%;background:#fff;color:#111;font-size:28px;line-height:1;cursor:pointer}
+  @media(max-width:700px){.xmas-holly-{{ ai_gen_id }}{padding:44px 16px 50px}.xmas-holly-{{ ai_gen_id }} .xmas-holly__grid{display:flex;flex-direction:column;align-items:stretch;gap:20px}.xmas-holly-{{ ai_gen_id }} .xmas-holly__content{display:contents}.xmas-holly-{{ ai_gen_id }} .xmas-holly__kicker{order:0;font-size:12px}.xmas-holly-{{ ai_gen_id }} .xmas-holly__heading{order:1;font-size:30px}.xmas-holly-{{ ai_gen_id }} .xmas-holly__portrait{order:2;width:100%;border-radius:0}.xmas-holly-{{ ai_gen_id }} .xmas-holly__description{order:3;font-size:13px}.xmas-holly-{{ ai_gen_id }} .xmas-holly__note{order:4}.xmas-holly-{{ ai_gen_id }} .xmas-holly__play{right:12px;bottom:12px;width:50px;height:50px}.xmas-holly-{{ ai_gen_id }} .xmas-holly__close{top:-14px;right:-8px}}
+{% endstyle %}
+<xmas-guest-{{ ai_gen_id }} class="xmas-holly-{{ ai_gen_id }}" {{ block.shopify_attributes }}><div class="xmas-holly__grid"><div class="xmas-holly__portrait">{% if block.settings.image != blank %}{% assign portrait_alt = block.settings.alt | default: block.settings.image.alt %}{{ block.settings.image | image_url: width: 1452 | image_tag: widths: '343,500,700,900,1080,1452', sizes: '(max-width: 700px) calc(100vw - 32px), 46vw', loading: 'lazy', alt: portrait_alt }}{% else %}<div class="xmas-holly__portrait-placeholder">{{ 'image' | placeholder_svg_tag }}{% if block.settings.video != blank %}<span class="xmas-holly__empty-state">Add a guest image to complete the video preview.</span>{% endif %}</div>{% endif %}{% if block.settings.video != blank %}<button class="xmas-holly__play" type="button" aria-label="Play guest video" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 5.8c0-.8.9-1.3 1.6-.9l9.1 5.2c.7.4.7 1.4 0 1.8l-9.1 5.2c-.7.4-1.6-.1-1.6-.9V5.8z"/></svg></button>{% endif %}</div><div class="xmas-holly__content">{% if block.settings.kicker != blank %}<p class="xmas-holly__kicker">{{ block.settings.kicker | escape }}</p>{% endif %}{% if block.settings.heading != blank %}<h2 class="xmas-holly__heading">{{ block.settings.heading | escape | newline_to_br }}</h2>{% endif %}{% if block.settings.description != blank %}<p class="xmas-holly__description">{{ block.settings.description | escape | newline_to_br }}</p>{% endif %}{% if block.settings.note != blank %}<p class="xmas-holly__note">{{ block.settings.note | escape }}</p>{% endif %}</div></div>{% if block.settings.video != blank %}<div class="xmas-holly__modal" role="dialog" aria-modal="true" aria-label="Guest video" aria-hidden="true" tabindex="-1"><div class="xmas-holly__modal-content">{{ block.settings.video | video_tag: controls: true, preload: 'none', playsinline: true }}<button class="xmas-holly__close" type="button" aria-label="Close video">×</button></div></div>{% endif %}</xmas-guest-{{ ai_gen_id }}>
+<script>(function(){var elementName='xmas-guest-{{ ai_gen_id }}';if(customElements.get(elementName))return;class XmasGuest{{ ai_gen_id }} extends HTMLElement{connectedCallback(){this.playButton=this.querySelector('.xmas-holly__play');this.modal=this.querySelector('.xmas-holly__modal');this.video=this.querySelector('.xmas-holly__modal video');this.closeButton=this.querySelector('.xmas-holly__close');if(!this.playButton||!this.modal||!this.video||!this.closeButton)return;this.playButton.addEventListener('click',()=>this.openVideo());this.closeButton.addEventListener('click',()=>this.closeVideo());this.modal.addEventListener('click',event=>{if(event.target===this.modal)this.closeVideo()});this.onKeydown=event=>{if(event.key==='Escape'&&this.modal.classList.contains('is-visible'))this.closeVideo()};this.addEventListener('keydown',this.onKeydown)}openVideo(){this.modal.classList.add('is-visible');this.modal.setAttribute('aria-hidden','false');this.playButton.setAttribute('aria-expanded','true');document.documentElement.style.overflow='hidden';this.video.play();this.closeButton.focus()}closeVideo(){this.video.pause();this.video.currentTime=0;this.modal.classList.remove('is-visible');this.modal.setAttribute('aria-hidden','true');this.playButton.setAttribute('aria-expanded','false');document.documentElement.style.overflow='';this.playButton.focus()}}customElements.define(elementName,XmasGuest{{ ai_gen_id }})})();</script>
+{% schema %}{"name":"Christmas guest feature","tag":null,"settings":[{"type":"range","id":"desktop_width_percent","label":"Desktop width","min":50,"max":100,"step":5,"unit":"%","default":100},{"type":"header","content":"Guest content"},{"type":"text","id":"kicker","label":"Kicker","default":"Christmas guest feature"},{"type":"textarea","id":"heading","label":"Heading","default":"Meet our Christmas guest"},{"type":"textarea","id":"description","label":"Description","default":"Add a short introduction to your featured guest."},{"type":"text","id":"note","label":"Note","default":"A seasonal moment with Ulike"},{"type":"header","content":"Image and video"},{"type":"image_picker","id":"image","label":"Portrait image"},{"type":"text","id":"alt","label":"Image alt text","info":"Describe the image for accessibility."},{"type":"video","id":"video","label":"Guest video"},{"type":"header","content":"Colors"},{"type":"color","id":"background_color","label":"Background","default":"#fbf6ed"},{"type":"color","id":"text_color","label":"Text","default":"#190a0a"},{"type":"color","id":"accent_color","label":"Kicker","default":"#a30a41"},{"type":"color","id":"play_background","label":"Play button","default":"#ffffff"},{"type":"color","id":"play_icon_color","label":"Play icon","default":"#111111"}],"presets":[{"name":"Christmas guest feature"}]}{% endschema %}
