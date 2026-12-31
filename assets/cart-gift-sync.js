@@ -135,7 +135,7 @@
         const quantity = Math.min(sets * give, max);
         const key = `${owner}:${entry.variant}`;
 
-        // 用字符串保留 Shopify 的完整变体 ID。
+        // 用字符串保留完整变体 ID。
         const target = targets.get(key) || {
           owner,
           variant: entry.variant,
@@ -250,7 +250,7 @@
   }
 
   // 所有新增、减量、删除操作共用一个队列。
-  // 返回购物车对象表示应刷新抽屉；返回 null 表示沿用主题原流程。
+  // 返回购物车对象表示应刷新抽屉；返回 null 表示沿用原流程。
   window.syncProductGifts = function (result = {}) {
     const work = queue.then(async () => {
       const initialHtml = result.sections?.[sectionId];
