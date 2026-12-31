@@ -1,0 +1,341 @@
+{% doc %}
+  @prompt
+    用下面模块的代码，增加一个可以放视频的板块，有一个播放键放在图片的右下角, 按钮视觉是白色底的或者透明底的，<section class="xmas-holly"{% if section.settings.anchor != blank %} id="{{ section.settings.anchor | handleize }}"{% endif %}>
+      <div class="container">
+        <div class="xmas-holly__grid">
+          {% if section.settings.kicker != blank or section.settings.heading != blank %}
+            <header class="xmas-holly__titles to-top">
+              {% if section.settings.kicker != blank %}
+                <p class="xmas-holly__kicker">{{ section.settings.kicker | escape }}</p>
+              {% endif %}
+              {% if section.settings.heading != blank %}
+                <h2 class="xmas-holly__heading">{{ section.settings.heading | escape | newline_to_br }}</h2>
+              {% endif %}
+            </header>
+          {% endif %}
+    
+          {% if section.settings.image != blank %}
+            <div class="xmas-holly__portrait to-top" style="transition-delay: 100ms">
+              {% assign portrait_alt = section.settings.alt | default: section.settings.image.alt %}
+              {{ section.settings.image | image_url: width: 1452 | image_tag:
+                widths: '343,500,700,900,1080,1452',
+                sizes: '(max-width: 700px) calc(100vw - 32px), (max-width: 1600px) 46vw, 700px',
+                loading: 'lazy', alt: portrait_alt
+              }}
+            </div>
+          {% endif %}
+    
+          {% if section.settings.description != blank or section.settings.note != blank %}
+            <div class="xmas-holly__details to-top" style="transition-delay: 200ms">
+              {% if section.settings.description != blank %}
+                <p class="xmas-holly__description">{{ section.settings.description | escape | newline_to_br }}</p>
+              {% endif %}
+              {% if section.settings.note != blank %}
+                <div class="xmas-holly__note">
+                  {% if section.settings.show_divider %}
+                    <span class="xmas-holly__rule" style="background-color: {{ section.settings.divider_color }};" aria-hidden="true"></span>
+                  {% endif %}
+                  <p>{{ section.settings.note | escape }}</p>
+                </div>
+              {% endif %}
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </section>
+    
+    {% stylesheet %}
+      .xmas-holly {
+        background: #fbf6ed;
+        color: #190a0a;
+        padding-bottom: 80px;
+        font-family: Saans, sans-serif;
+        scroll-margin-top: calc(var(--header-height, 0px) * var(--enable-sticky-header, 0) + var(--announcement-bar-height, 0px) * var(--enable-sticky-announcement-bar, 0));
+      }
+      .xmas-holly__grid {
+        display: grid;
+        grid-template-columns: minmax(0, 700fr) minmax(0, 698fr);
+        grid-template-rows: 1fr auto auto 1fr;
+        column-gap: 8.0263%;
+      }
+      .xmas-holly__titles, .xmas-holly__details, .xmas-holly__note {
+        display: grid;
+        align-content: start;
+        gap: 10px;
+      }
+      .xmas-holly__titles, .xmas-holly__details { grid-column: 2; max-width: 456px; }
+      .xmas-holly__titles { grid-row: 2; }
+      .xmas-holly__details { grid-row: 3; }
+      .xmas-holly__titles ~ .xmas-holly__details { margin-top: 10px; }
+      .xmas-holly p, .xmas-holly h2 { margin: 0; }
+      .xmas-holly__kicker { color: #a30a41; font: 400 18px/1.5 saans-light, sans-serif; letter-spacing: 2px; }
+      .xmas-holly__heading { color: inherit; font: 400 56px/1.2 Saans, sans-serif; letter-spacing: normal; }
+      .xmas-holly__portrait {
+        position: relative;
+        grid-area: 1 / 1 / -1 / 2;
+        align-self: center;
+        aspect-ratio: 1;
+        border-radius: 8px;
+        overflow: hidden;
+      }
+      .xmas-holly__portrait img { display: block; width: 100%; height: 100%; object-fit: cover; }
+      .xmas-holly__description { color: rgb(63 54 54 / 60%); font-size: 14px; line-height: 18px; }
+      .xmas-holly__description:has(+ .xmas-holly__note) { min-height: 85px; }
+      .xmas-holly__note { font: italic 400 18px/1.5 saans-light, sans-serif; }
+      .xmas-holly__rule { width: 147px; max-width: 100%; height: 0.5px; }
+      .xmas-holly__grid:not(:has(.xmas-holly__portrait)) { display: block; }
+    
+      @media (max-width: 700px) {
+        .xmas-holly { padding-block: 50px; }
+        .xmas-holly > .container { padding-inline: 16px; }
+        .xmas-holly__grid { display: flex; flex-direction: column; }
+        .xmas-holly__titles, .xmas-holly__details { max-width: none; }
+        .xmas-holly__titles:has(+ .xmas-holly__portrait) { margin-bottom: 30px; }
+        .xmas-holly__kicker { font-size: 12px; }
+        .xmas-holly__heading { font-size: 30px; }
+        .xmas-holly__portrait { width: 100%; border-radius: 0; }
+        .xmas-holly__portrait + .xmas-holly__details { margin-top: 20px; }
+        .xmas-holly__description { color: rgb(25 10 10 / 60%); font-size: 12px; }
+        .xmas-holly__description:has(+ .xmas-holly__note) { min-height: 0; }
+        .xmas-holly__note { color: #1a1a1a; font-size: 14px; line-height: normal; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .xmas-holly .to-top { opacity: 1; transform: none; transition: none; }
+      }
+    {% endstylesheet %}
+    
+    {% javascript %}
+      document.addEventListener('shopify:section:load', (event) => {
+        if (event.target.querySelector('.xmas-holly') && typeof window.initialCheck === 'funct
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-video-feature-{{ ai_gen_id }} {
+    display: block;
+    width: {{ block.settings.desktop_width_percent }}%;
+    max-width: 100%;
+    color: {{ block.settings.text_color }};
+  }
+  .ai-video-feature-{{ ai_gen_id }}__frame {
+    position: relative;
+    width: 100%;
+    aspect-ratio: {{ block.settings.aspect_ratio }};
+    overflow: hidden;
+    border-radius: {{ block.settings.corner_radius }}px;
+    background: #f2f2f2;
+  }
+  .ai-video-feature-{{ ai_gen_id }}__media,
+  .ai-video-feature-{{ ai_gen_id }}__poster,
+  .ai-video-feature-{{ ai_gen_id }}__placeholder {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .ai-video-feature-{{ ai_gen_id }}__media { object-fit: cover; }
+  .ai-video-feature-{{ ai_gen_id }}__poster { object-fit: cover; }
+  .ai-video-feature-{{ ai_gen_id }}__placeholder svg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .ai-video-feature-{{ ai_gen_id }}__empty {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+    margin: 0;
+    color: #333333;
+    text-align: center;
+    font-size: 14px;
+  }
+  .ai-video-feature-{{ ai_gen_id }}__play {
+    position: absolute;
+    right: 20px;
+    bottom: 20px;
+    z-index: 2;
+    display: inline-flex;
+    width: 58px;
+    height: 58px;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 1px solid {{ block.settings.button_border_color }};
+    border-radius: 50%;
+    background: {{ block.settings.button_background }};
+    color: {{ block.settings.button_icon_color }};
+    cursor: pointer;
+  }
+  .ai-video-feature-{{ ai_gen_id }}__play svg { width: 20px; height: 20px; margin-left: 3px; }
+  .ai-video-feature-{{ ai_gen_id }}__play:focus-visible {
+    outline: 3px solid {{ block.settings.focus_color }};
+    outline-offset: 3px;
+  }
+  .ai-video-feature-{{ ai_gen_id }}__play[hidden] { display: none; }
+  .ai-video-feature-{{ ai_gen_id }}__caption { margin: 12px 0 0; font-size: 14px; line-height: 1.5; }
+  @media (max-width: 700px) {
+    .ai-video-feature-{{ ai_gen_id }}__play { right: 14px; bottom: 14px; width: 50px; height: 50px; }
+  }
+{% endstyle %}
+
+<ai-video-feature-{{ ai_gen_id }} class="ai-video-feature-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  <div class="ai-video-feature-{{ ai_gen_id }}__frame">
+    {% if block.settings.video != blank %}
+      {{ block.settings.video | video_tag: class: 'ai-video-feature-' | append: ai_gen_id | append: '__media', controls: true, preload: 'none', image_size: '1400x' }}
+      {% if block.settings.poster != blank %}
+        <img class="ai-video-feature-{{ ai_gen_id }}__poster" src="{{ block.settings.poster | image_url: width: 1800 }}" alt="{{ block.settings.poster.alt | default: block.settings.image_alt | escape }}" width="{{ block.settings.poster.width }}" height="{{ block.settings.poster.height }}" loading="lazy">
+      {% endif %}
+      <button class="ai-video-feature-{{ ai_gen_id }}__play" type="button" aria-label="Play video">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 5.8c0-.8.9-1.3 1.6-.9l9 6.2a1.1 1.1 0 0 1 0 1.8l-9 6.2c-.7.5-1.6-.1-1.6-.9V5.8Z"/></svg>
+      </button>
+    {% elsif block.settings.poster != blank %}
+      <img class="ai-video-feature-{{ ai_gen_id }}__poster" src="{{ block.settings.poster | image_url: width: 1800 }}" alt="{{ block.settings.poster.alt | default: block.settings.image_alt | escape }}" width="{{ block.settings.poster.width }}" height="{{ block.settings.poster.height }}" loading="lazy">
+      <p class="ai-video-feature-{{ ai_gen_id }}__empty">Choose a video in the block settings to enable playback.</p>
+    {% else %}
+      <div class="ai-video-feature-{{ ai_gen_id }}__placeholder">
+        {{ 'image' | placeholder_svg_tag }}
+        <p class="ai-video-feature-{{ ai_gen_id }}__empty">Add a video and optional poster image in the block settings.</p>
+      </div>
+    {% endif %}
+  </div>
+  {% if block.settings.caption != blank %}
+    <p class="ai-video-feature-{{ ai_gen_id }}__caption">{{ block.settings.caption | escape }}</p>
+  {% endif %}
+</ai-video-feature-{{ ai_gen_id }}>
+
+<script>
+  (() => {
+    const tagName = 'ai-video-feature-{{ ai_gen_id }}';
+    if (customElements.get(tagName)) return;
+    class AiVideoFeature extends HTMLElement {
+      connectedCallback() {
+        const button = this.querySelector('.ai-video-feature-{{ ai_gen_id }}__play');
+        const video = this.querySelector('video');
+        const poster = this.querySelector('.ai-video-feature-{{ ai_gen_id }}__poster');
+        if (!button || !video) return;
+        button.addEventListener('click', () => {
+          if (poster) poster.hidden = true;
+          button.hidden = true;
+          video.play().catch(() => {
+            button.hidden = false;
+            if (poster) poster.hidden = false;
+          });
+        });
+        video.addEventListener('ended', () => {
+          button.hidden = false;
+          if (poster) poster.hidden = false;
+        });
+      }
+    }
+    customElements.define(tagName, AiVideoFeature);
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Video with play button",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Video content"
+    },
+    {
+      "type": "video",
+      "id": "video",
+      "label": "Shopify-hosted video"
+    },
+    {
+      "type": "image_picker",
+      "id": "poster",
+      "label": "Poster image"
+    },
+    {
+      "type": "text",
+      "id": "image_alt",
+      "label": "Poster image description",
+      "info": "Describe the image for accessibility when its alt text is not set."
+    },
+    {
+      "type": "text",
+      "id": "caption",
+      "label": "Caption"
+    },
+    {
+      "type": "select",
+      "id": "aspect_ratio",
+      "label": "Media proportions",
+      "options": [
+        { "value": "1 / 1", "label": "Square" },
+        { "value": "4 / 3", "label": "Landscape" },
+        { "value": "16 / 9", "label": "Wide" },
+        { "value": "3 / 4", "label": "Portrait" }
+      ],
+      "default": "1 / 1"
+    },
+    {
+      "type": "header",
+      "content": "Button appearance"
+    },
+    {
+      "type": "select",
+      "id": "button_background",
+      "label": "Button background",
+      "options": [
+        { "value": "#ffffff", "label": "White" },
+        { "value": "transparent", "label": "Transparent" }
+      ],
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "button_icon_color",
+      "label": "Play icon",
+      "default": "#111111"
+    },
+    {
+      "type": "color",
+      "id": "button_border_color",
+      "label": "Button border",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "focus_color",
+      "label": "Keyboard focus outline",
+      "default": "#111111"
+    },
+    {
+      "type": "range",
+      "id": "desktop_width_percent",
+      "label": "Desktop width",
+      "min": 50,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 100
+    },
+    {
+      "type": "range",
+      "id": "corner_radius",
+      "label": "Corner radius",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Caption text",
+      "default": "#040000"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Video with play button"
+    }
+  ],
+  "tag": null
+}
+{% endschema %}
