@@ -371,98 +371,238 @@ async function addToCart(productId, button, properties, code = '') {
 }
 
 // 加购处理回调
-function addToCartPromise(
+// function addToCartPromise(
+//   productId,
+//   button,
+//   properties,
+//   code = "",
+//   quantity = 1
+// ) {
+//   return new Promise((resolve, reject) => {
+//     // 获取文本元素和加载动画元素
+//     var textElement;
+//     var loaderElement;
+//     if (button) {
+//       textElement = button.querySelector(".loader-button__text");
+//       loaderElement = button.querySelector(".loader-button__loader");
+
+//       if (button.disabled) return;
+//       // 禁用按钮
+//       button.setAttribute("disabled", "disabled");
+//       button.setAttribute("aria-busy", "true");
+//       // 显示加载动画
+//       textElement.hidden = true;
+//       loaderElement.hidden = false;
+//     }
+
+//     console.log(properties);
+
+//     if (code) {
+//       autoDiscountCode(code);
+//     }
+
+//     fetch("/cart/add.js", {
+//       method: "POST",
+//       headers: {
+//         "Content-Type": "application/json",
+//       },
+//       body: JSON.stringify({
+//         id: productId,
+//         quantity: quantity, // 可根据需求设置购买数量
+//         properties,
+//       }),
+//     })
+//       .then((response) => response.json())
+//       .then((data) => {
+//         // 获取购物车列表
+//         return fetch("/cart.js")
+//           .then((response) => response.json())
+//           .then((cartData) => {
+//             cartData["sections"] = data["sections"];
+//             document.documentElement.dispatchEvent(
+//               new CustomEvent("cart:refresh", {
+//                 bubbles: true,
+//                 detail: {
+//                   cart: cartData,
+//                   openMiniCart:
+//                     window.themeVariables.settings.cartType === "drawer",
+//                 },
+//               })
+//             );
+
+//             if (button) {
+//               // 恢复按钮状态
+//               button.removeAttribute("disabled");
+//               button.removeAttribute("aria-busy");
+//               // 显示 "Add to Cart"，隐藏加载动画
+//               textElement.hidden = false;
+//               loaderElement.hidden = true;
+//             }
+
+//             // Resolve the Promise with the cart data
+//             resolve(cartData);
+//           });
+//       })
+//       .catch((error) => {
+//         console.error(
+//           "Error adding product to cart or getting cart contents:",
+//           error
+//         );
+
+//         if (button) {
+//           // 恢复按钮状态
+//           button.removeAttribute("disabled");
+//           button.removeAttribute("aria-busy");
+//           // 显示 "Add to Cart"，隐藏加载动画
+//           textElement.hidden = false;
+//           loaderElement.hidden = true;
+//         }
+
+//         // Reject the Promise with the error
+//         reject(error);
+//       });
+//   });
+// }
+
+async function addToCartPromise(
   productId,
   button,
   properties,
   code = "",
   quantity = 1
 ) {
-  return new Promise((resolve, reject) => {
-    // 获取文本元素和加载动画元素
-    var textElement;
-    var loaderElement;
-    if (button) {
-      textElement = button.querySelector(".loader-button__text");
-      loaderElement = button.querySelector(".loader-button__loader");
+  if (button?.disabled) {
+    throw new Error("加购按钮当前不可用。");
+  }
 
-      if (button.disabled) return;
-      // 禁用按钮
-      button.setAttribute("disabled", "disabled");
-      button.setAttribute("aria-busy", "true");
-      // 显示加载动画
-      textElement.hidden = true;
-      loaderElement.hidden = false;
-    }
+  const count = Number(quantity);
 
-    console.log(properties);
+  if (!Number.isSafeInteger(count) || count < 1) {
+    throw new Error("加购数量必须是大于 0 的整数。");
+  }
 
+  if (typeof window.syncProductGifts !== "function") {
+    throw new Error("赠品脚本未加载，请检查 cart-gift-sync.js。");
+  }
+
+  const root = window.Shopify.routes.root;
+  const textElement = button?.querySelector(".loader-button__text");
+  const loaderElement = button?.querySelector(".loader-button__loader");
+  const textWasHidden = textElement?.hidden;
+  const loaderWasHidden = loaderElement?.hidden;
+
+  if (button) {
+    button.disabled = true;
+    button.setAttribute("aria-busy", "true");
+  }
+
+  if (textElement) textElement.hidden = true;
+  if (loaderElement) loaderElement.hidden = false;
+
+  let productAdded = false;
+
+  try {
     if (code) {
-      autoDiscountCode(code);
+      await autoDiscountCode(code);
     }
 
-    fetch("/cart/add.js", {
+    // 1. 加入主商品，并取得包含赠品规则的 mini-cart HTML。
+    const addResponse = await fetch(`${root}cart/add.js`, {
       method: "POST",
+      credentials: "same-origin",
       headers: {
         "Content-Type": "application/json",
+        "Accept": "application/json"
       },
       body: JSON.stringify({
         id: productId,
-        quantity: quantity, // 可根据需求设置购买数量
+        quantity: count,
         properties,
-      }),
-    })
-      .then((response) => response.json())
-      .then((data) => {
-        // 获取购物车列表
-        return fetch("/cart.js")
-          .then((response) => response.json())
-          .then((cartData) => {
-            cartData["sections"] = data["sections"];
-            document.documentElement.dispatchEvent(
-              new CustomEvent("cart:refresh", {
-                bubbles: true,
-                detail: {
-                  cart: cartData,
-                  openMiniCart:
-                    window.themeVariables.settings.cartType === "drawer",
-                },
-              })
-            );
-
-            if (button) {
-              // 恢复按钮状态
-              button.removeAttribute("disabled");
-              button.removeAttribute("aria-busy");
-              // 显示 "Add to Cart"，隐藏加载动画
-              textElement.hidden = false;
-              loaderElement.hidden = true;
-            }
-
-            // Resolve the Promise with the cart data
-            resolve(cartData);
-          });
+        sections: ["mini-cart"]
       })
-      .catch((error) => {
-        console.error(
-          "Error adding product to cart or getting cart contents:",
-          error
-        );
+    });
 
-        if (button) {
-          // 恢复按钮状态
-          button.removeAttribute("disabled");
-          button.removeAttribute("aria-busy");
-          // 显示 "Add to Cart"，隐藏加载动画
-          textElement.hidden = false;
-          loaderElement.hidden = true;
+    const addedItem = await addResponse.json();
+
+    if (!addResponse.ok) {
+      throw new Error(
+        addedItem.description || addedItem.message || addResponse.statusText
+      );
+    }
+
+    productAdded = true;
+
+    // 2. 每次加购都检查。当前加的商品可能是组合里最后凑齐的 B。
+    const syncedCart = await window.syncProductGifts(addedItem);
+
+    // 配套的 syncProductGifts 在同步失败时会删除 sections 并发出错误通知。
+    // 让调用方进入 catch，避免继续执行「加购全部成功」的后续操作。
+    if (!addedItem.sections) {
+      document.documentElement.dispatchEvent(new CustomEvent("cart:refresh", {
+        bubbles: true,
+        detail: {
+          openMiniCart: window.themeVariables.settings.cartType === "drawer"
         }
+      }));
 
-        // Reject the Promise with the error
-        reject(error);
+      throw new Error("商品已加入购物车，但赠品同步失败，请检查购物车。");
+    }
+
+    // 3. 有赠品变动时直接用同步后的购物车。
+    // 无需增减赠品时，syncProductGifts 返回 null，再取普通购物车。
+    let cartData = syncedCart;
+
+    if (!cartData) {
+      const cartResponse = await fetch(`${root}cart.js`, {
+        credentials: "same-origin",
+        cache: "no-store",
+        headers: { "Accept": "application/json" }
       });
-  });
+
+      if (!cartResponse.ok) {
+        throw new Error("商品已加入购物车，但读取购物车失败。");
+      }
+
+      cartData = await cartResponse.json();
+    }
+
+    if (addedItem.sections["mini-cart"]) {
+      cartData.sections = addedItem.sections;
+    } else {
+      delete cartData.sections;
+    }
+
+    // 4. 用同一份最终数据更新数量和抽屉，再返回给调用方。
+    document.documentElement.dispatchEvent(new CustomEvent("cart:updated", {
+      bubbles: true,
+      detail: { cart: cartData }
+    }));
+
+    document.documentElement.dispatchEvent(new CustomEvent("cart:refresh", {
+      bubbles: true,
+      detail: {
+        cart: cartData,
+        openMiniCart: window.themeVariables.settings.cartType === "drawer"
+      }
+    }));
+
+    return cartData;
+  } catch (error) {
+    // 调用方可据此判断主商品是否已加入，避免失败后重复加购。
+    if (error instanceof Error) error.productAdded = productAdded;
+    throw error;
+  } finally {
+    if (button) {
+      button.disabled = false;
+      button.removeAttribute("aria-busy");
+    }
+
+    if (textElement) textElement.hidden = textWasHidden;
+    if (loaderElement) loaderElement.hidden = loaderWasHidden;
+  }
 }
+
+
 
 function buyProduct(productId, properties) {
   fetch('/cart/clear.js', {
