@@ -5182,7 +5182,7 @@ var ProductForm = class extends HTMLFormElement {
   }
 
   connectedCallback() {
-    // 你的 Liquid 里变体 id 输入框初始带 disabled。
+    // 变体 id 输入框初始带 disabled。
     // 启用后，FormData 才能提交顾客当前选择的规格。
     const variantInput = this.elements.namedItem("id");
 
