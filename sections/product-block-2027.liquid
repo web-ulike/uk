@@ -1144,11 +1144,15 @@
       }
       #shopify-section-{{ section.id }} .product-components .product-left-panel .thumbs-swiper .myThumbs .swiper-slide {
         width: 52px;
-        height: auto;
+        /* Pending images can wrap their alt text and stretch the whole row. */
+        height: 52px;
+        overflow: hidden;
       }
-      #shopify-section-{{ section.id }} .product-components .product-left-panel .thumbs-swiper .myThumbs .swiper-slide img {
+      #shopify-section-{{ section.id }} .product-components .product-left-panel .thumbs-swiper .myThumbs .swiper-slide :is(picture, img) {
+        display: block;
         width: 100%;
-        height: auto;
+        height: 100%;
+        object-fit: contain;
       }
       #shopify-section-{{ section.id }} .product-components .product-right-panel {
         width: 100%;
@@ -3013,12 +3017,6 @@
       object-fit: contain;
     }
   {% endif %}
-
-  @media (max-width: 991px) {
-    #shopify-section-{{ section.id }} .myThumbs .swiper-slide {
-      aspect-ratio: 1;
-    }
-  }
 
   @media (min-width: 992px) {
     #shopify-section-{{ section.id }} .product-components .product-left-panel {
